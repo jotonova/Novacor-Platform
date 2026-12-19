@@ -138,6 +138,9 @@ const PASSCODE_PAGE = `<!DOCTYPE html>
 // ── Auth routes (public — no requireAuth) ─────────────────────────────────────
 
 const app = express();
+// Render terminates TLS in front of us; trust its proxy headers so req.ip /
+// req.protocol reflect the real client (needed for cookie Secure + PIN rate limit).
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 
@@ -146,19 +149,47 @@ app.get('/auth', (req, res) => {
   res.send(PASSCODE_PAGE.replace('{{ERROR}}', ''));
 });
 
+// Simple in-memory PIN brute-force guard: max 10 failed attempts per IP per
+// 15 minutes, then 429 until the window passes. A correct PIN clears the count.
+const PIN_MAX_FAILURES = 10;
+const PIN_WINDOW_MS = 15 * 60 * 1000;
+const pinFailures = new Map(); // ip -> { count, firstAt }
+
+function isHttpsRequest(req) {
+  const proto = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  return req.secure || proto === 'https';
+}
+
 app.post('/auth/passcode', (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  let rec = pinFailures.get(ip);
+  if (rec && now - rec.firstAt >= PIN_WINDOW_MS) { pinFailures.delete(ip); rec = null; }
+  if (rec && rec.count >= PIN_MAX_FAILURES) {
+    return res.status(429).send(PASSCODE_PAGE.replace('{{ERROR}}',
+      'Too many failed attempts. Wait 15 minutes and try again.'));
+  }
   const submitted = (req.body.passcode || '').trim();
   if (submitted === PASSCODE) {
+    pinFailures.delete(ip);
     const token = makeToken();
+    // Secure only on https so local http dev still works; Render serves https.
+    const secure = isHttpsRequest(req) ? '; Secure' : '';
     res.setHeader('Set-Cookie',
-      `${COOKIE_NAME}=${token}; HttpOnly; Path=/; Max-Age=${COOKIE_TTL}; SameSite=Strict`);
+      `${COOKIE_NAME}=${token}; HttpOnly; Path=/; Max-Age=${COOKIE_TTL}; SameSite=Strict${secure}`);
     return res.redirect('/');
+  }
+  if (rec) rec.count++; else pinFailures.set(ip, { count: 1, firstAt: now });
+  // Opportunistic cleanup so the map can't grow unbounded.
+  if (pinFailures.size > 1000) {
+    for (const [k, v] of pinFailures) if (now - v.firstAt >= PIN_WINDOW_MS) pinFailures.delete(k);
   }
   res.send(PASSCODE_PAGE.replace('{{ERROR}}', 'Incorrect passcode. Try again.'));
 });
 
 app.get('/auth/logout', (req, res) => {
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; Path=/; Max-Age=0`);
+  const secure = isHttpsRequest(req) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict${secure}`);
   res.redirect('/auth');
 });
 
@@ -178,7 +209,7 @@ app.options('/api/crm/contacts', (req, res) => {
   res.sendStatus(204);
 });
 
-app.post('/api/generate-letter', async (req, res) => {
+app.post('/api/generate-letter', requireAuth, async (req, res) => {
   try {
     const { firstName, address, aiScore, motivationTags, isAmy } = req.body;
 
@@ -290,7 +321,7 @@ app.post('/api/crm/contacts', async (req, res) => {
 });
 
 // GET /auth/google/revoke — clear stored token and force re-authorization
-app.get('/auth/google/revoke', async (req, res) => {
+app.get('/auth/google/revoke', requireAuth, async (req, res) => {
   await db.execute({ sql: 'DELETE FROM kv WHERE key=?', args: ['google_tokens'] });
   res.redirect('/auth/google');
 });
@@ -1195,6 +1226,7 @@ async function sendNovaBooksSummaryEmail(req) {
     const catGroups = {};
     for (const t of sumR.rows) {
       if (t.type === 'income') { totalIncome += t.amount; }
+      else if (isOwnersDraw(t)) { /* draws are not expenses — excluded from totals */ }
       else {
         totalExpenses += t.amount;
         const cat = t.category || 'Uncategorized';
@@ -1793,16 +1825,25 @@ app.delete('/api/nb/deals/:id', async (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+// Owner's Draw rows are stored as type='expense' (category "Owner's Draw")
+// but a draw is not a business expense — it must not reduce Net Profit or the
+// tax estimate. Draws still appear in transaction lists as draws.
+function isOwnersDraw(t) {
+  return t.type !== 'income' &&
+    String(t.category || '').trim().toLowerCase() === "owner's draw";
+}
+
 // ── Novabooks: Summary (dashboard stats) ────────────────────────────────────
 app.get('/api/nb/summary', async (req, res) => {
   try {
     const { year } = req.query;
     const y = year || new Date().getFullYear().toString();
     const txns = await db.execute({ sql: "SELECT type, category, amount, tax_deductible FROM nb_transactions WHERE strftime('%Y',date)=?", args: [y] });
-    let totalIncome = 0, totalExpenses = 0;
+    let totalIncome = 0, totalExpenses = 0, totalDraws = 0;
     const byCategory = {};
     for (const t of txns.rows) {
       if (t.type === 'income') totalIncome += t.amount;
+      else if (isOwnersDraw(t)) totalDraws += t.amount;
       else { totalExpenses += t.amount; byCategory[t.category] = (byCategory[t.category]||0) + t.amount; }
     }
     const netProfit = totalIncome - totalExpenses;
@@ -1811,7 +1852,7 @@ app.get('/api/nb/summary', async (req, res) => {
     const estimatedTaxOwed = seTax + fedTax;
     const mileage = await db.execute({ sql: "SELECT SUM(miles) as miles, SUM(miles*rate) as deduction FROM nb_mileage WHERE strftime('%Y',date)=?", args: [y] });
     const taxPaid = await db.execute({ sql: 'SELECT SUM(amount) as paid FROM nb_tax_payments WHERE year=?', args: [y] });
-    res.json({ year: y, totalIncome, totalExpenses, netProfit, estimatedTaxOwed, seTax, fedTax, mileageMiles: mileage.rows[0].miles||0, mileageDeduction: mileage.rows[0].deduction||0, taxPaid: taxPaid.rows[0].paid||0, byCategory });
+    res.json({ year: y, totalIncome, totalExpenses, totalDraws, netProfit, estimatedTaxOwed, seTax, fedTax, mileageMiles: mileage.rows[0].miles||0, mileageDeduction: mileage.rows[0].deduction||0, taxPaid: taxPaid.rows[0].paid||0, byCategory });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -2078,15 +2119,16 @@ async function nyxNbSummary(year) {
     sql: "SELECT type, category, amount FROM nb_transactions WHERE strftime('%Y',date)=?",
     args: [y],
   });
-  let totalIncome = 0, totalExpenses = 0;
+  let totalIncome = 0, totalExpenses = 0, totalDraws = 0;
   const byCategory = {};
   for (const t of txns.rows) {
     if (t.type === 'income') totalIncome += t.amount;
+    else if (isOwnersDraw(t)) totalDraws += t.amount;
     else { totalExpenses += t.amount; byCategory[t.category] = (byCategory[t.category] || 0) + t.amount; }
   }
   const netProfit = totalIncome - totalExpenses;
   return {
-    year: y, totalIncome, totalExpenses, netProfit,
+    year: y, totalIncome, totalExpenses, totalDraws, netProfit,
     estimatedTaxOwed: netProfit > 0 ? netProfit * 0.9235 * 0.153 + netProfit * 0.22 : 0,
     byCategory,
   };
@@ -2488,13 +2530,24 @@ const BACKUP_FOLDER_NAME  = 'Novacor Backups';
 const BACKUP_RETAIN_WEEKS = 8;
 const BACKUP_RECIPIENT    = 'novacor.icaz@gmail.com';
 
-async function getDriveClient() {
-  // Re-use the stored Google token from the kv table (same pattern as Novabooks)
-  const row = await db.execute({ sql: 'SELECT value FROM kv WHERE key=?', args: ['nc_google_token'] });
-  if (!row.rows.length) throw new Error('No Google token stored — re-authenticate via /auth/google');
-  const token = JSON.parse(row.rows[0].value);
+// Build an OAuth2 client from the tokens the Google OAuth flow actually
+// stores (kv key 'google_tokens', the raw googleapis token object). Refreshed
+// tokens are merged and persisted so the refresh token stays alive.
+async function makeStoredGoogleAuth() {
+  const tokens = await getStoredTokens();
+  if (!tokens) throw new Error('No Google token stored — re-authenticate via /auth/google');
   const auth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
-  auth.setCredentials(token);
+  auth.setCredentials(tokens);
+  auth.on('tokens', async (refreshed) => {
+    try { await saveTokens({ ...tokens, ...refreshed }); } catch (e) {
+      console.error('[Backup] Failed to persist refreshed Google tokens:', e.message);
+    }
+  });
+  return auth;
+}
+
+async function getDriveClient() {
+  const auth = await makeStoredGoogleAuth();
   return google.drive({ version: 'v3', auth });
 }
 
@@ -2515,9 +2568,42 @@ async function ensureBackupFolder(drive) {
 async function runWeeklyBackup(req) {
   const drive = await getDriveClient();
 
-  // 1. Export the kv table as NDJSON
+  // 1. Export kv + the Novabooks SQL tables (+ tasks) as NDJSON.
+  // Line 1 is a manifest; kv lines keep the original {key, value} shape;
+  // SQL-table lines are {table, row}. A missing table is noted, not fatal.
+  const BACKUP_TABLES = ['nb_accounts', 'nb_transactions', 'nb_mileage',
+    'nb_vendors', 'nb_tax_payments', 'nb_deals', 'tasks'];
+  const jsonSafe = (k, v) => (typeof v === 'bigint' ? Number(v) : v);
   const result = await db.execute('SELECT key, value FROM kv ORDER BY key');
-  const rows = result.rows.map(r => JSON.stringify({ key: r.key, value: r.value })).join('\n');
+  const tableRows = {};
+  const tableCounts = {};
+  for (const table of BACKUP_TABLES) {
+    try {
+      const r = await db.execute(`SELECT * FROM ${table}`);
+      tableRows[table] = r.rows;
+      tableCounts[table] = r.rows.length;
+    } catch (e) {
+      tableRows[table] = [];
+      tableCounts[table] = `error: ${e.message}`;
+      console.error(`[Backup] Could not export ${table}:`, e.message);
+    }
+  }
+  const manifest = {
+    _manifest: {
+      format: 'novacor-backup-ndjson',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      kvRows: result.rows.length,
+      tableCounts,
+      note: 'Line 1 manifest; then {key,value} kv lines; then {table,row} SQL lines.',
+    },
+  };
+  const lines = [JSON.stringify(manifest, jsonSafe)];
+  for (const r of result.rows) lines.push(JSON.stringify({ key: r.key, value: r.value }, jsonSafe));
+  for (const table of BACKUP_TABLES) {
+    for (const row of tableRows[table]) lines.push(JSON.stringify({ table, row }, jsonSafe));
+  }
+  const rows = lines.join('\n');
   const now = new Date();
   // Arizona MST = UTC-7 always
   const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);
@@ -2556,12 +2642,15 @@ async function runWeeklyBackup(req) {
 
   // 4. Send summary email
   const kvCount = result.rows.length;
+  const tableSummary = Object.entries(tableCounts)
+    .map(([t, c]) => `${t}: ${c}`).join(', ');
   const subject = `Novacor Weekly Backup — ${stamp}`;
   const bodyLines = [
     `Weekly Turso backup complete.`,
     ``,
     `File: ${fileName}`,
-    `Rows exported: ${kvCount}`,
+    `KV rows exported: ${kvCount}`,
+    `SQL tables exported: ${tableSummary}`,
     `Google Drive folder: ${BACKUP_FOLDER_NAME}`,
     deleted.length > 0
       ? `Pruned ${deleted.length} old backup(s): ${deleted.join(', ')}`
@@ -2569,12 +2658,7 @@ async function runWeeklyBackup(req) {
   ];
   const emailBody = bodyLines.join('\n');
 
-  const authClient = req ? await getAuthedClient(req) : await getDriveClient().then(() => null);
-  // Build gmail client using same stored token
-  const tokenRow = await db.execute({ sql: 'SELECT value FROM kv WHERE key=?', args: ['nc_google_token'] });
-  const token = JSON.parse(tokenRow.rows[0].value);
-  const gmailAuth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
-  gmailAuth.setCredentials(token);
+  const gmailAuth = await makeStoredGoogleAuth();
   const gmail = google.gmail({ version: 'v1', auth: gmailAuth });
 
   const raw = [
@@ -2588,7 +2672,7 @@ async function runWeeklyBackup(req) {
   await gmail.users.messages.send({ userId: 'me', requestBody: { raw: encoded } });
   console.log(`[Backup] Summary email sent to ${BACKUP_RECIPIENT}`);
 
-  return { fileName, kvCount, deleted };
+  return { fileName, kvCount, tableCounts, deleted };
 }
 
 function scheduleWeeklyBackup() {
@@ -2621,11 +2705,8 @@ function scheduleWeeklyBackup() {
         console.error('[Backup] runWeeklyBackup failed:', e.message);
         // Send failure notification
         try {
-          const tokenRow = await db.execute({ sql: 'SELECT value FROM kv WHERE key=?', args: ['nc_google_token'] });
-          if (tokenRow.rows.length) {
-            const token = JSON.parse(tokenRow.rows[0].value);
-            const gmailAuth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
-            gmailAuth.setCredentials(token);
+          if (await getStoredTokens()) {
+            const gmailAuth = await makeStoredGoogleAuth();
             const gmail = google.gmail({ version: 'v1', auth: gmailAuth });
             const now = new Date();
             const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);

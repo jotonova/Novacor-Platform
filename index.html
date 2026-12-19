@@ -1788,7 +1788,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="qf-sell-pct" onchange="qeApplySellPct('f')" style="background:var(--input-bg);border:1px solid var(--border);color:var(--white);font-family:'Barlow',sans-serif;font-size:0.88rem;padding:9px 12px;border-radius:5px;outline:none;flex:0 0 100px;">
               <option value="">% of ARV</option>
-              <option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="4">4%</option><option value="5">5%</option><option value="6">6%</option><option value="7">7%</option><option value="8">8%</option><option value="9">9%</option><option value="10">10%</option>
+              <option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="4">4%</option><option value="5">5%</option><option value="6" selected>6%</option><option value="7">7%</option><option value="8">8%</option><option value="9">9%</option><option value="10">10%</option>
             </select>
             <div class="qe-prefix" style="flex:1"><span>$</span><input type="number" id="qf-selling" placeholder="auto or enter" oninput="qeCalcFlip()"></div>
           </div>
@@ -5374,7 +5374,9 @@ function renderClosed() {
   grid.innerHTML = closed.map(d=>{
     const cqe = getQEDerivedValues(d);
     const cRehab = cqe ? cqe.rehab : (d.rehab||0);
-    const profit = parseFloat(d.sale||0) - parseFloat(d.purchase||0) - parseFloat(cRehab);
+    const cPurchase = d.purchase||d.price;
+    const cSale = d.sale||d.soldPrice;
+    const profit = parseFloat(cSale||0) - parseFloat(cPurchase||0) - parseFloat(cRehab);
     return `<div class="closed-card" onclick="openClosedDetail('${d.id}')">
       <div class="closed-card-img">
         ${d.photo
@@ -5387,8 +5389,8 @@ function renderClosed() {
         <div class="closed-card-address">${d.address}${d.city?', '+d.city:''}</div>
         <div style="margin-bottom:10px;"><span class="badge badge-closed">● Closed</span>&nbsp;<span style="font-size:0.72rem;color:var(--text-muted);">${d.dtype||''}</span></div>
         <div class="closed-card-stats">
-          <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(d.purchase)}</div><div class="closed-stat-lbl">Purchased</div></div>
-          <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(d.sale)}</div><div class="closed-stat-lbl">Sold For</div></div>
+          <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(cPurchase)}</div><div class="closed-stat-lbl">Purchased</div></div>
+          <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(cSale)}</div><div class="closed-stat-lbl">Sold For</div></div>
           <div class="closed-stat"><div class="closed-stat-val" style="color:${profit>=0?'var(--success)':'var(--danger)'}">$${fmtNum(profit)}</div><div class="closed-stat-lbl">Profit</div></div>
           <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(cRehab)}</div><div class="closed-stat-lbl">Rehab</div></div>
         </div>
@@ -7499,6 +7501,7 @@ function qeApplyState(state){
     if(id==='__ptype'){
       qe$('qp-type-grid')?.querySelectorAll('.qe-type-btn').forEach(b=>{b.classList.toggle('selected',b.textContent===val);});return;
     }
+    if(id==='qf-sell-pct'&&!val&&!(parseFloat(state['qf-selling'])>0))val='6';
     const el=qe$(id);if(el&&!el.readOnly)el.value=val;
   });
   qeSyncShared();qeSyncRental();qeCalcExpenses();
@@ -8652,15 +8655,20 @@ function deleteInventoryItem() {
       {q:'Q3',label:'Q3 — Jun through Aug',due:'September 15',months:[5,6,7]},
       {q:'Q4',label:'Q4 — Sep through Dec',due:'January 15',months:[8,9,10,11]}
     ];
-    const estPerQ=sum.estimatedTaxOwed/4;
-    $('nb-tax-quarters').innerHTML=quarters.map(q=>{
+    // Round to cents so the four quarters sum exactly to the annual estimate:
+    // Q1–Q3 are round(total/4), Q4 absorbs the remainder.
+    const estTotal=Math.round((sum.estimatedTaxOwed||0)*100)/100;
+    const estPerQ=Math.round(estTotal/4*100)/100;
+    $('nb-tax-quarters').innerHTML=quarters.map((q,i)=>{
+      const estQ=i<3?estPerQ:Math.round((estTotal-estPerQ*3)*100)/100;
       const paid=payments.filter(p=>p.quarter===q.q&&p.year===year).reduce((s,p)=>s+p.amount,0);
-      const due=new Date(`${q.due} ${year}`)<new Date();
+      const dueYear=q.q==='Q4'?year+1:year; // Q4 estimate is due Jan 15 of the following year
+      const due=new Date(`${q.due} ${dueYear}`)<new Date();
       return `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:18px;">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">${q.label}</div>
-        <div style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:4px;">${fmt(estPerQ)} est.</div>
-        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Due: <span style="color:${due?'#e74c3c':'var(--text)'};">${q.due} ${year}</span></div>
-        <div style="font-size:0.78rem;">Paid: <strong style="color:${paid>=estPerQ?'#2ecc71':'#e74c3c'};">${fmt(paid)}</strong></div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:4px;">${fmt(estQ)} est.</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Due: <span style="color:${due?'#e74c3c':'var(--text)'};">${q.due} ${dueYear}</span></div>
+        <div style="font-size:0.78rem;">Paid: <strong style="color:${paid>=estQ?'#2ecc71':'#e74c3c'};">${fmt(paid)}</strong></div>
       </div>`;
     }).join('');
     const yearPayments=payments.filter(p=>p.year===year);
