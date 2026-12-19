@@ -4306,7 +4306,15 @@ function openDealDetail(id) {
       </select>
     </div></div>
     <div class="deal-field"><div class="deal-field-label">Deal Type</div><div class="deal-field-value">${d.dtype||'—'}</div></div>
-    <div class="deal-field"><div class="deal-field-label">Purchase Price</div><div class="deal-field-value">$${fmtDollar(d.price)}</div></div>
+    <div class="deal-field"><div class="deal-field-label">Purchase Price</div><div class="deal-field-value" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span>$${fmtDollar(d.price)}</span>
+      <button onclick="editPurchasePrice()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
+      <span id="deal-price-editor" style="display:none;align-items:center;gap:6px;">
+        <input id="deal-price-input" type="number" min="0" step="any" style="width:110px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:3px 8px;border-radius:4px;font-size:0.82rem;">
+        <button onclick="savePurchasePrice()" style="background:var(--gold);border:none;border-radius:4px;color:var(--navy);font-size:0.68rem;padding:3px 10px;cursor:pointer;font-weight:700;">Save</button>
+        <button onclick="cancelPurchasePrice()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:3px 8px;cursor:pointer;">Cancel</button>
+      </span>
+    </div></div>
     <div class="deal-field"><div class="deal-field-label">ARV</div><div class="deal-field-value">$${fmtDollar(displayArv)}</div></div>
     <div class="deal-field"><div class="deal-field-label">Rehab Budget</div><div class="deal-field-value">$${fmtDollar(displayRehab)}</div></div>
     <div class="deal-field"><div class="deal-field-label">COE Date</div><div class="deal-field-value">${d.coe||'—'}</div></div>
@@ -4331,6 +4339,32 @@ function openDealDetail(id) {
 
   openModal('modal-deal-detail');
 }
+
+function editPurchasePrice() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  document.getElementById('deal-price-input').value = d.price || '';
+  document.getElementById('deal-price-editor').style.display = 'inline-flex';
+  document.getElementById('deal-price-input').focus();
+}
+function cancelPurchasePrice() {
+  document.getElementById('deal-price-editor').style.display = 'none';
+}
+function savePurchasePrice() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  var num = parseFloat(document.getElementById('deal-price-input').value);
+  if(isNaN(num) || num < 0) return;
+  d.price = num;
+  save('active_deals', deals);
+  openDealDetail(currentDealId);
+  renderDashboard();
+}
+window.editPurchasePrice = editPurchasePrice;
+window.savePurchasePrice = savePurchasePrice;
+window.cancelPurchasePrice = cancelPurchasePrice;
 
 function editSoldPrice() {
   var deals = load('active_deals', []);
@@ -8524,6 +8558,14 @@ function deleteInventoryItem() {
   function nbIsDraw(t) {
     return !!t && t.type !== 'income' && String(t.category || '').trim().toLowerCase() === "owner's draw";
   }
+  // A purchase recorded as a "Cost of Goods Sold" transaction is the deal's
+  // acquisition cost — already carried in purchase_price. Counting it again
+  // in a per-deal expense rollup double-counts the purchase (Roosevelt:
+  // Total Invested showed $378K on a $167K purchase). Per-deal rollups
+  // exclude it; business-level P&L/category totals still count COGS.
+  function nbIsPurchaseTxn(t) {
+    return !!t && t.type === 'expense' && String(t.category || '').trim().toLowerCase() === 'cost of goods sold';
+  }
 
   window.nbLoadDeals = async function() {
     nbPopulateDashboardDeals();
@@ -8535,7 +8577,7 @@ function deleteInventoryItem() {
     const list=$('nb-deals-list');
     list.innerHTML=deals.length?deals.map(d=>{
       const dealTxns=txns.filter(t=>t.deal_id===d.id);
-      const totalExpenses=dealTxns.filter(t=>t.type==='expense'&&!nbIsDraw(t)).reduce((s,t)=>s+t.amount,0);
+      const totalExpenses=dealTxns.filter(t=>t.type==='expense'&&!nbIsDraw(t)&&!nbIsPurchaseTxn(t)).reduce((s,t)=>s+t.amount,0);
       const totalDraws=dealTxns.filter(nbIsDraw).reduce((s,t)=>s+t.amount,0);
       const totalIncome=dealTxns.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
       const netProfit=d.sale_price?(d.sale_price-d.purchase_price-totalExpenses):null;
@@ -8771,7 +8813,7 @@ function deleteInventoryItem() {
       title=`Deal Summary — ${year}`;
       headers=['Address','Status','Purchase Price','Total Expenses','Sale Price','Net Profit'];
       rows=deals.map(d=>{
-        const exp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense').reduce((s,t)=>s+t.amount,0);
+        const exp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense'&&!nbIsDraw(t)&&!nbIsPurchaseTxn(t)).reduce((s,t)=>s+t.amount,0);
         const profit=d.sale_price?(d.sale_price-d.purchase_price-exp):0;
         return[d.address,d.status,d.purchase_price,exp,d.sale_price||0,profit];
       });
@@ -8944,7 +8986,7 @@ function deleteInventoryItem() {
       <tr><td style="${tdStyle}">${c}</td><td style="${tdStyle}text-align:right;font-weight:600;">${fmt(a)}</td></tr>`).join('');
 
     const dealRows=deals.map(d=>{
-      const dExp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense'&&!nbIsDraw(t)).reduce((s,t)=>s+t.amount,0);
+      const dExp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense'&&!nbIsDraw(t)&&!nbIsPurchaseTxn(t)).reduce((s,t)=>s+t.amount,0);
       const profit=d.sale_price?(d.sale_price-d.purchase_price-dExp):null;
       return`<tr>
         <td style="${tdStyle}">${d.address}</td>
