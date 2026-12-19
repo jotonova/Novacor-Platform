@@ -4247,8 +4247,13 @@ function getQEDerivedValues(deal) {
   // the analyzer itself uses (qeCatsFromState). The old prefix-sum over
   // every 'qe-' key in the state bag counted stale/non-expense fields and
   // drifted from the analyzer's displayed total.
-  var rehab = qeCatsTotal(qeCatsFromState(qe.state));
-  return { arv: arv, rehab: rehab };
+  // The helpers live inside the Qual-Efi IIFE and are reached via window;
+  // any failure here must fall back to the deal's own figures, never break
+  // the deal modal.
+  try {
+    var rehab = window.qeCatsTotal(window.qeCatsFromState(qe.state));
+    return { arv: arv, rehab: rehab };
+  } catch(e) { return null; }
 }
 
 // ── Deal Detail ──
@@ -4357,8 +4362,8 @@ async function changeDealStatus(newStatus) {
   const d = deals.find(x => x.id === currentDealId);
   if (!d) return;
   d.status = newStatus;
-  // If archiving, stamp closedDate if not already set
-  if (newStatus === 'Archived' && !d.closedDate) {
+  // If closing or archiving, stamp closedDate if not already set
+  if ((newStatus === 'Archived' || newStatus === 'Closed') && !d.closedDate) {
     d.closedDate = new Date().toISOString().slice(0, 10);
   }
   save('active_deals', deals);
@@ -7096,6 +7101,9 @@ function qeCatsFromState(state) {
   return out;
 }
 function qeCatsTotal(cats) { return QE_CAT_KEYS.reduce((s, k) => s + (cats[k] || 0), 0); }
+// Exposed for getQEDerivedValues() (deal detail modal), which lives outside this IIFE.
+window.qeCatsFromState = qeCatsFromState;
+window.qeCatsTotal = qeCatsTotal;
 
 // Calc expenses
 window.qeCalcExpenses = function() {
