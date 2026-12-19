@@ -3,7 +3,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { google } from 'googleapis';
-import { createHmac } from 'crypto';
+import { createHmac, randomBytes } from 'crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,8 +16,14 @@ const COOKIE_SECRET = process.env.COOKIE_SECRET || 'novacor-platform-secret';
 const COOKIE_NAME   = 'platform_auth';
 const COOKIE_TTL    = 60 * 60 * 24; // 24 hours in seconds
 
+// Per-install random salt, generated once and stored in the kv table
+// (key 'platform_session_salt') at startup — see init below. Mixed into the
+// session token so it cannot be computed from the passcode + source code
+// alone, even with the env-var fallbacks. Populated before listen.
+let SESSION_SALT = '';
+
 function makeToken() {
-  return createHmac('sha256', COOKIE_SECRET).update(PASSCODE).digest('hex');
+  return createHmac('sha256', COOKIE_SECRET).update(PASSCODE + ':' + SESSION_SALT).digest('hex');
 }
 
 function getCookie(req, name) {
@@ -366,11 +372,156 @@ await db.execute(`CREATE TABLE IF NOT EXISTS kv (
   value TEXT
 )`);
 
+// Session salt: generate once per install, persist in kv, reuse thereafter.
+// Changing it (or first deploying this code) invalidates existing session
+// cookies exactly once — users simply re-enter the PIN.
+try {
+  const sr = await db.execute({ sql: "SELECT value FROM kv WHERE key = 'platform_session_salt'", args: [] });
+  if (sr.rows.length && sr.rows[0].value) {
+    SESSION_SALT = sr.rows[0].value;
+  } else {
+    SESSION_SALT = randomBytes(32).toString('hex');
+    await db.execute({ sql: "INSERT INTO kv (key, value) VALUES ('platform_session_salt', ?)", args: [SESSION_SALT] });
+    console.log('[Auth] Generated new per-install session salt');
+  }
+} catch (e) {
+  console.error('[Auth] Session salt init failed — tokens fall back to passcode-only:', e.message);
+}
+
+// ── Shared helpers ────────────────────────────────────────────────────────────
+
+// Normalize a stored date to ISO YYYY-MM-DD. Legacy rows may be M-D-YYYY;
+// anything already ISO (or ISO datetime) is truncated to its date part.
+// Returns null for empty/unparseable input.
+function nbNormalizeDate(s) {
+  if (!s) return null;
+  const str = String(s).trim();
+  if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(str)) {
+    const [m, d, y] = str.split('-');
+    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  return null;
+}
+
+function nbYearOf(s) {
+  const d = nbNormalizeDate(s);
+  return d ? d.slice(0, 4) : null;
+}
+
+// IRS standard mileage rates by trip date.
+// ≤2024: $0.67 · 2025: $0.70 · 2026: $0.725 (Jan–Jun) / $0.76 (Jul–Dec).
+// 2027+ falls back to the latest known rate until the IRS publishes new ones.
+function irsMileageRate(dateStr) {
+  const d = nbNormalizeDate(dateStr);
+  if (!d) return 0.67;
+  const y = parseInt(d.slice(0, 4), 10);
+  if (y <= 2024) return 0.67;
+  if (y === 2025) return 0.70;
+  if (y === 2026) return d.slice(5) <= '06-30' ? 0.725 : 0.76;
+  return 0.76;
+}
+
+// FNV-1a hash of a stored kv string — used as an optimistic-concurrency
+// version stamp for whole-blob store writes (see PUT /api/store/:key).
+function storeVersion(str) {
+  let h = 0x811c9dc5;
+  const s = str || '';
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
+
+// ── Pipeline → Novabooks bridge ───────────────────────────────────────────────
+// When a pipeline deal (kv 'nc_active_deals') transitions into a closed
+// status ('Closed' or 'Archived'), mirror it into Novabooks: create or
+// update the linked nb_deals record and a 'Flip Sale Proceeds' income
+// transaction. Idempotent by construction:
+//   - nb_deals rows are linked via nb_deals.pipeline_id (one per deal)
+//   - the proceeds transaction uses the deterministic id txn_bridge_<dealId>
+//   - a hand-entered 'Flip Sale Proceeds' transaction already linked to the
+//     deal is adopted, never duplicated or re-amounted
+// Deals that were already closed before this bridge existed are NOT touched
+// unless they later transition or are already linked (no silent backfill).
+const BRIDGE_CLOSED_STATUSES = new Set(['closed', 'archived']);
+function nbNormAddr(a) { return String(a || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+
+async function bridgeClosedDeals(oldArr, newArr) {
+  const oldById = new Map((Array.isArray(oldArr) ? oldArr : []).map(d => [d.id, d]));
+  for (const d of (Array.isArray(newArr) ? newArr : [])) {
+    if (!d || !d.id) continue;
+    if (!BRIDGE_CLOSED_STATUSES.has(String(d.status || '').toLowerCase())) continue;
+    const old = oldById.get(d.id);
+    const transitioned = !old || !BRIDGE_CLOSED_STATUSES.has(String(old.status || '').toLowerCase());
+
+    let nbDeal = null;
+    const linked = await db.execute({ sql: 'SELECT * FROM nb_deals WHERE pipeline_id = ?', args: [d.id] });
+    if (linked.rows.length) nbDeal = linked.rows[0];
+    if (!nbDeal && !transitioned) continue; // closed before the bridge existed — leave the books alone
+    if (!nbDeal) {
+      // Adopt an existing unlinked Novabooks deal for the same address, if any.
+      const all = await db.execute('SELECT * FROM nb_deals');
+      nbDeal = all.rows.find(r => nbNormAddr(r.address) === nbNormAddr(d.address) && (!r.pipeline_id || r.pipeline_id === d.id)) || null;
+      if (nbDeal && !nbDeal.pipeline_id) {
+        await db.execute({ sql: 'UPDATE nb_deals SET pipeline_id = ? WHERE id = ?', args: [d.id, nbDeal.id] });
+      }
+    }
+
+    const salePrice = parseFloat(d.soldPrice ?? d.sale) || 0;
+    const purchasePrice = parseFloat(d.price ?? d.purchase) || 0;
+    const saleDate = nbNormalizeDate(d.closedDate || d.sold) || new Date().toISOString().slice(0, 10);
+
+    if (!nbDeal) {
+      const id = `deal_bridge_${d.id}`;
+      await db.execute({
+        sql: 'INSERT INTO nb_deals (id,address,status,purchase_date,purchase_price,sale_date,sale_price,notes,pipeline_id) VALUES (?,?,?,?,?,?,?,?,?)',
+        args: [id, d.address || '', 'closed', nbNormalizeDate(d.coe) || null, purchasePrice, saleDate, salePrice, 'Auto-created by pipeline → Novabooks bridge', d.id],
+      });
+      nbDeal = { id };
+    } else {
+      await db.execute({
+        sql: 'UPDATE nb_deals SET status = ?, sale_date = ?, sale_price = ?, purchase_price = ? WHERE id = ?',
+        args: ['closed', saleDate, salePrice, purchasePrice, nbDeal.id],
+      });
+    }
+
+    if (salePrice > 0) {
+      const txnId = `txn_bridge_${d.id}`;
+      const existing = await db.execute({ sql: 'SELECT id FROM nb_transactions WHERE id = ?', args: [txnId] });
+      if (existing.rows.length) {
+        await db.execute({
+          sql: 'UPDATE nb_transactions SET amount = ?, date = ?, deal_id = ? WHERE id = ?',
+          args: [salePrice, saleDate, nbDeal.id, txnId],
+        });
+      } else {
+        const manual = await db.execute({
+          sql: "SELECT id FROM nb_transactions WHERE deal_id = ? AND type = 'income' AND category = 'Flip Sale Proceeds'",
+          args: [nbDeal.id],
+        });
+        if (!manual.rows.length) {
+          const acct = await db.execute('SELECT id FROM nb_accounts ORDER BY created_at ASC LIMIT 1');
+          if (acct.rows.length) {
+            await db.execute({
+              sql: 'INSERT INTO nb_transactions (id,date,account_id,deal_id,vendor,category,amount,type,description,tax_deductible) VALUES (?,?,?,?,?,?,?,?,?,1)',
+              args: [txnId, saleDate, acct.rows[0].id, nbDeal.id, '', 'Flip Sale Proceeds', salePrice, 'income', `Sale of ${d.address || ''} (pipeline bridge)`],
+            });
+          } else {
+            console.warn('[Bridge] No nb_accounts row exists — skipped proceeds transaction for', d.address);
+          }
+        }
+      }
+    }
+  }
+}
+
 app.get('/api/store', async (req, res) => {
   try {
-    // Exclude large binary data from bulk load — fetched individually on demand
+    // Exclude large binary data from bulk load — fetched individually on demand.
+    // The session salt is server-only and is never exposed via the store API.
     const result = await db.execute(
-      "SELECT key, value FROM kv WHERE key NOT LIKE 'nc_receipt_%' AND key NOT LIKE 'nc_deal_photo_%' AND key NOT LIKE 'backup_%'"
+      "SELECT key, value FROM kv WHERE key NOT LIKE 'nc_receipt_%' AND key NOT LIKE 'nc_deal_photo_%' AND key NOT LIKE 'backup_%' AND key != 'platform_session_salt'"
     );
     const out = {};
     for (const row of result.rows) out[row.key] = row.value;
@@ -379,23 +530,51 @@ app.get('/api/store', async (req, res) => {
 });
 
 app.get('/api/store/:key', async (req, res) => {
+  if (req.params.key === 'platform_session_salt') return res.status(404).json({ error: 'Not found' });
   const result = await db.execute({
     sql: 'SELECT value FROM kv WHERE key = ?',
     args: [req.params.key]
   });
   if (result.rows.length === 0) return res.status(404).json({ error: 'Not found' });
-  res.json({ value: result.rows[0].value });
+  res.json({ value: result.rows[0].value, version: storeVersion(result.rows[0].value) });
 });
 
 app.put('/api/store/:key', async (req, res) => {
-  await db.execute({
-    sql: 'INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-    args: [req.params.key, JSON.stringify(req.body.value)]
-  });
-  res.json({ ok: true });
+  if (req.params.key === 'platform_session_salt') return res.status(403).json({ error: 'Forbidden' });
+  try {
+    const key = req.params.key;
+    const prev = await db.execute({ sql: 'SELECT value FROM kv WHERE key = ?', args: [key] });
+    const prevValue = prev.rows.length ? prev.rows[0].value : null;
+    // Optimistic concurrency: if the caller says which version it based its
+    // edit on and the stored value has moved since, refuse instead of
+    // silently clobbering the newer write. Callers that don't send
+    // baseVersion keep the old last-write-wins behavior.
+    if (req.body && req.body.baseVersion !== undefined) {
+      const currentVersion = prevValue === null ? 'none' : storeVersion(prevValue);
+      if (String(req.body.baseVersion) !== currentVersion) {
+        return res.status(409).json({ error: 'version_conflict', version: currentVersion });
+      }
+    }
+    const stored = JSON.stringify(req.body.value);
+    await db.execute({
+      sql: 'INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      args: [key, stored]
+    });
+    // Pipeline → Novabooks bridge (deal closes). Failures here must never
+    // fail the store write itself.
+    if (key === 'nc_active_deals') {
+      try {
+        const oldArr = prevValue ? JSON.parse(prevValue) : [];
+        const newArr = Array.isArray(req.body.value) ? req.body.value : JSON.parse(stored);
+        await bridgeClosedDeals(oldArr, newArr);
+      } catch (e) { console.error('[Bridge] failed:', e.message); }
+    }
+    res.json({ ok: true, version: storeVersion(stored) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.delete('/api/store/:key', async (req, res) => {
+  if (req.params.key === 'platform_session_salt') return res.status(403).json({ error: 'Forbidden' });
   await db.execute({
     sql: 'DELETE FROM kv WHERE key = ?',
     args: [req.params.key]
@@ -1220,11 +1399,13 @@ async function sendNovaBooksSummaryEmail(req) {
     const generatedOn = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const weekOf = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-    // YTD summary
-    const sumR = await db.execute({ sql: "SELECT type, category, amount FROM nb_transactions WHERE strftime('%Y',date)=?", args: [year] });
+    // YTD summary (JS year filter on normalized dates — strftime drops
+    // legacy M-D-YYYY rows)
+    const sumR = await db.execute({ sql: "SELECT type, category, amount, date FROM nb_transactions" });
     let totalIncome = 0, totalExpenses = 0;
     const catGroups = {};
     for (const t of sumR.rows) {
+      if (nbYearOf(t.date) !== year) continue;
       if (t.type === 'income') { totalIncome += t.amount; }
       else if (isOwnersDraw(t)) { /* draws are not expenses — excluded from totals */ }
       else {
@@ -1238,7 +1419,13 @@ async function sendNovaBooksSummaryEmail(req) {
     const netProfit = totalIncome - totalExpenses;
     const estTax = netProfit > 0 ? netProfit * 0.9235 * 0.153 + netProfit * 0.22 : 0;
 
-    const milR = await db.execute({ sql: "SELECT SUM(miles) as m, SUM(miles*rate) as d FROM nb_mileage WHERE strftime('%Y',date)=?", args: [year] });
+    const milR = await db.execute({ sql: "SELECT date, miles FROM nb_mileage" });
+    let milMiles = 0, milDeduction = 0;
+    for (const m of milR.rows) {
+      if (nbYearOf(m.date) !== year) continue;
+      milMiles += m.miles;
+      milDeduction += m.miles * irsMileageRate(m.date);
+    }
     const taxPaidR = await db.execute({ sql: 'SELECT SUM(amount) as p FROM nb_tax_payments WHERE year=?', args: [year] });
 
     // Last 10 transactions (any type)
@@ -1326,7 +1513,7 @@ async function sendNovaBooksSummaryEmail(req) {
         </tr>
       </table>
       <div style="margin-top:10px;padding:10px 14px;background:#ffffff;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;color:#666666;">
-        <span style="margin-right:20px;">🚗 Mileage Deduction: <strong style="color:#3498db;">${fmt(milR.rows[0]?.d || 0)}</strong> <span style="color:#aaa;">(${(milR.rows[0]?.m || 0).toFixed(1)} mi)</span></span>
+        <span style="margin-right:20px;">🚗 Mileage Deduction: <strong style="color:#3498db;">${fmt(milDeduction)}</strong> <span style="color:#aaa;">(${milMiles.toFixed(1)} mi)</span></span>
         <span>✅ Tax Paid YTD: <strong style="color:#27ae60;">${fmt(taxPaidR.rows[0]?.p || 0)}</strong></span>
       </div>
     </div>
@@ -1597,8 +1784,19 @@ await db.execute(`CREATE TABLE IF NOT EXISTS nb_deals (
   sale_date TEXT DEFAULT NULL,
   sale_price REAL DEFAULT 0,
   notes TEXT DEFAULT '',
+  pipeline_id TEXT DEFAULT NULL,
   created_at TEXT DEFAULT (datetime('now'))
 )`);
+
+// Migration for existing installs: nb_deals.pipeline_id links a Novabooks
+// deal back to its pipeline deal (kv nc_active_deals) for the bridge.
+try {
+  const cols = await db.execute('PRAGMA table_info(nb_deals)');
+  if (!cols.rows.some(r => r.name === 'pipeline_id')) {
+    await db.execute('ALTER TABLE nb_deals ADD COLUMN pipeline_id TEXT');
+    console.log('[Migration] Added nb_deals.pipeline_id');
+  }
+} catch (e) { console.error('[Migration] nb_deals.pipeline_id check failed:', e.message); }
 
 // ── Novabooks: Accounts ──────────────────────────────────────────────────────
 app.get('/api/nb/accounts', async (req, res) => {
@@ -1649,13 +1847,17 @@ app.get('/api/nb/transactions', async (req, res) => {
     if (deal_id) { sql += ' AND deal_id=?'; args.push(deal_id); }
     if (category) { sql += ' AND category=?'; args.push(category); }
     if (type) { sql += ' AND type=?'; args.push(type); }
-    if (start_date) { sql += ' AND date>=?'; args.push(start_date); }
-    if (end_date) { sql += ' AND date<=?'; args.push(end_date); }
-    if (year) { sql += " AND strftime('%Y', date)=?"; args.push(year); }
+    // NOTE: no SQL date filtering — legacy rows may store M-D-YYYY dates,
+    // for which strftime('%Y', date) is NULL and string range comparisons
+    // misorder. Year/range filtering happens in JS on normalized dates.
     if (search) { sql += ' AND (vendor LIKE ? OR description LIKE ? OR category LIKE ?)'; args.push(`%${search}%`,`%${search}%`,`%${search}%`); }
     sql += ' ORDER BY date DESC, created_at DESC';
     const r = await db.execute({ sql, args });
-    res.json(r.rows);
+    let rows = r.rows;
+    if (year) rows = rows.filter(t => nbYearOf(t.date) === String(year));
+    if (start_date) rows = rows.filter(t => { const d = nbNormalizeDate(t.date); return d && d >= start_date; });
+    if (end_date) rows = rows.filter(t => { const d = nbNormalizeDate(t.date); return d && d <= end_date; });
+    res.json(rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -1663,8 +1865,10 @@ app.post('/api/nb/transactions', async (req, res) => {
   try {
     const { date, account_id, deal_id, vendor, category, amount, type, description, receipt_url, is_recurring, tax_deductible } = req.body;
     if (!date || !account_id || !category || amount == null || !type) return res.status(400).json({ error: 'date, account_id, category, amount, type required' });
+    const isoDate = nbNormalizeDate(date);
+    if (!isoDate) return res.status(400).json({ error: 'date must be YYYY-MM-DD or M-D-YYYY' });
     const id = `txn_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
-    await db.execute({ sql: 'INSERT INTO nb_transactions (id,date,account_id,deal_id,vendor,category,amount,type,description,receipt_url,is_recurring,tax_deductible) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [id, date, account_id, deal_id||null, vendor||'', category, amount, type, description||'', receipt_url||null, is_recurring?1:0, tax_deductible!=null?tax_deductible:1] });
+    await db.execute({ sql: 'INSERT INTO nb_transactions (id,date,account_id,deal_id,vendor,category,amount,type,description,receipt_url,is_recurring,tax_deductible) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [id, isoDate, account_id, deal_id||null, vendor||'', category, amount, type, description||'', receipt_url||null, is_recurring?1:0, tax_deductible!=null?tax_deductible:1] });
     const r = await db.execute({ sql: 'SELECT * FROM nb_transactions WHERE id=?', args: [id] });
     res.json(r.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -1674,7 +1878,13 @@ app.patch('/api/nb/transactions/:id', async (req, res) => {
   try {
     const allowed = ['date','account_id','deal_id','vendor','category','amount','type','description','receipt_url','is_reconciled','is_recurring','tax_deductible'];
     const fields = [], args = [];
-    for (const k of allowed) { if (req.body[k] !== undefined) { fields.push(`${k}=?`); args.push(req.body[k]); } }
+    for (const k of allowed) {
+      if (req.body[k] !== undefined) {
+        let v = req.body[k];
+        if (k === 'date') { v = nbNormalizeDate(v); if (!v) return res.status(400).json({ error: 'date must be YYYY-MM-DD or M-D-YYYY' }); }
+        fields.push(`${k}=?`); args.push(v);
+      }
+    }
     if (!fields.length) return res.status(400).json({ error: 'nothing to update' });
     args.push(req.params.id);
     await db.execute({ sql: `UPDATE nb_transactions SET ${fields.join(',')} WHERE id=?`, args });
@@ -1694,21 +1904,25 @@ app.delete('/api/nb/transactions/:id', async (req, res) => {
 app.get('/api/nb/mileage', async (req, res) => {
   try {
     const { year } = req.query;
-    let sql = 'SELECT * FROM nb_mileage WHERE 1=1';
-    const args = [];
-    if (year) { sql += " AND strftime('%Y',date)=?"; args.push(year); }
-    sql += ' ORDER BY date DESC';
-    const r = await db.execute({ sql, args });
-    res.json(r.rows);
+    const r = await db.execute('SELECT * FROM nb_mileage ORDER BY date DESC');
+    // Year filter in JS (legacy rows may hold M-D-YYYY dates), and the rate
+    // is always derived from the trip's date — stored rates on old rows are
+    // the stale 0.67 default and are not trusted for totals.
+    let rows = r.rows.map(row => ({ ...row, rate: irsMileageRate(row.date) }));
+    if (year) rows = rows.filter(row => nbYearOf(row.date) === String(year));
+    res.json(rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.post('/api/nb/mileage', async (req, res) => {
   try {
-    const { date, from_location, to_location, purpose, miles, deal_id, rate } = req.body;
+    const { date, from_location, to_location, purpose, miles, deal_id } = req.body;
     if (!date || !from_location || !to_location || !purpose || !miles) return res.status(400).json({ error: 'all fields required' });
+    const isoDate = nbNormalizeDate(date);
+    if (!isoDate) return res.status(400).json({ error: 'date must be YYYY-MM-DD or M-D-YYYY' });
     const id = `mil_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
-    await db.execute({ sql: 'INSERT INTO nb_mileage (id,date,from_location,to_location,purpose,miles,deal_id,rate) VALUES (?,?,?,?,?,?,?,?)', args: [id, date, from_location, to_location, purpose, miles, deal_id||null, rate||0.67] });
+    // Rate is set from the trip date per the IRS table — never from the client.
+    await db.execute({ sql: 'INSERT INTO nb_mileage (id,date,from_location,to_location,purpose,miles,deal_id,rate) VALUES (?,?,?,?,?,?,?,?)', args: [id, isoDate, from_location, to_location, purpose, miles, deal_id||null, irsMileageRate(isoDate)] });
     const r = await db.execute({ sql: 'SELECT * FROM nb_mileage WHERE id=?', args: [id] });
     res.json(r.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -1834,14 +2048,19 @@ function isOwnersDraw(t) {
 }
 
 // ── Novabooks: Summary (dashboard stats) ────────────────────────────────────
+// Single source of truth for Novabooks money totals — the main Dashboard
+// reads this too (see renderDashboard), so the two can never disagree.
 app.get('/api/nb/summary', async (req, res) => {
   try {
     const { year } = req.query;
     const y = year || new Date().getFullYear().toString();
-    const txns = await db.execute({ sql: "SELECT type, category, amount, tax_deductible FROM nb_transactions WHERE strftime('%Y',date)=?", args: [y] });
+    // Fetch all rows and filter by normalized year in JS — strftime('%Y',…)
+    // silently drops legacy M-D-YYYY rows.
+    const txns = await db.execute({ sql: "SELECT type, category, amount, tax_deductible, date FROM nb_transactions" });
     let totalIncome = 0, totalExpenses = 0, totalDraws = 0;
     const byCategory = {};
     for (const t of txns.rows) {
+      if (nbYearOf(t.date) !== y) continue;
       if (t.type === 'income') totalIncome += t.amount;
       else if (isOwnersDraw(t)) totalDraws += t.amount;
       else { totalExpenses += t.amount; byCategory[t.category] = (byCategory[t.category]||0) + t.amount; }
@@ -1850,9 +2069,15 @@ app.get('/api/nb/summary', async (req, res) => {
     const seTax = netProfit > 0 ? netProfit * 0.9235 * 0.153 : 0;
     const fedTax = netProfit > 0 ? netProfit * 0.22 : 0;
     const estimatedTaxOwed = seTax + fedTax;
-    const mileage = await db.execute({ sql: "SELECT SUM(miles) as miles, SUM(miles*rate) as deduction FROM nb_mileage WHERE strftime('%Y',date)=?", args: [y] });
+    const mil = await db.execute({ sql: "SELECT date, miles FROM nb_mileage" });
+    let mileageMiles = 0, mileageDeduction = 0;
+    for (const m of mil.rows) {
+      if (nbYearOf(m.date) !== y) continue;
+      mileageMiles += m.miles;
+      mileageDeduction += m.miles * irsMileageRate(m.date);
+    }
     const taxPaid = await db.execute({ sql: 'SELECT SUM(amount) as paid FROM nb_tax_payments WHERE year=?', args: [y] });
-    res.json({ year: y, totalIncome, totalExpenses, totalDraws, netProfit, estimatedTaxOwed, seTax, fedTax, mileageMiles: mileage.rows[0].miles||0, mileageDeduction: mileage.rows[0].deduction||0, taxPaid: taxPaid.rows[0].paid||0, byCategory });
+    res.json({ year: y, totalIncome, totalExpenses, totalDraws, netProfit, estimatedTaxOwed, seTax, fedTax, mileageMiles, mileageDeduction, taxPaid: taxPaid.rows[0].paid||0, byCategory });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -2104,24 +2329,21 @@ async function nyxKvLoad(key, defaultVal = null) {
 
 // Normalize NB "M-D-YYYY" or standard "YYYY-MM-DD" → "YYYY-MM-DD"
 function nyxNormalizeDate(s) {
-  if (!s) return null;
-  if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(s)) {
-    const [m, d, y] = s.split('-');
-    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-  }
-  return s.slice(0, 10);
+  // Shared implementation — see nbNormalizeDate (handles M-D-YYYY + ISO).
+  return nbNormalizeDate(s) || (s ? String(s).slice(0, 10) : null);
 }
 
 // NB summary for a given year (mirrors /api/nb/summary logic)
 async function nyxNbSummary(year) {
   const y = year || new Date().getFullYear().toString();
   const txns = await db.execute({
-    sql: "SELECT type, category, amount FROM nb_transactions WHERE strftime('%Y',date)=?",
-    args: [y],
+    sql: "SELECT type, category, amount, date FROM nb_transactions",
+    args: [],
   });
   let totalIncome = 0, totalExpenses = 0, totalDraws = 0;
   const byCategory = {};
   for (const t of txns.rows) {
+    if (nbYearOf(t.date) !== String(y)) continue;
     if (t.type === 'income') totalIncome += t.amount;
     else if (isOwnersDraw(t)) totalDraws += t.amount;
     else { totalExpenses += t.amount; byCategory[t.category] = (byCategory[t.category] || 0) + t.amount; }
@@ -2342,11 +2564,10 @@ app.get('/api/ext/nyx/nb/vendors', requireNyxKey, async (req, res) => {
 app.get('/api/ext/nyx/nb/mileage', requireNyxKey, async (req, res) => {
   try {
     const { year } = req.query;
-    let sql = 'SELECT * FROM nb_mileage WHERE 1=1';
-    const args = [];
-    if (year) { sql += " AND strftime('%Y',date)=?"; args.push(year); }
-    sql += ' ORDER BY date DESC';
-    res.json((await db.execute({ sql, args })).rows);
+    const r = await db.execute('SELECT * FROM nb_mileage ORDER BY date DESC');
+    let rows = r.rows.map(row => ({ ...row, rate: irsMileageRate(row.date) }));
+    if (year) rows = rows.filter(row => nbYearOf(row.date) === String(year));
+    res.json(rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

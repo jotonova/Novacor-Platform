@@ -319,7 +319,7 @@ label {
   color: var(--gold-light); margin-bottom: 24px; opacity: 0.9;
 }
 .dashboard-stats-row {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px;
 }
 .dashboard-quick-links {
   padding: 24px 32px;
@@ -1644,18 +1644,18 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
       <hr class="qe-divider">
       <div class="qe-form-grid">
-        <div class="qe-field"><label>Size (Sq. Ft.)</label><input type="number" id="qp-sqft" placeholder="1,248" oninput="qeSyncShared()"></div>
+        <div class="qe-field"><label>Size (Sq. Ft.)</label><input type="number" id="qp-sqft" placeholder="1,248" oninput="qeOnSqft()"></div>
         <div class="qe-field"><label>Year Built</label><input type="number" id="qp-year" placeholder="1979" oninput="qeSyncShared()"></div>
         <div class="qe-field"><label>Bedrooms</label><input type="number" id="qp-beds" placeholder="3" oninput="qeSyncShared()"></div>
         <div class="qe-field"><label>Bathrooms</label><input type="number" id="qp-baths" placeholder="2" oninput="qeSyncShared()"></div>
         <div class="qe-field"><label>Renovation Level</label>
-          <select id="qp-reno" oninput="qeSyncShared()">
+          <select id="qp-reno" onchange="qeApplyRenoLevel()">
             <option value="">Select level</option>
-            <option value="1">1 — Cosmetic (paint, clean)</option>
-            <option value="2">2 — Light (flooring, fixtures)</option>
-            <option value="3">3 — Moderate (kitchen, baths)</option>
-            <option value="4">4 — Heavy (systems, structural)</option>
-            <option value="5">5 — Full Gut Renovation</option>
+            <option value="1">1 — Easy Peasy (paint, clean) · $4/sq ft</option>
+            <option value="2">2 — Lipstick on a Pig (flooring, fixtures) · $11/sq ft</option>
+            <option value="3">3 — Full Standard Reno (kitchen, baths) · $27.50/sq ft</option>
+            <option value="4">4 — Gut Job (systems, structural) · $55/sq ft</option>
+            <option value="5">5 — Full Gut Renovation · $55/sq ft</option>
           </select>
         </div>
       </div>
@@ -3423,6 +3423,19 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 // DATA LAYER — Turso backend via /api/store (write-through cache)
 // ══════════════════════════════════════════════════════
 const _cache = {};
+// Optimistic-concurrency stamps: hash of the last stored string we saw per
+// key. DB.set sends it as baseVersion; the server refuses (409) if the
+// stored value moved underneath us instead of silently clobbering it.
+const _ver = {};
+function storeHash(str) {
+  let h = 0x811c9dc5;
+  const s = str || '';
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
 
 async function initDB() {
   try {
@@ -3430,6 +3443,7 @@ async function initDB() {
     if (res.ok) {
       const data = await res.json();
       for (const [k, v] of Object.entries(data)) {
+        _ver[k] = storeHash(v);
         try { _cache[k] = JSON.parse(v); } catch { _cache[k] = v; }
       }
     }
@@ -3494,15 +3508,37 @@ async function migrateToUnifiedStore() {
 const DB = {
   get(k) { return _cache['nc_'+k] ?? null; },
   set(k, v) {
-    _cache['nc_'+k] = v;
-    fetch('/api/store/nc_'+k, {
+    const key = 'nc_'+k;
+    _cache[key] = v;
+    const body = { value: v };
+    if (_ver[key] !== undefined) body.baseVersion = _ver[key];
+    fetch('/api/store/'+key, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: v })
+      body: JSON.stringify(body)
+    }).then(async r => {
+      if (r.status === 409) {
+        // Another writer (second tab, receipt API…) saved first. Reload the
+        // server copy rather than overwriting it, and tell the user.
+        try {
+          const fresh = await fetch('/api/store/'+key).then(x => x.json());
+          if (fresh && fresh.value !== undefined) {
+            try { _cache[key] = JSON.parse(fresh.value); } catch { _cache[key] = fresh.value; }
+            _ver[key] = fresh.version || storeHash(fresh.value);
+            toast('⚠️ This data was updated elsewhere — reloaded the latest copy. Please re-apply your change.', 4500);
+          }
+        } catch(e) {}
+        return;
+      }
+      if (r.ok) {
+        const j = await r.json().catch(() => null);
+        _ver[key] = (j && j.version) || storeHash(JSON.stringify(v));
+      }
     }).catch(() => {});
   },
   del(k) {
     delete _cache['nc_'+k];
+    delete _ver['nc_'+k];
     fetch('/api/store/nc_'+k, { method: 'DELETE' }).catch(() => {});
   }
 };
@@ -3528,7 +3564,6 @@ function switchPage(id) {
   tabs.forEach(t => { if(t.getAttribute('onclick')?.includes("'"+id+"'")) t.classList.add('active'); });
   // Re-render on tab switch
   if(id==='dashboard') renderDashboard();
-  if(id==='qualefi') renderAnalyses();
   if(id==='closed') renderClosed();
 
   if(id==='contractors') renderContractors();
@@ -3571,49 +3606,48 @@ function renderDashboard() {
   const deals = allDeals.filter(isDashboardDeal);
   // Archived deals live in the same store; count them for the stats panel
   const archivedDeals = allDeals.filter(isArchivedDeal);
-  const income = load('nb_income', []);
-  const expenses = load('nb_expenses', []);
 
-  // Only count data from the current calendar year
   const currentYear = new Date().getFullYear();
 
-  // Helper: does a date string (YYYY-MM-DD) or an object with a soldDate fall in the current year?
-  function inThisYear(dateStr) {
-    if(!dateStr) return false;
-    return new Date(dateStr).getFullYear() === currentYear;
-  }
-
-  // YTD Income = sum of (Sold Price - Total Expenses - Purchase Price)
-  // for active deals whose soldDate is in the current year.
-  // If no soldDate is stored, fall back to including it if soldPrice exists
-  // (for backwards compat) but ONLY when soldPrice was set this year — we
-  // track that via d.soldYear written at save time.
-  const totalIncome = deals.reduce((s, d) => {
-    if(!d.soldPrice) return s;
-    // respect year: use d.soldYear if present, otherwise include (legacy)
-    if(d.soldYear && d.soldYear !== currentYear) return s;
-    const sold     = parseFloat(d.soldPrice || 0);
-    const purchase = parseFloat(d.price     || 0);
-    const dealExps = (d.expenses || []).reduce((a, e) => {
-      // only count expenses dated this year
-      if(e.date && !inThisYear(e.date)) return a;
-      return a + parseFloat(e.amount || 0);
-    }, 0);
-    return s + (sold - dealExps - purchase);
+  // Closed-deal profit (pipeline view): sale − purchase − tracked expenses,
+  // over every closed/archived deal that has a sale price. This is the deal
+  // pipeline's own tally; the YTD money boxes below come from Novabooks.
+  const closedWithSales = allDeals.filter(d => {
+    const s = (d.status || '').toLowerCase();
+    return (s === 'archived' || s === 'closed') && (parseFloat(d.soldPrice ?? d.sale) || 0) > 0;
+  });
+  const totalProfit = closedWithSales.reduce((s, d) => {
+    const sale = parseFloat(d.soldPrice ?? d.sale) || 0;
+    const purchase = parseFloat(d.price ?? d.purchase) || 0;
+    const exps = (d.expenses || []).reduce((a, e) => a + (parseFloat(e.amount) || 0), 0);
+    return s + (sale - purchase - exps);
   }, 0);
-
-  // YTD Expenses = sum of all expenses across active deals
-  const ytdExpenses = deals.reduce((total, deal) => {
-    return total + (deal.expenses||[]).reduce((s,e) => s + (parseFloat(e.amount)||0), 0);
-  }, 0);
+  const profitPerDeal = closedWithSales.length ? totalProfit / closedWithSales.length : 0;
 
   document.getElementById('dashboard-stats').innerHTML = `
     <div class="stat-box"><div class="stat-box-num">${deals.length}</div><div class="stat-box-label">Active Deals</div></div>
     <div class="stat-box"><div class="stat-box-num">${archivedDeals.length}</div><div class="stat-box-label">Closed Deals</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:${totalIncome>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(totalIncome)}</div><div class="stat-box-label">YTD Income</div></div>
-    <div class="stat-box"><div class="stat-box-num">$${fmtNum(ytdExpenses)}</div><div class="stat-box-label">YTD Expenses</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:${(totalIncome*0.8)>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(totalIncome*0.8)}</div><div class="stat-box-label">Net P&L (after tax)</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="dash-ytd-income">…</div><div class="stat-box-label">YTD Income (Novabooks)</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="dash-ytd-expenses">…</div><div class="stat-box-label">YTD Expenses (Novabooks)</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="dash-net-profit">…</div><div class="stat-box-label">Net Profit (Novabooks)</div></div>
+    <div class="stat-box"><div class="stat-box-num" style="color:${totalProfit>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(totalProfit)}</div><div class="stat-box-label">Total Profit (Closed Deals)</div></div>
+    <div class="stat-box"><div class="stat-box-num" style="color:${profitPerDeal>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(profitPerDeal)}</div><div class="stat-box-label">Profit / Closed Deal</div></div>
   `;
+
+  // YTD money comes from the Novabooks summary — the same server logic the
+  // Novabooks tab uses, so the Dashboard and the books always agree.
+  fetch('/api/nb/summary?year=' + currentYear)
+    .then(r => r.ok ? r.json() : null)
+    .then(sum => {
+      if (!sum) return;
+      const inc = document.getElementById('dash-ytd-income');
+      const exp = document.getElementById('dash-ytd-expenses');
+      const net = document.getElementById('dash-net-profit');
+      if (inc) { inc.textContent = '$' + fmtNum(sum.totalIncome); inc.style.color = sum.totalIncome >= 0 ? '#2ecc71' : '#e74c3c'; }
+      if (exp) { exp.textContent = '$' + fmtNum(sum.totalExpenses); }
+      if (net) { net.textContent = '$' + fmtNum(sum.netProfit); net.style.color = sum.netProfit >= 0 ? '#2ecc71' : '#e74c3c'; }
+    })
+    .catch(() => {});
 
   // Google widgets
   loadGoogleWidgets();
@@ -4209,14 +4243,11 @@ function getQEDerivedValues(deal) {
   var qe = qeDeals.find(function(q) { return q.name === deal.linkedQEDeal; });
   if (!qe || !qe.state) return null;
   var arv = parseFloat(qe.state['qp-arv']) || 0;
-  var QE_SKIP = ['qe-save-name', 'qe-deal-notes'];
-  var rehab = 0;
-  Object.keys(qe.state).forEach(function(k) {
-    if (k.startsWith('qe-') && QE_SKIP.indexOf(k) === -1) {
-      var v = Number(qe.state[k]);
-      if (!isNaN(v)) rehab += v;
-    }
-  });
+  // Rehab = sum of the repair-category leaf fields via the same field map
+  // the analyzer itself uses (qeCatsFromState). The old prefix-sum over
+  // every 'qe-' key in the state bag counted stale/non-expense fields and
+  // drifted from the analyzer's displayed total.
+  var rehab = qeCatsTotal(qeCatsFromState(qe.state));
   return { arv: arv, rehab: rehab };
 }
 
@@ -4319,6 +4350,7 @@ async function changeDealStatus(newStatus) {
     const r = await fetch('/api/store/nc_active_deals').then(r => r.json());
     deals = JSON.parse(r.value || '[]');
     _cache['nc_active_deals'] = deals;
+    if (r.version) _ver['nc_active_deals'] = r.version;
   } catch(e) {
     deals = load('active_deals', []);
   }
@@ -5189,150 +5221,6 @@ document.getElementById('modal-quote-editor').addEventListener('click', () => {
 const qBtn = document.querySelector('[onclick="openModal(\'modal-quote-editor\')"]');
 
 // ══════════════════════════════════════════════════════
-// QUAL-EFI
-// ══════════════════════════════════════════════════════
-function switchQTab(id) {
-  document.querySelectorAll('.qtab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.qtab-content').forEach(c=>c.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('qtab-'+id).classList.add('active');
-  if(id==='stored') renderAnalyses();
-}
-
-function calcQualEfi() {
-  const arv = parseFloat(document.getElementById('qe-arv').value)||0;
-  const purchase = parseFloat(document.getElementById('qe-purchase').value)||0;
-  const rehab = parseFloat(document.getElementById('qe-rehab').value)||0;
-  const closing = parseFloat(document.getElementById('qe-closing').value)||0;
-  const hold = parseFloat(document.getElementById('qe-hold').value)||0;
-  const monthlyHold = parseFloat(document.getElementById('qe-monthly-hold').value)||0;
-  const sellPct = parseFloat(document.getElementById('qe-sell-pct').value)||8;
-  const down = parseFloat(document.getElementById('qe-down').value)||0;
-  const rate = parseFloat(document.getElementById('qe-rate').value)||10;
-  const loanAmt = purchase - down;
-  const monthlyInterest = loanAmt * (rate/100/12);
-  const holdingCosts = (monthlyHold + monthlyInterest) * hold;
-  const sellingCosts = arv * (sellPct/100);
-  const totalInvested = purchase + rehab + closing + holdingCosts + sellingCosts;
-  const profit = arv - totalInvested;
-  const roi = down > 0 ? ((profit / (down + rehab + closing)) * 100) : 0;
-  const maxOffer = arv * 0.7 - rehab;
-
-  const profitClass = profit>=0 ? 'good' : 'bad';
-  const roiClass = roi>=15 ? 'good' : roi>=0 ? '' : 'bad';
-
-  document.getElementById('qe-results').innerHTML = `
-    <div class="qe-result">
-      <div class="qe-result-row"><span>Purchase Price</span><span class="qe-result-val">$${fmtDollar(purchase)}</span></div>
-      <div class="qe-result-row"><span>Rehab Cost</span><span class="qe-result-val">$${fmtDollar(rehab)}</span></div>
-      <div class="qe-result-row"><span>Closing Costs</span><span class="qe-result-val">$${fmtDollar(closing)}</span></div>
-      <div class="qe-result-row"><span>Holding Costs (${hold} mo)</span><span class="qe-result-val">$${fmtDollar(holdingCosts)}</span></div>
-      <div class="qe-result-row"><span>Selling Costs (${sellPct}%)</span><span class="qe-result-val">$${fmtDollar(sellingCosts)}</span></div>
-      <div class="qe-result-row" style="border-top:1px solid rgba(201,168,76,0.2);margin-top:4px;padding-top:10px;">
-        <span><strong>Total All-In Cost</strong></span>
-        <span class="qe-result-val">$${fmtDollar(totalInvested)}</span>
-      </div>
-      <div class="qe-result-row"><span>ARV</span><span class="qe-result-val">$${fmtDollar(arv)}</span></div>
-    </div>
-    <div class="qe-highlight" style="margin-top:10px;background:${profit>=0?'rgba(46,204,113,0.1)':'rgba(231,76,60,0.1)'};border-color:${profit>=0?'rgba(46,204,113,0.2)':'rgba(231,76,60,0.2)'}">
-      <div><div class="qe-highlight-label">Net Profit</div><div class="qe-highlight-val" style="color:${profit>=0?'var(--success)':'var(--danger)'}">$${fmtDollar(profit)}</div></div>
-      <div><div class="qe-highlight-label">Cash-on-Cash ROI</div><div class="qe-highlight-val" style="color:${roi>=15?'var(--success)':roi>=0?'var(--gold)':'var(--danger)'}">${roi.toFixed(1)}%</div></div>
-    </div>
-  `;
-
-  // 70% Rule
-  const rule70 = arv * 0.7 - rehab;
-  const isGood = purchase <= rule70;
-  document.getElementById('qe-rule-result').innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:6px;">
-      <div class="qe-result-row"><span>70% of ARV</span><span class="qe-result-val">$${fmtDollar(arv*0.7)}</span></div>
-      <div class="qe-result-row"><span>Max Offer (70% - Rehab)</span><span class="qe-result-val" style="color:${isGood?'var(--success)':'var(--danger)'}">$${fmtDollar(rule70)}</span></div>
-      <div style="margin-top:6px;padding:8px;border-radius:4px;background:${isGood?'rgba(46,204,113,0.1)':'rgba(231,76,60,0.1)'};font-size:0.82rem;color:${isGood?'var(--success)':'var(--danger)'};">
-        ${isGood ? '✅ Deal passes the 70% rule' : `❌ Purchase price is $${fmtDollar(purchase-rule70)} over the 70% max offer`}
-      </div>
-    </div>
-  `;
-}
-
-function saveAnalysis() {
-  const address = document.getElementById('qe-address').value.trim();
-  const arv = document.getElementById('qe-arv').value;
-  const purchase = document.getElementById('qe-purchase').value;
-  const rehab = document.getElementById('qe-rehab').value;
-  const dtype = document.getElementById('qe-type').value;
-  const notes = document.getElementById('qe-notes').value;
-  if(!address) { toast('Enter an address to save.'); return; }
-  const analyses = load('qe_analyses', []);
-  const profit = parseFloat(arv||0) - parseFloat(purchase||0) - parseFloat(rehab||0);
-  analyses.push({ id:uid(), address, arv, purchase, rehab, dtype, notes, profit, date: new Date().toISOString().slice(0,10) });
-  save('qe_analyses', analyses);
-  toast('📊 Analysis saved!');
-  renderAnalyses();
-}
-
-function clearQualEfi() {
-  ['qe-address','qe-arv','qe-purchase','qe-rehab','qe-closing','qe-hold','qe-monthly-hold','qe-sell-pct','qe-down','qe-rate','qe-notes']
-    .forEach(id=>document.getElementById(id).value='');
-  document.getElementById('qe-results').innerHTML='<div style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:30px 0;">Enter deal details and click Calculate</div>';
-  document.getElementById('qe-rule-result').innerHTML='Fill in ARV and Rehab to see 70% rule analysis.';
-}
-
-function renderAnalyses() {
-  const analyses = load('qe_analyses', []);
-  const grid = document.getElementById('analyses-grid');
-  if(!grid) return;
-  if(!analyses.length) { grid.innerHTML='<div style="color:var(--text-muted);font-size:0.85rem;">No saved analyses yet. Use the calculator and click Save.</div>'; return; }
-  grid.innerHTML = analyses.map((a,i)=>`
-    <div class="analysis-card">
-      <div class="analysis-card-title">${a.address}</div>
-      <div class="analysis-card-meta">${a.dtype} · Saved ${a.date}</div>
-      <div class="analysis-card-stats">
-        <div class="analysis-stat"><div class="analysis-stat-val">$${fmtNum(a.arv)}</div><div class="analysis-stat-lbl">ARV</div></div>
-        <div class="analysis-stat"><div class="analysis-stat-val">$${fmtNum(a.purchase)}</div><div class="analysis-stat-lbl">Purchase</div></div>
-        <div class="analysis-stat"><div class="analysis-stat-val" style="color:${parseFloat(a.profit)>=0?'var(--success)':'var(--danger)'}">$${fmtNum(a.profit)}</div><div class="analysis-stat-lbl">Est. Profit</div></div>
-      </div>
-      ${a.notes ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;border-top:1px solid var(--border);padding-top:6px;font-style:italic;">${a.notes}</div>` : ''}
-      <div style="display:flex;gap:6px;margin-top:10px;">
-        <button class="btn btn-sm btn-ghost" onclick="deleteAnalysis(${i})">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function deleteAnalysis(i) {
-  const analyses = load('qe_analyses',[]);
-  analyses.splice(i,1);
-  save('qe_analyses',analyses);
-  renderAnalyses();
-}
-
-function handleQEFileUpload(e) {
-  const files = Array.from(e.target.files);
-  const qeFiles = load('qe_files', []);
-  let loaded=0;
-  files.forEach(file=>{
-    const reader=new FileReader();
-    reader.onload=r=>{
-      qeFiles.push({name:file.name,data:r.target.result,type:file.type,date:new Date().toISOString().slice(0,10)});
-      loaded++;
-      if(loaded===files.length){save('qe_files',qeFiles);renderQEFiles();}
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-function renderQEFiles() {
-  const files = load('qe_files',[]);
-  document.getElementById('qe-file-list').innerHTML = files.map((f,i)=>
-    `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
-      <span>📄</span>
-      <div style="flex:1;"><a href="${f.data}" download="${f.name}" style="color:var(--blue-bright);">${f.name}</a><div style="font-size:0.72rem;color:var(--text-muted);">${f.date}</div></div>
-      <button class="btn btn-sm btn-ghost" onclick="deleteQEFile(${i})" style="padding:2px 8px;">✕</button>
-    </div>`
-  ).join('') || '<div style="color:var(--text-muted);font-size:0.83rem;">No files uploaded yet.</div>';
-}
-
-// ══════════════════════════════════════════════════════
 // CLOSED PROPERTIES
 // ══════════════════════════════════════════════════════
 function saveClosedDeal() {
@@ -5468,6 +5356,7 @@ async function changeArchivedDealStatus(newStatus) {
     const r = await fetch('/api/store/nc_active_deals').then(r => r.json());
     deals = JSON.parse(r.value || '[]');
     _cache['nc_active_deals'] = deals;
+    if (r.version) _ver['nc_active_deals'] = r.version;
   } catch(e) {
     deals = load('active_deals', []);
   }
@@ -7174,23 +7063,39 @@ window.qeApplySellPct = function(prefix) {
   prefix==='f' ? qeCalcFlip() : qeCalcBRRRR();
 };
 
-// Expense categories
+// Expense categories — SINGLE source of truth for which leaf fields belong
+// to which repair category. qeGetCats() (live DOM), qeCatsFromState()
+// (saved analyses) and the deal-card derivation all sum through this map,
+// so a saved total can never drift from the sum of its category fields.
+const QE_CAT_FIELDS = {
+  hvac:    ['qe-hvac-units','qe-hvac-elec'],
+  floor:   ['qe-floor-sub','qe-floor-hard','qe-floor-carpet'],
+  paint:   ['qe-paint-ext','qe-paint-int'],
+  kitchen: ['qe-kit-cab','qe-kit-counter','qe-kit-appl','qe-kit-hood','qe-kit-island'],
+  bath:    ['qe-bath-van','qe-bath-toilet','qe-bath-tub','qe-bath-hw'],
+  ext:     ['qe-ext-siding','qe-ext-yard','qe-ext-fence','qe-ext-steps'],
+  int:     ['qe-int-dry','qe-int-doors','qe-int-trim','qe-int-plumb','qe-int-windows'],
+  roof:    ['qe-roof-new','qe-roof-repair'],
+  hold:    ['qe-hold-heloc','qe-hold-ins','qe-hold-util'],
+  light:   ['qe-light-lr','qe-light-kit','qe-light-bed','qe-light-bath'],
+  garage:  ['qe-garage-new','qe-garage-roof','qe-garage-door'],
+  misc:    ['qe-misc-buf','qe-misc-other']
+};
+const QE_CAT_KEYS = Object.keys(QE_CAT_FIELDS);
+
 function qeGetCats() {
-  return {
-    hvac: qev('qe-hvac-units')+qev('qe-hvac-elec'),
-    floor: qev('qe-floor-sub')+qev('qe-floor-hard')+qev('qe-floor-carpet'),
-    paint: qev('qe-paint-ext')+qev('qe-paint-int'),
-    kitchen: qev('qe-kit-cab')+qev('qe-kit-counter')+qev('qe-kit-appl')+qev('qe-kit-hood')+qev('qe-kit-island'),
-    bath: qev('qe-bath-van')+qev('qe-bath-toilet')+qev('qe-bath-tub')+qev('qe-bath-hw'),
-    ext: qev('qe-ext-siding')+qev('qe-ext-yard')+qev('qe-ext-fence')+qev('qe-ext-steps'),
-    int: qev('qe-int-dry')+qev('qe-int-doors')+qev('qe-int-trim')+qev('qe-int-plumb')+qev('qe-int-windows'),
-    roof: qev('qe-roof-new')+qev('qe-roof-repair'),
-    hold: qev('qe-hold-heloc')+qev('qe-hold-ins')+qev('qe-hold-util'),
-    light: qev('qe-light-lr')+qev('qe-light-kit')+qev('qe-light-bed')+qev('qe-light-bath'),
-    garage: qev('qe-garage-new')+qev('qe-garage-roof')+qev('qe-garage-door'),
-    misc: qev('qe-misc-buf')+qev('qe-misc-other')
-  };
+  const out = {};
+  for (const k of QE_CAT_KEYS) out[k] = QE_CAT_FIELDS[k].reduce((s, id) => s + qev(id), 0);
+  return out;
 }
+
+// Same sums, but from a saved analysis state bag instead of the live DOM.
+function qeCatsFromState(state) {
+  const out = {};
+  for (const k of QE_CAT_KEYS) out[k] = QE_CAT_FIELDS[k].reduce((s, id) => s + (parseFloat(state[id]) || 0), 0);
+  return out;
+}
+function qeCatsTotal(cats) { return QE_CAT_KEYS.reduce((s, k) => s + (cats[k] || 0), 0); }
 
 // Calc expenses
 window.qeCalcExpenses = function() {
@@ -7207,6 +7112,85 @@ window.qeCalcExpenses = function() {
   sRO('qf-garage',c.garage);sRO('qf-misc',c.misc);sRO('qf-holding',c.hold);
   sRO('qws-repair',total);
   qeCalcFlip(); qeCalcBRRRR(); qeCalcRental(); qeCalcWholesale();
+};
+
+// ── Renovation Level → rehab estimate ────────────────────────────────────────
+// Justin's flip framework, DIY midpoints ($/sq ft):
+//   L1 "Easy Peasy" $4 · L2 "Lipstick on a Pig" $11 ·
+//   L3 "Full Standard Reno" $27.50 · L4 "Gut Job" $55.
+// The form's level 5 ("Full Gut Renovation") predates the framework and has
+// no separate rate — it maps to the L4 Gut Job rate.
+const QE_RENO_RATES = { '1': 4, '2': 11, '3': 27.5, '4': 55, '5': 55 };
+// Default category split used when every expense field is still zero
+// (fractions of the total; sums to 1). Judgment call — adjust freely.
+const QE_RENO_DEFAULT_SPLIT = { hvac:.12, floor:.12, paint:.06, kitchen:.18, bath:.08, ext:.08, int:.10, roof:.08, hold:.04, light:.04, garage:.04, misc:.06 };
+
+// Distribute a total repair dollar amount across the leaf expense fields.
+// Categories keep their current proportions; within a category the leaf
+// fields keep theirs. A category with no current values gets its share on
+// its first field. Rounding is reconciled on the largest leaf so the
+// fields sum to the target exactly. Manual edits afterwards are untouched.
+function qeDistributeRepair(targetTotal) {
+  const target = Math.round(targetTotal);
+  if (!(target > 0)) return;
+  const cats = qeGetCats();
+  const curTotal = qeCatsTotal(cats);
+  const catTarget = {};
+  if (curTotal > 0) {
+    for (const k of QE_CAT_KEYS) catTarget[k] = target * (cats[k] / curTotal);
+  } else {
+    for (const k of QE_CAT_KEYS) catTarget[k] = target * (QE_RENO_DEFAULT_SPLIT[k] || 0);
+  }
+  let assigned = 0, largest = null;
+  for (const k of QE_CAT_KEYS) {
+    const fields = QE_CAT_FIELDS[k];
+    const leaves = fields.map(id => qev(id));
+    const leafSum = leaves.reduce((s, x) => s + x, 0);
+    fields.forEach((id, i) => {
+      let v = 0;
+      if (catTarget[k] > 0) {
+        v = leafSum > 0 ? Math.round(catTarget[k] * leaves[i] / leafSum) : (i === 0 ? Math.round(catTarget[k]) : 0);
+      }
+      const el = qe$(id);
+      if (el) el.value = v > 0 ? v : '';
+      assigned += v;
+      if (!largest || v > largest.v) largest = { id, v };
+    });
+  }
+  // Reconcile rounding drift on the largest leaf.
+  const drift = target - assigned;
+  if (drift !== 0 && largest) {
+    const el = qe$(largest.id);
+    if (el) { const nv = (parseFloat(el.value) || 0) + drift; el.value = nv > 0 ? nv : ''; }
+  }
+}
+
+window.qeApplyRenoLevel = function() {
+  const lvl = qe$('qp-reno')?.value;
+  const rate = QE_RENO_RATES[lvl];
+  if (!rate) { qeSyncShared(); return; }
+  const sqft = qev('qp-sqft');
+  if (!sqft) {
+    qeSyncShared();
+    qeToast('Enter the Sq. Ft. first, then re-pick the renovation level to auto-fill the rehab estimate.');
+    return;
+  }
+  qeDistributeRepair(sqft * rate);
+  qeCalcExpenses();
+  qeSyncShared();
+};
+
+// Sq. Ft. typed after a level was picked (and before any manual expense
+// edits): fill the estimate so the order of data entry doesn't matter.
+window.qeOnSqft = function() {
+  qeSyncShared();
+  const lvl = qe$('qp-reno')?.value;
+  const sqft = qev('qp-sqft');
+  if (QE_RENO_RATES[lvl] && sqft > 0 && qeCatsTotal(qeGetCats()) === 0) {
+    qeDistributeRepair(sqft * QE_RENO_RATES[lvl]);
+    qeCalcExpenses();
+    qeSyncShared();
+  }
 };
 
 // Sync shared property data
@@ -7387,22 +7371,38 @@ window.qeCalcWholesale = function() {
 };
 
 // SCORECARD
+// Flip Deal Score, 0–100. Transparent formula: equal-weight blend of
+// margin and ROI, each measured against Justin's targets (QT.margin % and
+// QT.roi % — defaults 20% and 25%). Hitting a target earns that half's full
+// 50 points; each component is clamped to [0, 50] so one metric can't
+// compensate past full marks for the other, and negatives floor at 0.
+//   score = round( 50·clamp(margin/targetMargin, 0, 1)
+//                + 50·clamp(roi/targetRoi, 0, 1) )
+function qeFlipScore() {
+  if (!qeFlipResults) return null;
+  const mT = (QT.margin || 20) / 100, rT = (QT.roi || 25) / 100;
+  if (!(mT > 0) || !(rT > 0)) return null;
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  return Math.round(50 * clamp01(qeFlipResults.margin / mT) + 50 * clamp01(qeFlipResults.roi / rT));
+}
+
 function qeBuildScorecard() {
   const noData=qe$('qe-sc-nodata'),content=qe$('qe-sc-content');
   if(!qeFlipResults){noData.style.display='';content.style.display='none';return;}
   noData.style.display='none';content.style.display='';
   const cols=[];
-  if(qeFlipResults){cols.push({title:'Flip Analysis',rows:[['Profit',qefmt(qeFlipResults.profit),qeFlipResults.profit>=0?'good':qeFlipResults.profit<0?'bad':''],['Profit Margin',qefmtPct(qeFlipResults.margin),qeFlipResults.margin>=QT.margin/100?'good':qeFlipResults.margin<0?'bad':'warn'],['ROI',qefmtPct(qeFlipResults.roi),qeFlipResults.roi>=QT.roi/100?'good':qeFlipResults.roi<0?'bad':'warn'],['Total Investment',qefmt(qeFlipResults.totalInvest),''],['Max Purchase',qefmt(qeFlipResults.maxPP),'']],score:qeFlipResults.margin>=QT.margin/100&&qeFlipResults.roi>=QT.roi/100?2:1});}
+  if(qeFlipResults){const fs=qeFlipScore();cols.push({title:'Flip Analysis',rows:[['Deal Score',fs!=null?fs+' / 100':'—',fs==null?'':fs>=80?'good':fs>=50?'warn':'bad'],['Profit',qefmt(qeFlipResults.profit),qeFlipResults.profit>=0?'good':qeFlipResults.profit<0?'bad':''],['Profit Margin',qefmtPct(qeFlipResults.margin),qeFlipResults.margin>=QT.margin/100?'good':qeFlipResults.margin<0?'bad':'warn'],['ROI',qefmtPct(qeFlipResults.roi),qeFlipResults.roi>=QT.roi/100?'good':qeFlipResults.roi<0?'bad':'warn'],['Total Investment',qefmt(qeFlipResults.totalInvest),''],['Max Purchase',qefmt(qeFlipResults.maxPP),'']],score:qeFlipResults.margin>=QT.margin/100&&qeFlipResults.roi>=QT.roi/100?2:1,dealScore:fs});}
   if(qeRentalResults){cols.push({title:'Rental Analysis',rows:[['Cash Flow/mo',qefmt(qeRentalResults.cashflow),qeRentalResults.cashflow>=QT.cashflow?'good':qeRentalResults.cashflow<0?'bad':'warn'],['DSCR',qeRentalResults.dscr>0?qeRentalResults.dscr.toFixed(2):'—',qeRentalResults.dscr>=QT.dscr_r?'good':qeRentalResults.dscr>0&&qeRentalResults.dscr<QT.dscr_r?'warn':''],['Cap Rate',qefmtPct(qeRentalResults.capRate),''],['Gross Yield',qefmtPct(qeRentalResults.yield_),''],['Mortgage/mo',qefmt(qeRentalResults.mPmt),'']],score:qeRentalResults.cashflow>=QT.cashflow&&qeRentalResults.dscr>=QT.dscr_r?2:1});}
   if(qeBrrrrResults){cols.push({title:'BRRRR Method',rows:[['Cash Flow/mo',qefmt(qeBrrrrResults.cashflow),qeBrrrrResults.cashflow>=QT.cashflow?'good':qeBrrrrResults.cashflow<0?'bad':'warn'],['DSCR',qeBrrrrResults.dscr>0?qeBrrrrResults.dscr.toFixed(2):'—',qeBrrrrResults.dscr>=QT.dscr_b?'good':qeBrrrrResults.dscr>0&&qeBrrrrResults.dscr<QT.dscr_b?'warn':''],['BRRRR Profit',qefmt(qeBrrrrResults.bProfit),qeBrrrrResults.bProfit>=0?'good':'bad'],['Cap Rate',qefmtPct(qeBrrrrResults.capRate),''],['Mortgage/mo',qefmt(qeBrrrrResults.mPmt),'']],score:qeBrrrrResults.cashflow>=QT.cashflow&&qeBrrrrResults.dscr>=QT.dscr_b?2:1});}
   if(qeWholesaleResults){cols.push({title:'Wholesale',rows:[['MAO',qefmt(qeWholesaleResults.mao),'good'],['Your Offer',qefmt(qeWholesaleResults.offer),qeWholesaleResults.offer<=qeWholesaleResults.mao?'good':'bad'],['Assignment Fee',qefmt(qeWholesaleResults.fee),qeWholesaleResults.fee>=5000?'good':'warn'],['Buyer Profit',qefmt(qeWholesaleResults.buyProfit),qeWholesaleResults.buyProfit>0?'good':'bad'],['Buyer ROI',qefmtPct(qeWholesaleResults.buyRoi),qeWholesaleResults.buyRoi>=0.25?'good':qeWholesaleResults.buyRoi>0?'warn':'bad'],['Deal Viable?',qeWholesaleResults.viable?'✅ YES':'❌ NO',qeWholesaleResults.viable?'good':'bad']],score:qeWholesaleResults.viable?2:1});}
+  const dScore=qeFlipScore();
   const best=cols.reduce((a,b)=>b.score>a.score?b:a,cols[0]||{score:0});
   qe$('qe-sc-cols').innerHTML=cols.map(col=>`
     <div class="qe-sc-col${col===best?' winner':''}">
       <div class="qe-sc-title">${col.title}${col===best?'<span class="qe-winner-badge">BEST FIT</span>':''}</div>
       ${col.rows.map(r=>`<div class="qe-sc-row"><span class="label">${r[0]}</span><span class="val ${r[2]}">${r[1]}</span></div>`).join('')}
     </div>`).join('');
-  qe$('qe-sc-summary').textContent=`Based on current numbers, ${best.title||'—'} appears to offer the strongest metrics for this property. Review each tab for full detail before making a decision.`;
+  qe$('qe-sc-summary').textContent=`Based on current numbers, ${best.title||'—'} appears to offer the strongest metrics for this property. Flip Deal Score: ${dScore!=null?dScore+' / 100':'—'} (margin & ROI vs your ${QT.margin}% / ${QT.roi}% targets). Review each tab for full detail before making a decision.`;
 }
 window.qeBuildScorecard=qeBuildScorecard;
 
@@ -7511,7 +7511,11 @@ window.qeSaveDeal = function() {
   if(!name){alert('Please enter a name for this deal.');return;}
   const deals=qeGetDeals();
   const existing=deals.findIndex(d=>d.name===name);
-  const entry={name,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),state:qeCollectState()};
+  // Store the category subtotals + total alongside the raw field state,
+  // computed by the one summing path (qeGetCats) — consumers can trust
+  // repairTotal to equal the sum of the category fields.
+  const repairCats=qeGetCats();
+  const entry={name,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),state:qeCollectState(),repairCats,repairTotal:qeCatsTotal(repairCats)};
   if(existing>=0)deals[existing]=entry;else deals.unshift(entry);
   qeSaveDeals(deals);
   qe$('qe-save-name').value='';
@@ -7554,7 +7558,8 @@ window.qeRenderDealList = function() {
 window.qeDownloadDeal = function() {
   const state=qeCollectState();
   const name=(qe$('qe-save-name')?.value||qe$('qp-address')?.value||'NovaCor Deal').trim();
-  const payload={version:'1.0',app:'NovaCor-QualEfi',name,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),state};
+  const repairCats=qeGetCats();
+  const payload={version:'1.0',app:'NovaCor-QualEfi',name,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),state,repairCats,repairTotal:qeCatsTotal(repairCats)};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -7973,7 +7978,7 @@ function deleteInventoryItem() {
       </div>
     </div>
     <div style="margin-top:12px;padding:10px 14px;background:rgba(212,175,55,0.08);border-radius:6px;font-size:0.78rem;color:var(--text-muted);">
-      IRS rate: <strong style="color:var(--gold);">$0.67/mile</strong> — deduction calculated automatically
+      IRS rate by trip date (2025: $0.70 · 2026: $0.725 Jan–Jun / $0.76 Jul–Dec) — deduction calculated automatically
     </div>
     <div class="nb-footer">
       <button class="nb-btn-cancel" onclick="nbCloseModal('nb-mileage-modal')">Cancel</button>
@@ -8498,6 +8503,14 @@ function deleteInventoryItem() {
   };
 
   // ── Deals ────────────────────────────────────────────────────
+  // Mirrors the server's isOwnersDraw(): a draw is an expense-type row whose
+  // category is exactly "Owner's Draw". Draws are equity, not expenses —
+  // they never count in expense totals or deal P&L (Batch 1 server rule,
+  // applied here in the frontend too).
+  function nbIsDraw(t) {
+    return !!t && t.type !== 'income' && String(t.category || '').trim().toLowerCase() === "owner's draw";
+  }
+
   window.nbLoadDeals = async function() {
     nbPopulateDashboardDeals();
     const [deals, txns] = await Promise.all([
@@ -8508,7 +8521,8 @@ function deleteInventoryItem() {
     const list=$('nb-deals-list');
     list.innerHTML=deals.length?deals.map(d=>{
       const dealTxns=txns.filter(t=>t.deal_id===d.id);
-      const totalExpenses=dealTxns.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+      const totalExpenses=dealTxns.filter(t=>t.type==='expense'&&!nbIsDraw(t)).reduce((s,t)=>s+t.amount,0);
+      const totalDraws=dealTxns.filter(nbIsDraw).reduce((s,t)=>s+t.amount,0);
       const totalIncome=dealTxns.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
       const netProfit=d.sale_price?(d.sale_price-d.purchase_price-totalExpenses):null;
       const statusColor={active:'#2ecc71',closed:'#95a5a6',wholesale:'#3498db'}[d.status]||'#95a5a6';
@@ -8523,6 +8537,7 @@ function deleteInventoryItem() {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;font-size:0.78rem;">
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Purchase Price</div><div style="color:var(--text);font-weight:600;">${fmt(d.purchase_price)}</div></div>
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Total Expenses</div><div style="color:#e74c3c;font-weight:600;">${fmt(totalExpenses)}</div></div>
+          ${totalDraws?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Owner's Draws (not an expense)</div><div style="color:var(--text);font-weight:600;">${fmt(totalDraws)}</div></div>`:''}
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Total Invested</div><div style="color:var(--text);font-weight:600;">${fmt(d.purchase_price+totalExpenses)}</div></div>
           ${d.sale_price?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Sale Price</div><div style="color:#2ecc71;font-weight:600;">${fmt(d.sale_price)}</div></div>`:''}
           ${netProfit!=null?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Net Profit</div><div style="color:${netProfit>=0?'#2ecc71':'#e74c3c'};font-weight:700;">${fmt(netProfit)}</div></div>`:''}
@@ -8559,7 +8574,7 @@ function deleteInventoryItem() {
     const rows=await fetch('/api/nb/mileage').then(r=>r.json());
     const totalMiles=rows.reduce((s,r)=>s+r.miles,0);
     const totalDeduction=rows.reduce((s,r)=>s+(r.miles*r.rate),0);
-    $('nb-mileage-summary').innerHTML=`<strong style="color:var(--text);">${totalMiles.toFixed(1)} miles</strong> · <strong style="color:var(--gold);">${fmt(totalDeduction)} deduction</strong> · IRS rate $0.67/mile`;
+    $('nb-mileage-summary').innerHTML=`<strong style="color:var(--text);">${totalMiles.toFixed(1)} miles</strong> · <strong style="color:var(--gold);">${fmt(totalDeduction)} deduction</strong> · IRS rate by trip date`;
     const dealMap=Object.fromEntries(_nbDeals.map(d=>[d.id,d.address]));
     $('nb-mileage-tbody').innerHTML=rows.length?rows.map(r=>`
       <tr>
@@ -8587,7 +8602,7 @@ function deleteInventoryItem() {
   window.nbSaveMileage = async function() {
     const miles=parseFloat($('nb-mil-miles').value);
     if(!$('nb-mil-date').value||!$('nb-mil-from').value||!$('nb-mil-to').value||!$('nb-mil-purpose').value||!miles){alert('All fields are required.');return;}
-    await fetch('/api/nb/mileage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:$('nb-mil-date').value,from_location:$('nb-mil-from').value,to_location:$('nb-mil-to').value,purpose:$('nb-mil-purpose').value,miles,deal_id:$('nb-mil-deal').value||null,rate:0.67})});
+    await fetch('/api/nb/mileage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:$('nb-mil-date').value,from_location:$('nb-mil-from').value,to_location:$('nb-mil-to').value,purpose:$('nb-mil-purpose').value,miles,deal_id:$('nb-mil-deal').value||null})});
     nbCloseModal('nb-mileage-modal');
     nbLoadMileage();
   };
@@ -8863,7 +8878,9 @@ function deleteInventoryItem() {
     const periodLabel=`${fmtD(startDate)} – ${fmtD(endDate)}${dealLabel?' · '+dealLabel:''}`;
 
     const income=txns.filter(t=>t.type==='income');
-    const expenses=txns.filter(t=>t.type==='expense');
+    const draws=txns.filter(nbIsDraw);
+    const expenses=txns.filter(t=>t.type==='expense'&&!nbIsDraw(t));
+    const totalDraws=draws.reduce((s,t)=>s+t.amount,0);
     const totalIncome=income.reduce((s,t)=>s+t.amount,0);
     const totalExpenses=expenses.reduce((s,t)=>s+t.amount,0);
     const netProfit=totalIncome-totalExpenses;
@@ -8877,7 +8894,9 @@ function deleteInventoryItem() {
       csv+=`Generated: ${new Date().toLocaleDateString()}\n\n`;
       if(includes.pl){
         csv+='P&L SUMMARY\n';
-        csv+=`Total Income,${totalIncome}\nTotal Expenses,${totalExpenses}\nNet Profit,${netProfit}\nEst. Tax Owed,${estTax.toFixed(2)}\nMileage Deduction,${mileageDeduction.toFixed(2)}\n\n`;
+        csv+=`Total Income,${totalIncome}\nTotal Expenses,${totalExpenses}\nNet Profit,${netProfit}\nEst. Tax Owed,${estTax.toFixed(2)}\nMileage Deduction,${mileageDeduction.toFixed(2)}\n`;
+        if(totalDraws) csv+=`Owner's Draws (not expenses),${totalDraws}\n`;
+        csv+='\n';
       }
       if(includes.income){
         csv+='INCOME DETAIL\n"Date","Vendor","Category","Amount"\n';
@@ -8911,7 +8930,7 @@ function deleteInventoryItem() {
       <tr><td style="${tdStyle}">${c}</td><td style="${tdStyle}text-align:right;font-weight:600;">${fmt(a)}</td></tr>`).join('');
 
     const dealRows=deals.map(d=>{
-      const dExp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense').reduce((s,t)=>s+t.amount,0);
+      const dExp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense'&&!nbIsDraw(t)).reduce((s,t)=>s+t.amount,0);
       const profit=d.sale_price?(d.sale_price-d.purchase_price-dExp):null;
       return`<tr>
         <td style="${tdStyle}">${d.address}</td>
@@ -8976,8 +8995,9 @@ function deleteInventoryItem() {
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
       <div style="padding:16px;border:1px solid #e8e8e8;border-radius:6px;"><div style="font-size:11px;color:#666;margin-bottom:4px;">Est. Tax Owed</div><div style="font-size:18px;font-weight:700;color:#d4af37;">${fmt(estTax)}</div></div>
-      <div style="padding:16px;border:1px solid #e8e8e8;border-radius:6px;"><div style="font-size:11px;color:#666;margin-bottom:4px;">Mileage Deduction</div><div style="font-size:18px;font-weight:700;color:#3498db;">${fmt(mileageDeduction)}</div><div style="font-size:11px;color:#999;margin-top:2px;">${totalMiles.toFixed(1)} miles @ $0.67</div></div>
+      <div style="padding:16px;border:1px solid #e8e8e8;border-radius:6px;"><div style="font-size:11px;color:#666;margin-bottom:4px;">Mileage Deduction</div><div style="font-size:18px;font-weight:700;color:#3498db;">${fmt(mileageDeduction)}</div><div style="font-size:11px;color:#999;margin-top:2px;">${totalMiles.toFixed(1)} miles · IRS rate by trip date</div></div>
       <div style="padding:16px;border:1px solid #e8e8e8;border-radius:6px;"><div style="font-size:11px;color:#666;margin-bottom:4px;">Tax Paid YTD</div><div style="font-size:18px;font-weight:700;color:#27ae60;">${fmt(qTaxPaid)}</div></div>
+      <div style="padding:16px;border:1px solid #e8e8e8;border-radius:6px;"><div style="font-size:11px;color:#666;margin-bottom:4px;">Owner's Draws (not expenses)</div><div style="font-size:18px;font-weight:700;color:#666;">${fmt(totalDraws)}</div></div>
     </div>
   </div>`:''}
   ${includes.expenses&&catRows?`
