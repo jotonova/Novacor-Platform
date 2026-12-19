@@ -8127,7 +8127,7 @@ function deleteInventoryItem() {
 // ═══════════════════════════════════════════════════════════════
 (function(){
   const NB_CATEGORIES = {
-    income: ['Property Sale Proceeds','Wholesale / Assignment Fee','Rental Income','Other Income'],
+    income: ['Property Sale Proceeds','Flip Sale Proceeds','Wholesale / Assignment Fee','Rental Income','Other Income'],
     expense: ['Cost of Goods Sold','Rehab — Materials','Rehab — Labor','Permits & Fees','Carrying — Interest','Carrying — Insurance','Carrying — Utilities','Selling Costs','Tools & Equipment','Office & Admin','Miscellaneous']
   };
 
@@ -8483,6 +8483,12 @@ function deleteInventoryItem() {
     $('nb-txn-type').value=t.type;
     nbPopulateTxnModal();
     $('nb-txn-category').value=t.category;
+    if(t.category && $('nb-txn-category').value!==t.category){
+      // Category not in the standard list (e.g. legacy/imported) — keep it as
+      // an option so saving the edit doesn't silently blank it.
+      const opt=document.createElement('option'); opt.value=t.category; opt.textContent=t.category;
+      $('nb-txn-category').appendChild(opt); $('nb-txn-category').value=t.category;
+    }
     $('nb-txn-account').value=t.account_id;
     $('nb-txn-deal').value=t.deal_id||'';
     $('nb-txn-vendor').value=t.vendor||'';
