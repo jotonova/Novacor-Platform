@@ -8083,7 +8083,8 @@ function deleteInventoryItem() {
 
 <div class="nb-modal-overlay" id="nb-deal-modal">
   <div class="nb-modal">
-    <div class="nb-modal-title">Add Deal</div>
+    <div class="nb-modal-title" id="nb-deal-modal-title">Add Deal</div>
+    <input type="hidden" id="nb-deal-id">
     <label class="nb-label">Property Address</label>
     <input type="text" id="nb-deal-address" class="nb-input" placeholder="123 Main St, Kingman AZ 86401">
     <label class="nb-label">Status</label>
@@ -8588,7 +8589,10 @@ function deleteInventoryItem() {
             <div style="font-size:0.95rem;font-weight:700;color:var(--text);">🏠 ${d.address}</div>
             <div style="margin-top:4px;"><span style="font-size:0.68rem;background:${statusColor}22;color:${statusColor};padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.06em;">${d.status}</span></div>
           </div>
-          <button onclick="nbDeleteDeal('${d.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;">✕</button>
+          <div style="display:flex;gap:4px;">
+            <button onclick="nbEditDeal('${d.id}')" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;padding:3px 10px;font-size:0.7rem;">✏️ Edit</button>
+            <button onclick="nbDeleteDeal('${d.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;">✕</button>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;font-size:0.78rem;">
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Purchase Price</div><div style="color:var(--text);font-weight:600;">${fmt(d.purchase_price)}</div></div>
@@ -8606,15 +8610,38 @@ function deleteInventoryItem() {
   window.nbOpenDealModal = function() {
     ['nb-deal-address','nb-deal-pdate','nb-deal-sdate','nb-deal-notes'].forEach(id=>$(id).value='');
     ['nb-deal-pprice','nb-deal-sprice'].forEach(id=>$(id).value='');
+    $('nb-deal-id').value='';
+    $('nb-deal-modal-title').textContent='Add Deal';
     $('nb-deal-status').value='active';
     nbOpenModal('nb-deal-modal');
     setTimeout(()=>$('nb-deal-address').focus(),50);
   };
 
+  window.nbEditDeal = function(id) {
+    const d=_nbDeals.find(x=>x.id===id);
+    if(!d) return;
+    $('nb-deal-id').value=d.id;
+    $('nb-deal-modal-title').textContent='Edit Deal';
+    $('nb-deal-address').value=d.address||'';
+    $('nb-deal-status').value=d.status||'active';
+    $('nb-deal-pdate').value=d.purchase_date||'';
+    $('nb-deal-pprice').value=d.purchase_price||'';
+    $('nb-deal-sdate').value=d.sale_date||'';
+    $('nb-deal-sprice').value=d.sale_price||'';
+    $('nb-deal-notes').value=d.notes||'';
+    nbOpenModal('nb-deal-modal');
+  };
+
   window.nbSaveDeal = async function() {
     const address=$('nb-deal-address').value.trim();
     if(!address){alert('Please enter a property address.');return;}
-    await fetch('/api/nb/deals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address,status:$('nb-deal-status').value,purchase_date:$('nb-deal-pdate').value||null,purchase_price:parseFloat($('nb-deal-pprice').value)||0,sale_date:$('nb-deal-sdate').value||null,sale_price:parseFloat($('nb-deal-sprice').value)||0,notes:$('nb-deal-notes').value})});
+    const body={address,status:$('nb-deal-status').value,purchase_date:$('nb-deal-pdate').value||null,purchase_price:parseFloat($('nb-deal-pprice').value)||0,sale_date:$('nb-deal-sdate').value||null,sale_price:parseFloat($('nb-deal-sprice').value)||0,notes:$('nb-deal-notes').value};
+    const editId=$('nb-deal-id').value;
+    if(editId){
+      await fetch(`/api/nb/deals/${editId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    } else {
+      await fetch('/api/nb/deals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    }
     nbCloseModal('nb-deal-modal');
     nbLoadDeals();
   };
