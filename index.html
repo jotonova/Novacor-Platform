@@ -1544,6 +1544,15 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
   </div>
 
+  <!-- Renovation Pace (Batch 9) -->
+  <div id="reno-pace-strip" style="margin:26px 32px 0;display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div class="section-label" style="margin:0;">🔨 Renovation Pace</div>
+      <button class="btn btn-ghost" style="font-size:0.72rem;padding:4px 12px;" onclick="openScheduleTemplateEditor()">Edit Schedule Template</button>
+    </div>
+    <div id="reno-pace-rows" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
   <!-- Google Widgets -->
   <div class="google-widgets-row">
     <div class="google-widget">
@@ -2655,11 +2664,42 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
     <img id="nd-photo-preview" src="" style="display:none;width:100%;height:120px;object-fit:cover;border-radius:6px;margin-top:8px;border:1px solid var(--border);">
   </div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Contract Date</label><input type="date" id="nd-contract"></div>
+    <div class="form-group"><label>Close Date</label><input type="date" id="nd-close"></div>
+  </div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Reno Start</label><input type="date" id="nd-renostart"></div>
+    <div class="form-group"><label>Reno End (planned)</label><input type="date" id="nd-renoend"></div>
+  </div>
+  <div class="form-group"><label>List Date</label><input type="date" id="nd-list"></div>
   <div class="form-group"><label>IEF / Deal File Link</label><input type="text" id="nd-ief" placeholder="https://1drive.com/..."></div>
   <div class="form-group"><label>Notes</label><textarea id="nd-notes" rows="3" placeholder="Initial thoughts, deal source, red flags..."></textarea></div>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-gold" onclick="saveDeal()">Add Deal</button>
     <button class="btn btn-ghost" onclick="closeModal('modal-new-deal')">Cancel</button>
+  </div>
+</div>
+</div>
+
+<!-- Schedule Template Editor (Batch 9) -->
+<div class="modal-overlay hidden" id="modal-schedule-template">
+<div class="modal modal-lg">
+  <div class="modal-header">
+    <div class="modal-title">Renovation Schedule Template</div>
+    <button class="modal-close" onclick="closeModal('modal-schedule-template')">✕</button>
+  </div>
+  <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 12px;">The standard flip schedule, learned from Casey. New deals start from this template; each deal's own schedule stays fully editable. Offsets are weeks from the deal's reno start.</p>
+  <div id="tpl-editor-body"></div>
+  <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;">
+    <input type="text" id="tpl-new-title" placeholder="New task title..." style="flex:2;min-width:160px;">
+    <input type="text" id="tpl-new-phase" placeholder="Phase" list="sched-phase-list" style="flex:1;min-width:110px;">
+    <button class="btn btn-sm btn-gold" onclick="tplAddTask()">Add Task</button>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+    <button class="btn btn-gold" onclick="tplSave()">Save Template</button>
+    <button class="btn btn-ghost" onclick="tplReset()">Reset to Casey Default</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-schedule-template')">Cancel</button>
   </div>
 </div>
 </div>
@@ -2683,6 +2723,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <button class="deal-sub-tab active" onclick="switchDealTab('expenses')">💸 Expenses</button>
     <button class="deal-sub-tab" onclick="switchDealTab('images')">📷 Images</button>
     <button class="deal-sub-tab" onclick="switchDealTab('sow')">✅ S.O.W</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('schedule')">📅 Schedule</button>
     <button class="deal-sub-tab" onclick="switchDealTab('files')">📎 Files</button>
     <button class="deal-sub-tab" onclick="switchDealTab('notes')">📝 Notes</button>
   </div>
@@ -2723,6 +2764,28 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <button class="btn btn-sm btn-gold" onclick="addSOWItem()">Add</button>
     </div>
     <div id="sow-list"></div>
+  </div>
+  <div class="deal-sub-content" id="deal-tab-schedule">
+    <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Schedule Dates</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:8px;">
+      <div><label style="font-size:0.7rem;color:var(--text-muted);">Contract</label><input type="date" id="dd-contract" style="width:100%;"></div>
+      <div><label style="font-size:0.7rem;color:var(--text-muted);">Close</label><input type="date" id="dd-close" style="width:100%;"></div>
+      <div><label style="font-size:0.7rem;color:var(--text-muted);">Reno Start</label><input type="date" id="dd-renostart" style="width:100%;"></div>
+      <div><label style="font-size:0.7rem;color:var(--text-muted);">Reno End (planned)</label><input type="date" id="dd-renoend" style="width:100%;"></div>
+      <div><label style="font-size:0.7rem;color:var(--text-muted);">List</label><input type="date" id="dd-list" style="width:100%;"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-gold" onclick="saveDealDates()">Save Dates</button>
+      <button class="btn btn-sm btn-outline" onclick="applyTemplateToDeal()">↺ Apply Template Schedule</button>
+      <span id="deal-pace-summary" style="font-size:0.78rem;color:var(--text-muted);"></span>
+    </div>
+    <div id="deal-schedule-body"></div>
+    <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;">
+      <input type="text" id="sched-new-title" placeholder="Add schedule task..." style="flex:2;min-width:160px;">
+      <input type="text" id="sched-new-phase" placeholder="Phase (Prep / Exterior / Interior / Wrap-up)" list="sched-phase-list" style="flex:1;min-width:130px;">
+      <datalist id="sched-phase-list"><option value="Prep"></option><option value="Exterior"></option><option value="Interior"></option><option value="Wrap-up"></option></datalist>
+      <button class="btn btn-sm btn-gold" onclick="schedAddTask()">Add Task</button>
+    </div>
   </div>
   <div class="deal-sub-content" id="deal-tab-files">
     <div class="upload-area" onclick="document.getElementById('deal-file-input').click()" style="margin-bottom:12px;">
@@ -3654,6 +3717,7 @@ function renderDashboard() {
           ${d.dtype ? `<span style="font-size:0.72rem;color:var(--text-muted);">${d.dtype}</span>` : ''}
         </div>
         ${d.coe ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">COE: ${d.coe}</div>` : ''}
+        ${(() => { const p = dealPace(d); return p ? paceBarHtml(p) : ''; })()}
       </div>
     </div>
   `).join('') + `
@@ -3663,6 +3727,22 @@ function renderDashboard() {
     </div>
   `;
   loadDealCardPhotos(deals);
+
+  // Renovation Pace strip (Batch 9): every dashboard deal that has a
+  // schedule or a reno start date, with the same bar the deal cards show.
+  const strip = document.getElementById('reno-pace-strip');
+  if (strip) {
+    const rows = deals.map(d => ({ d, pace: dealPace(d) })).filter(x => x.pace);
+    strip.style.display = rows.length ? '' : 'none';
+    document.getElementById('reno-pace-rows').innerHTML = rows.map(({ d, pace }) => `
+      <div onclick="openDealSchedule('${d.id}')" style="cursor:pointer;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span style="font-weight:600;font-size:0.85rem;">${escHtml(d.address || '')}</span>
+          <span class="badge badge-${statusClass(d.status)}">● ${normalizeStatus(d.status)}</span>
+        </div>
+        ${paceBarHtml(pace)}
+      </div>`).join('');
+  }
 }
 
 async function loadDealCardPhotos(deals) {
@@ -4171,6 +4251,11 @@ function saveDeal() {
     soldPrice: document.getElementById('nd-soldprice').value||'',
     soldYear: document.getElementById('nd-soldprice').value ? new Date().getFullYear() : '',
     dtype: document.getElementById('nd-dtype').value,
+    contractDate: document.getElementById('nd-contract').value,
+    closeDate: document.getElementById('nd-close').value,
+    renoStartDate: document.getElementById('nd-renostart').value,
+    renoEndDate: document.getElementById('nd-renoend').value,
+    listDate: document.getElementById('nd-list').value,
     ief: document.getElementById('nd-ief').value,
     notes: document.getElementById('nd-notes').value,
     photo: '',
@@ -4178,6 +4263,7 @@ function saveDeal() {
     expenses: [], images: [], sow: [], files: []
   };
   if(!deal.address) { toast('Please enter a property address.'); return; }
+  deal.schedule = buildDealSchedule(deal);
   // Save photo separately to keep active_deals lean
   if(photoData) save('deal_photo_' + dealId, photoData);
   const deals = load('active_deals', []);
@@ -4190,11 +4276,366 @@ function saveDeal() {
 }
 
 function clearNewDealForm() {
-  ['nd-address','nd-coe','nd-price','nd-arv','nd-rehab','nd-soldprice','nd-ief','nd-notes'].forEach(id => {
+  ['nd-address','nd-coe','nd-price','nd-arv','nd-rehab','nd-soldprice','nd-ief','nd-notes','nd-contract','nd-close','nd-renostart','nd-renoend','nd-list'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('nd-photo-preview').style.display='none';
   document.getElementById('nd-photo-label').textContent='Click to upload property photo';
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// RENOVATION SCHEDULE + PACE (Batch 9)
+// Template (KV 'schedule_template') -> per-deal instance (deal.schedule.tasks)
+// Pace = task completion vs calendar elapsed, both against the planned reno.
+// ══════════════════════════════════════════════════════════════════════════
+
+// Generalized from the Casey Plaza production schedule v2 (10-week reno).
+// Offsets/durations in DAYS from the deal's reno start; the template editor
+// presents them in weeks.
+const DEFAULT_SCHEDULE_TEMPLATE = [
+  { title: 'Demo / cleanup', phase: 'Prep', startOffsetDays: 0, durationDays: 7 },
+  { title: 'Utilities turned on', phase: 'Prep', startOffsetDays: 0, durationDays: 3 },
+  { title: 'Roof — fix or replace', phase: 'Prep', startOffsetDays: 0, durationDays: 14 },
+  { title: 'Plumbing — fix or replace', phase: 'Prep', startOffsetDays: 0, durationDays: 14 },
+  { title: 'Electrical — service, A/C & mini-split wiring', phase: 'Prep', startOffsetDays: 0, durationDays: 14 },
+  { title: 'A/C or mini splits — service / install', phase: 'Prep', startOffsetDays: 7, durationDays: 7 },
+  { title: 'Order long-lead items (cabinets, windows, appliances)', phase: 'Prep', startOffsetDays: 7, durationDays: 7 },
+  { title: 'Siding / skirting / trim / doors / steps', phase: 'Exterior', startOffsetDays: 14, durationDays: 14 },
+  { title: 'Exterior paint prep — patch / clean', phase: 'Exterior', startOffsetDays: 14, durationDays: 7 },
+  { title: 'Exterior paint — trim, then walls', phase: 'Exterior', startOffsetDays: 21, durationDays: 7 },
+  { title: 'Ceilings — patch / texture / clean', phase: 'Interior', startOffsetDays: 21, durationDays: 14 },
+  { title: 'Walls — patch / texture / clean', phase: 'Interior', startOffsetDays: 21, durationDays: 14 },
+  { title: 'Interior trim — fix / replace / salvage', phase: 'Interior', startOffsetDays: 28, durationDays: 14 },
+  { title: 'Interior paint', phase: 'Interior', startOffsetDays: 28, durationDays: 14 },
+  { title: 'Windows — replace / encase / trim', phase: 'Interior', startOffsetDays: 28, durationDays: 14 },
+  { title: 'Showers / tubs — replace / resurface', phase: 'Interior', startOffsetDays: 35, durationDays: 14 },
+  { title: 'Flooring — level / clean / install', phase: 'Interior', startOffsetDays: 35, durationDays: 14 },
+  { title: 'Bathrooms — vanities / sinks / faucets / toilets / mirrors', phase: 'Interior', startOffsetDays: 42, durationDays: 14 },
+  { title: 'Kitchen — cabinets / countertops / backsplash / appliances', phase: 'Interior', startOffsetDays: 42, durationDays: 21 },
+  { title: 'Electrical finish — outlets / switches / lights / detectors', phase: 'Interior', startOffsetDays: 49, durationDays: 14 },
+  { title: 'Interior doors — install / knobs', phase: 'Interior', startOffsetDays: 49, durationDays: 7 },
+  { title: 'Baseboards — install', phase: 'Interior', startOffsetDays: 56, durationDays: 7 },
+  { title: 'Caulk — baseboards / backsplash / vanities / toilets / trim', phase: 'Interior', startOffsetDays: 56, durationDays: 7 },
+  { title: 'Touch-up patch / paint', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+  { title: 'Punch-list walkthrough', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+  { title: 'Rekey (after paint)', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+  { title: 'Final clean-out', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+  { title: 'Final trash pickup / yard work', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+  { title: 'Listing photos', phase: 'Wrap-up', startOffsetDays: 63, durationDays: 7 },
+];
+
+function getScheduleTemplate() {
+  const t = load('schedule_template', null);
+  if (Array.isArray(t) && t.length) return t;
+  return DEFAULT_SCHEDULE_TEMPLATE.map(t => ({ ...t }));
+}
+
+// Date helpers (noon-anchored, matching the app's fmtDate convention)
+function schedParseDate(v) {
+  if (!v) return null;
+  const d = new Date(String(v).slice(0, 10) + 'T12:00:00');
+  return isNaN(d) ? null : d;
+}
+function schedFmtDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function schedToday() { return schedFmtDate(new Date()); }
+function schedAddDays(dateStr, n) {
+  const d = schedParseDate(dateStr);
+  if (!d) return '';
+  d.setDate(d.getDate() + n);
+  return schedFmtDate(d);
+}
+function schedDaysBetween(a, b) {
+  const da = schedParseDate(a), db = schedParseDate(b);
+  if (!da || !db) return null;
+  return Math.round((db - da) / 86400000);
+}
+function fmtSchedDate(v) {
+  const d = schedParseDate(v);
+  return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : (v || '');
+}
+
+// Build a deal's schedule instance from the template. Checked-off progress
+// carries over by matching task title, so re-applying the template never
+// wipes completed work (Batch 9 design decision).
+function buildDealSchedule(deal) {
+  const tpl = getScheduleTemplate();
+  const start = deal.renoStartDate || '';
+  const prev = (deal.schedule && Array.isArray(deal.schedule.tasks)) ? deal.schedule.tasks : [];
+  const doneByTitle = {};
+  prev.forEach(t => { if (t.done) doneByTitle[String(t.title || '').toLowerCase().trim()] = t; });
+  return { tasks: tpl.map((t, i) => {
+    const carry = doneByTitle[String(t.title || '').toLowerCase().trim()];
+    return {
+      id: 'st' + Date.now().toString(36) + i,
+      title: t.title || '',
+      phase: t.phase || '',
+      startOffsetDays: t.startOffsetDays || 0,
+      durationDays: t.durationDays || 0,
+      startDate: start ? schedAddDays(start, t.startOffsetDays || 0) : '',
+      endDate: start ? schedAddDays(start, (t.startOffsetDays || 0) + (t.durationDays || 0)) : '',
+      done: !!carry,
+      doneDate: carry ? (carry.doneDate || '') : ''
+    };
+  }) };
+}
+
+// The single pace computation used by deal cards, the dashboard strip and
+// the schedule tab. Returns null when the deal has neither a schedule nor
+// a reno start date (nothing meaningful to show yet).
+function dealPace(d) {
+  if (!d) return null;
+  const st = (d.status || '').toLowerCase();
+  const tasks = (d.schedule && Array.isArray(d.schedule.tasks)) ? d.schedule.tasks : [];
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const today = schedToday();
+  const start = d.renoStartDate || '';
+  let plannedEnd = d.renoEndDate || '';
+  if (!plannedEnd && total) plannedEnd = tasks.reduce((m, t) => (t.endDate && t.endDate > m) ? t.endDate : m, '');
+  if (!plannedEnd && start) {
+    const span = getScheduleTemplate().reduce((m, t) => Math.max(m, (t.startOffsetDays || 0) + (t.durationDays || 0)), 0);
+    plannedEnd = schedAddDays(start, span);
+  }
+  if (!total && !start) return null;
+  const taskPct = total ? Math.round(done / total * 100) : 0;
+  let calPct = 0;
+  if (start && plannedEnd && plannedEnd > start) {
+    const el = schedDaysBetween(start, today), tot = schedDaysBetween(start, plannedEnd);
+    calPct = tot > 0 ? Math.max(0, Math.min(100, Math.round(el / tot * 100))) : (today >= plannedEnd ? 100 : 0);
+  } else if (start && today >= start) calPct = 100;
+  let phase, status;
+  if (st === 'closed' || st === 'archived') { phase = 'Closed'; status = 'Complete'; }
+  else if (total > 0 && done === total) { phase = 'Wrap-up / Listed'; status = 'Complete'; }
+  else if (!start || today < start) { phase = 'Pre-close'; status = 'On pace'; }
+  else if (plannedEnd && today > plannedEnd) { phase = 'Wrap-up / Listed'; status = 'Behind'; }
+  else {
+    phase = 'Renovation';
+    status = taskPct > calPct + 10 ? 'Ahead' : (taskPct < calPct - 10 ? 'Behind' : 'On pace');
+  }
+  const over = (plannedEnd && today > plannedEnd && status !== 'Complete') ? (schedDaysBetween(plannedEnd, today) || 0) : 0;
+  let wkTxt = '';
+  if (start && plannedEnd && today >= start) {
+    const wk = Math.floor((schedDaysBetween(start, today) || 0) / 7) + 1;
+    const totWk = Math.max(1, Math.ceil(((schedDaysBetween(start, plannedEnd) || 0) + 1) / 7));
+    wkTxt = 'Reno wk ' + Math.min(wk, totWk) + ' of ' + totWk;
+  }
+  const taskTxt = total ? (done + ' of ' + total + ' tasks') : 'No schedule yet';
+  let label;
+  if (status === 'Complete') label = taskTxt + ' · Complete';
+  else if (phase === 'Pre-close') label = taskTxt + ' · Pre-close' + (start ? ' · starts ' + fmtSchedDate(start) : '');
+  else if (over > 0) label = taskTxt + ' · Reno ended ' + fmtSchedDate(plannedEnd) + ' · ' + over + ' day' + (over === 1 ? '' : 's') + ' over · Behind';
+  else label = taskTxt + (wkTxt ? ' · ' + wkTxt : '') + ' · ' + status;
+  return { total, done, taskPct, calPct, phase, status, label, start, plannedEnd };
+}
+
+function paceStatusColor(status) {
+  return (status === 'Behind') ? '#e74c3c' : (status === 'Ahead' || status === 'Complete') ? '#2ecc71' : 'var(--gold)';
+}
+
+function paceBarHtml(pace) {
+  if (!pace) return '';
+  const c = paceStatusColor(pace.status);
+  return '<div style="margin-top:8px;">'
+    + '<div style="position:relative;height:6px;background:rgba(255,255,255,0.10);border-radius:3px;">'
+    + '<div style="height:100%;width:' + pace.taskPct + '%;background:' + c + ';border-radius:3px;"></div>'
+    + '<div title="Calendar pace: ' + pace.calPct + '%" style="position:absolute;top:-2px;bottom:-2px;left:' + pace.calPct + '%;width:2px;background:#fff;opacity:0.75;"></div>'
+    + '</div>'
+    + '<div style="font-size:0.70rem;color:var(--text-muted);margin-top:4px;">' + escHtml(pace.label) + '</div>'
+    + '</div>';
+}
+
+// ── Deal schedule tab ──────────────────────────────────────────────────────
+function renderDealScheduleTab(d) {
+  if (!d) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('dd-contract', d.contractDate); set('dd-close', d.closeDate);
+  set('dd-renostart', d.renoStartDate); set('dd-renoend', d.renoEndDate); set('dd-list', d.listDate);
+  const pace = dealPace(d);
+  const sum = document.getElementById('deal-pace-summary');
+  if (sum) sum.textContent = pace ? (pace.phase + ' · ' + pace.label) : 'No schedule yet — apply the template to get started.';
+  const body = document.getElementById('deal-schedule-body');
+  if (!body) return;
+  const tasks = (d.schedule && Array.isArray(d.schedule.tasks)) ? d.schedule.tasks : [];
+  if (!tasks.length) {
+    body.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;">No schedule tasks yet. Click “Apply Template Schedule” or add tasks below.</div>';
+    return;
+  }
+  const inp = 'background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:3px 7px;border-radius:4px;font-size:0.8rem;';
+  const btn = 'background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.7rem;padding:2px 7px;cursor:pointer;';
+  let html = '', lastPhase = null;
+  tasks.forEach((t, i) => {
+    const ph = t.phase || 'General';
+    if (ph !== lastPhase) {
+      html += '<div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:12px 0 6px;">' + escHtml(ph) + '</div>';
+      lastPhase = ph;
+    }
+    html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap;">'
+      + '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' onchange="schedToggleTask(' + i + ',this.checked)" style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer;">'
+      + '<input type="text" value="' + escHtml(t.title || '') + '" onchange="schedUpdateTask(' + i + ',\'title\',this.value)" style="flex:2;min-width:150px;' + inp + (t.done ? 'text-decoration:line-through;opacity:0.65;' : '') + '">'
+      + '<input type="date" value="' + (t.startDate || '') + '" onchange="schedUpdateTask(' + i + ',\'startDate\',this.value)" style="' + inp + '" title="Planned start">'
+      + '<input type="date" value="' + (t.endDate || '') + '" onchange="schedUpdateTask(' + i + ',\'endDate\',this.value)" style="' + inp + '" title="Planned end">'
+      + (t.done && t.doneDate ? '<span style="font-size:0.7rem;color:#2ecc71;">✓ ' + fmtSchedDate(t.doneDate) + '</span>' : '')
+      + '<button onclick="schedMoveTask(' + i + ',-1)" style="' + btn + '" title="Move up">↑</button>'
+      + '<button onclick="schedMoveTask(' + i + ',1)" style="' + btn + '" title="Move down">↓</button>'
+      + '<button onclick="schedDeleteTask(' + i + ')" style="' + btn + 'color:#e05252;" title="Delete task">✕</button>'
+      + '</div>';
+  });
+  body.innerHTML = html;
+}
+
+function schedMutate(fn) {
+  const deals = load('active_deals', []);
+  const d = deals.find(x => x.id === currentDealId);
+  if (!d) return;
+  if (!d.schedule || !Array.isArray(d.schedule.tasks)) d.schedule = { tasks: [] };
+  fn(d);
+  save('active_deals', deals);
+  renderDealScheduleTab(d);
+}
+function schedToggleTask(i, checked) {
+  schedMutate(d => {
+    const t = d.schedule.tasks[i]; if (!t) return;
+    t.done = !!checked;
+    t.doneDate = checked ? schedToday() : '';
+  });
+}
+function schedUpdateTask(i, field, value) {
+  schedMutate(d => { const t = d.schedule.tasks[i]; if (t) t[field] = value; });
+}
+function schedDeleteTask(i) {
+  schedMutate(d => { d.schedule.tasks.splice(i, 1); });
+}
+function schedMoveTask(i, dir) {
+  schedMutate(d => {
+    const arr = d.schedule.tasks, j = i + dir;
+    if (j < 0 || j >= arr.length) return;
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  });
+}
+function schedAddTask() {
+  const titleEl = document.getElementById('sched-new-title');
+  const phaseEl = document.getElementById('sched-new-phase');
+  const title = (titleEl.value || '').trim();
+  if (!title) { toast('Enter a task title first.'); return; }
+  const phase = (phaseEl.value || '').trim() || 'General';
+  schedMutate(d => {
+    d.schedule.tasks.push({ id: 'st' + Date.now().toString(36), title, phase, startOffsetDays: 0, durationDays: 0, startDate: '', endDate: '', done: false, doneDate: '' });
+  });
+  titleEl.value = ''; phaseEl.value = '';
+}
+function saveDealDates() {
+  const deals = load('active_deals', []);
+  const d = deals.find(x => x.id === currentDealId);
+  if (!d) return;
+  const get = id => (document.getElementById(id) || {}).value || '';
+  d.contractDate = get('dd-contract'); d.closeDate = get('dd-close');
+  d.renoStartDate = get('dd-renostart'); d.renoEndDate = get('dd-renoend'); d.listDate = get('dd-list');
+  // First-time anchor: if tasks exist but none has a planned date yet, derive
+  // them from the new reno start + stored offsets. Once any task carries a
+  // date, dates are the deal's own and are never re-derived silently.
+  const tasks = (d.schedule && Array.isArray(d.schedule.tasks)) ? d.schedule.tasks : [];
+  if (d.renoStartDate && tasks.length && tasks.every(t => !t.startDate)) {
+    tasks.forEach(t => {
+      t.startDate = schedAddDays(d.renoStartDate, t.startOffsetDays || 0);
+      t.endDate = schedAddDays(d.renoStartDate, (t.startOffsetDays || 0) + (t.durationDays || 0));
+    });
+  }
+  save('active_deals', deals);
+  renderDealScheduleTab(d);
+  toast('✅ Schedule dates saved');
+}
+function applyTemplateToDeal() {
+  const deals = load('active_deals', []);
+  const d = deals.find(x => x.id === currentDealId);
+  if (!d) return;
+  const has = d.schedule && Array.isArray(d.schedule.tasks) && d.schedule.tasks.length;
+  if (has && !confirm('Replace this deal\'s schedule with the current template? Checked-off tasks with matching titles keep their completion.')) return;
+  d.schedule = buildDealSchedule(d);
+  save('active_deals', deals);
+  renderDealScheduleTab(d);
+  toast('✅ Template schedule applied');
+}
+function openDealSchedule(id) {
+  openDealDetail(id);
+  document.querySelectorAll('.deal-sub-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.deal-sub-content').forEach(c => c.classList.remove('active'));
+  const btn = document.querySelector('.deal-sub-tab[onclick*="schedule"]');
+  if (btn) btn.classList.add('active');
+  const tab = document.getElementById('deal-tab-schedule');
+  if (tab) tab.classList.add('active');
+}
+
+// ── Schedule template editor ───────────────────────────────────────────────
+function openScheduleTemplateEditor() {
+  window._tplEdit = getScheduleTemplate().map(t => ({ ...t }));
+  renderTemplateEditor();
+  openModal('modal-schedule-template');
+}
+function renderTemplateEditor() {
+  const body = document.getElementById('tpl-editor-body');
+  if (!body) return;
+  const inp = 'background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:3px 7px;border-radius:4px;font-size:0.8rem;';
+  const btn = 'background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.7rem;padding:2px 7px;cursor:pointer;';
+  const wk = days => { const v = (parseFloat(days) || 0) / 7; return Math.round(v * 10) / 10; };
+  let html = '', lastPhase = null;
+  (window._tplEdit || []).forEach((t, i) => {
+    const ph = t.phase || 'General';
+    if (ph !== lastPhase) {
+      html += '<div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:12px 0 6px;">' + escHtml(ph) + '</div>';
+      lastPhase = ph;
+    }
+    html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap;">'
+      + '<input type="text" value="' + escHtml(t.title || '') + '" onchange="tplUpdateTask(' + i + ',\'title\',this.value)" style="flex:2;min-width:150px;' + inp + '">'
+      + '<input type="text" value="' + escHtml(t.phase || '') + '" onchange="tplUpdateTask(' + i + ',\'phase\',this.value)" list="sched-phase-list" style="width:105px;' + inp + '" title="Phase">'
+      + '<label style="font-size:0.7rem;color:var(--text-muted);">start wk <input type="number" step="0.5" min="0" value="' + wk(t.startOffsetDays) + '" onchange="tplUpdateTask(' + i + ',\'startOffsetDays\',Math.round((parseFloat(this.value)||0)*7))" style="width:58px;' + inp + '"></label>'
+      + '<label style="font-size:0.7rem;color:var(--text-muted);">len wk <input type="number" step="0.5" min="0" value="' + wk(t.durationDays) + '" onchange="tplUpdateTask(' + i + ',\'durationDays\',Math.round((parseFloat(this.value)||0)*7))" style="width:58px;' + inp + '"></label>'
+      + '<button onclick="tplMoveTask(' + i + ',-1)" style="' + btn + '" title="Move up">↑</button>'
+      + '<button onclick="tplMoveTask(' + i + ',1)" style="' + btn + '" title="Move down">↓</button>'
+      + '<button onclick="tplDeleteTask(' + i + ')" style="' + btn + 'color:#e05252;" title="Delete task">✕</button>'
+      + '</div>';
+  });
+  body.innerHTML = html || '<div style="color:var(--text-muted);font-size:0.82rem;">Template is empty — add tasks below.</div>';
+}
+function tplUpdateTask(i, field, value) {
+  if (!window._tplEdit || !window._tplEdit[i]) return;
+  window._tplEdit[i][field] = value;
+  if (field === 'phase') renderTemplateEditor();
+}
+function tplAddTask() {
+  const title = (document.getElementById('tpl-new-title').value || '').trim();
+  if (!title) { toast('Enter a task title first.'); return; }
+  const phase = (document.getElementById('tpl-new-phase').value || '').trim() || 'General';
+  window._tplEdit = window._tplEdit || [];
+  const last = window._tplEdit[window._tplEdit.length - 1];
+  const off = last ? (last.startOffsetDays || 0) + (last.durationDays || 0) : 0;
+  window._tplEdit.push({ title, phase, startOffsetDays: off, durationDays: 7 });
+  document.getElementById('tpl-new-title').value = '';
+  document.getElementById('tpl-new-phase').value = '';
+  renderTemplateEditor();
+}
+function tplDeleteTask(i) { if (window._tplEdit) { window._tplEdit.splice(i, 1); renderTemplateEditor(); } }
+function tplMoveTask(i, dir) {
+  if (!window._tplEdit) return;
+  const arr = window._tplEdit, j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  renderTemplateEditor();
+}
+function tplReset() {
+  if (!confirm('Reset the template to the Casey default? Your saved template is replaced when you click Save.')) return;
+  window._tplEdit = DEFAULT_SCHEDULE_TEMPLATE.map(t => ({ ...t }));
+  renderTemplateEditor();
+}
+function tplSave() {
+  const clean = (window._tplEdit || []).filter(t => String(t.title || '').trim());
+  if (!clean.length) { toast('Template needs at least one task.'); return; }
+  save('schedule_template', clean);
+  closeModal('modal-schedule-template');
+  renderDashboard();
+  toast('✅ Schedule template saved (' + clean.length + ' tasks)');
 }
 
 function previewDealPhoto(e) {
@@ -4318,6 +4759,7 @@ function openDealDetail(id) {
   renderDealExpenses(d);
   renderDealGallery(d);
   renderDealSOW(d);
+  renderDealScheduleTab(d);
   renderDealFiles(d);
   document.getElementById('deal-notes-area').value = d.notes||'';
 
