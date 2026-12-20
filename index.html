@@ -1553,6 +1553,20 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <div id="reno-pace-rows" style="display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 
+  <!-- Yearly Goals (Batch 10) -->
+  <div id="yearly-goals-widget" style="margin:26px 32px 0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div class="section-label" style="margin:0;">🎯 <span id="yg-title-year">Year</span> Goals</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select id="yg-year-select" onchange="ygSetYear(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:0.78rem;"></select>
+        <button class="btn btn-ghost" style="font-size:0.72rem;padding:4px 12px;" onclick="openYearlyGoalsEditor()">Edit Targets</button>
+      </div>
+    </div>
+    <div id="yg-body" style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:16px 18px;">
+      <div style="color:var(--text-muted);font-size:0.82rem;">Loading goals…</div>
+    </div>
+  </div>
+
   <!-- Google Widgets -->
   <div class="google-widgets-row">
     <div class="google-widget">
@@ -2682,6 +2696,34 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 </div>
 </div>
 
+<!-- Yearly Goals Editor (Batch 10) -->
+<div class="modal-overlay hidden" id="modal-yearly-goals">
+<div class="modal">
+  <div class="modal-header">
+    <div class="modal-title">Yearly Goal Targets</div>
+    <button class="modal-close" onclick="closeModal('modal-yearly-goals')">✕</button>
+  </div>
+  <div class="form-group"><label>Year</label><select id="yg-edit-year" onchange="ygEditYearChanged(this.value)"></select></div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Investments (deals)</label><input type="number" id="yg-investments" min="0"></div>
+    <div class="form-group"><label>Acquired</label><input type="number" id="yg-acquired" min="0"></div>
+  </div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Held</label><input type="number" id="yg-held" min="0"></div>
+    <div class="form-group"><label>Expenditures ($)</label><input type="number" id="yg-expenditures" min="0"></div>
+  </div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Income ($)</label><input type="number" id="yg-income" min="0"></div>
+    <div class="form-group"><label>Gross Profit ($)</label><input type="number" id="yg-gross" min="0"></div>
+  </div>
+  <div class="form-group"><label>Net Profit ($)</label><input type="number" id="yg-net" min="0"></div>
+  <div style="display:flex;gap:10px;margin-top:6px;">
+    <button class="btn btn-gold" onclick="ygSave()">Save Targets</button>
+    <button class="btn btn-ghost" onclick="closeModal('modal-yearly-goals')">Cancel</button>
+  </div>
+</div>
+</div>
+
 <!-- Schedule Template Editor (Batch 9) -->
 <div class="modal-overlay hidden" id="modal-schedule-template">
 <div class="modal modal-lg">
@@ -3743,6 +3785,8 @@ function renderDashboard() {
         ${paceBarHtml(pace)}
       </div>`).join('');
   }
+
+  renderYearlyGoals();
 }
 
 async function loadDealCardPhotos(deals) {
@@ -4283,6 +4327,158 @@ function clearNewDealForm() {
   document.getElementById('nd-photo-label').textContent='Click to upload property photo';
 }
 
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// YEARLY GOALS TRACKER (Batch 10)
+// Targets in KV 'yearly_goals' ({ '2027': {investments, acquired, held,
+// expenditures, income, gross, net} }); code defaults are Justin's OFFICIAL
+// figures (Dec 19, 2026). Actuals: money from /api/nb/summary; deal counts
+// from the pipeline + Novabooks deals deduped via the bridge pipeline_id.
+// Definitions are printed under the widget so every number is auditable.
+// ══════════════════════════════════════════════════════════════════════════
+const DEFAULT_YEARLY_GOALS = {
+  '2026': { investments: 2, acquired: 1, held: 1, expenditures: 330000, income: 379800, gross: 49800, net: 37350 },
+  '2027': { investments: 4, acquired: 1, held: 2, expenditures: 650000, income: 790000, gross: 140000, net: 105000 }
+};
+
+function getYearlyGoals() {
+  const g = load('yearly_goals', null);
+  if (g && typeof g === 'object' && Object.keys(g).length) return g;
+  return JSON.parse(JSON.stringify(DEFAULT_YEARLY_GOALS));
+}
+function ygYearOf(v) {
+  if (v == null || v === '') return '';
+  const str = String(v);
+  if (/^\d{4}$/.test(str)) return str;
+  const d = schedParseDate(str);
+  return d ? String(d.getFullYear()) : '';
+}
+
+async function renderYearlyGoals() {
+  const body = document.getElementById('yg-body');
+  if (!body) return;
+  const goals = getYearlyGoals();
+  const years = Array.from(new Set([...Object.keys(goals), String(new Date().getFullYear())])).sort();
+  if (!window._ygYear || !years.includes(String(window._ygYear))) window._ygYear = years[years.length - 1];
+  const year = String(window._ygYear);
+  const sel = document.getElementById('yg-year-select');
+  if (sel) sel.innerHTML = years.map(y => '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>' + y + '</option>').join('');
+  const titleEl = document.getElementById('yg-title-year');
+  if (titleEl) titleEl.textContent = year;
+  const t = goals[year];
+  if (!t) {
+    body.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;">No targets set for ' + year + ' yet — click “Edit Targets” to add them.</div>';
+    return;
+  }
+  let sum = null, nbDeals = [];
+  try { const r = await fetch('/api/nb/summary?year=' + year); if (r.ok) sum = await r.json(); } catch (e) {}
+  try { const r = await fetch('/api/nb/deals'); if (r.ok) nbDeals = await r.json(); } catch (e) {}
+  const pipeline = load('active_deals', []);
+
+  // Money actuals (Novabooks). Gross = income − expenditures; Net = gross
+  // less a 25% tax reserve — Justin's planning convention (his official net
+  // is 75% of gross for both 2026 actuals and 2027 targets).
+  const income = sum ? (parseFloat(sum.totalIncome) || 0) : 0;
+  const expenditures = sum ? (parseFloat(sum.totalExpenses) || 0) : 0;
+  const gross = income - expenditures;
+  const net = gross > 0 ? Math.round(gross * 0.75) : gross;
+
+  // Deal counts, deduped: pipeline deal id is the identity; an NB deal joins
+  // its pipeline deal via pipeline_id, otherwise it is its own deal.
+  const byKey = new Map();
+  const put = (key, rec) => {
+    const cur = byKey.get(key) || { purchaseYears: new Set(), saleYears: new Set() };
+    rec.purchaseYears.forEach(y => cur.purchaseYears.add(y));
+    rec.saleYears.forEach(y => cur.saleYears.add(y));
+    byKey.set(key, cur);
+  };
+  pipeline.forEach(d => {
+    const py = ygYearOf(d.coe) || ygYearOf(d.closeDate) || ygYearOf(d.contractDate);
+    const sy = ygYearOf(d.closedDate) || ygYearOf(d.soldYear);
+    put('p:' + d.id, { purchaseYears: new Set(py ? [py] : []), saleYears: new Set(sy ? [sy] : []) });
+  });
+  (Array.isArray(nbDeals) ? nbDeals : []).forEach(nd => {
+    const key = nd.pipeline_id ? 'p:' + nd.pipeline_id : 'nb:' + nd.id;
+    const py = ygYearOf(nd.purchase_date), sy = ygYearOf(nd.sale_date);
+    put(key, { purchaseYears: new Set(py ? [py] : []), saleYears: new Set(sy ? [sy] : []) });
+  });
+  let investments = 0, acquired = 0;
+  byKey.forEach(rec => {
+    if (rec.purchaseYears.has(year)) acquired++;
+    if (rec.purchaseYears.has(year) || rec.saleYears.has(year)) investments++;
+  });
+  const held = pipeline.filter(d => { const s = (d.status || '').toLowerCase(); return s !== 'closed' && s !== 'archived'; }).length;
+
+  const actual = { investments, acquired, held, expenditures, income, gross, net };
+  const money = k => '$' + Math.round(actual[k]).toLocaleString('en-US');
+  const tMoney = k => '$' + Math.round(parseFloat(t[k]) || 0).toLocaleString('en-US');
+  const row = (label, key, isMoney) => {
+    const a = actual[key];
+    const tg = parseFloat(t[key]) || 0;
+    const pct = tg > 0 ? Math.round(a / tg * 100) : 0;
+    const wdt = Math.max(0, Math.min(100, pct));
+    const color = pct >= 100 ? '#2ecc71' : 'var(--gold)';
+    return '<div style="margin-bottom:11px;">'
+      + '<div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">'
+      + '<span>' + label + '</span>'
+      + '<span style="color:var(--text-muted);">' + (isMoney ? money(key) : a) + ' of ' + (isMoney ? tMoney(key) : tg) + ' · <strong style="color:' + color + ';">' + pct + '%</strong></span></div>'
+      + '<div style="height:7px;background:rgba(255,255,255,0.10);border-radius:4px;"><div style="height:100%;width:' + wdt + '%;background:' + color + ';border-radius:4px;"></div></div>'
+      + '</div>';
+  };
+  const rowM = (label, key) => row(label, key, true);
+  const rowC = (label, key) => row(label, key, false);
+  body.innerHTML =
+    rowC('Investments', 'investments')
+    + rowC('Acquired', 'acquired')
+    + rowC('Held', 'held')
+    + rowM('Expenditures', 'expenditures')
+    + rowM('Income', 'income')
+    + rowM('Gross Profit', 'gross')
+    + rowM('Net Profit', 'net')
+    + '<div style="font-size:0.68rem;color:var(--text-muted);line-height:1.55;margin-top:6px;">'
+    + 'How these are counted — Income &amp; Expenditures: Novabooks totals for ' + year + ' (owner’s draws excluded). '
+    + 'Gross = Income − Expenditures. Net = Gross less a 25% tax reserve (Justin’s planning convention). '
+    + 'Investments: distinct deals with a purchase or sale dated in ' + year + ' (pipeline + Novabooks, deduped). '
+    + 'Acquired: purchases closed in ' + year + '. Held: deals currently active in the pipeline (today, not year-bound).'
+    + (year === '2026' ? ' 2026 targets shown are Justin’s official 2026 actuals, kept for reference.' : '')
+    + (sum ? '' : ' ⚠️ Novabooks summary unavailable — money bars show $0.')
+    + '</div>';
+}
+function ygSetYear(y) { window._ygYear = String(y); return renderYearlyGoals(); }
+
+// ── Targets editor ─────────────────────────────────────────────────────────
+function ygFillEditor(year) {
+  const goals = getYearlyGoals();
+  const t = goals[year] || { investments: 0, acquired: 0, held: 0, expenditures: 0, income: 0, gross: 0, net: 0 };
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('yg-investments', t.investments); set('yg-acquired', t.acquired); set('yg-held', t.held);
+  set('yg-expenditures', t.expenditures); set('yg-income', t.income); set('yg-gross', t.gross); set('yg-net', t.net);
+}
+function openYearlyGoalsEditor() {
+  const goals = getYearlyGoals();
+  const years = Array.from(new Set([...Object.keys(goals), String(new Date().getFullYear()), String(new Date().getFullYear() + 1)])).sort();
+  const cur = String(window._ygYear || years[years.length - 1]);
+  const sel = document.getElementById('yg-edit-year');
+  sel.innerHTML = years.map(y => '<option value="' + y + '"' + (y === cur ? ' selected' : '') + '>' + y + '</option>').join('');
+  ygFillEditor(cur);
+  openModal('modal-yearly-goals');
+}
+function ygEditYearChanged(y) { ygFillEditor(String(y)); }
+function ygSave() {
+  const year = String(document.getElementById('yg-edit-year').value);
+  const num = id => { const v = parseFloat((document.getElementById(id) || {}).value); return isNaN(v) ? 0 : v; };
+  const goals = getYearlyGoals();
+  goals[year] = {
+    investments: num('yg-investments'), acquired: num('yg-acquired'), held: num('yg-held'),
+    expenditures: num('yg-expenditures'), income: num('yg-income'), gross: num('yg-gross'), net: num('yg-net')
+  };
+  save('yearly_goals', goals);
+  window._ygYear = year;
+  closeModal('modal-yearly-goals');
+  renderYearlyGoals();
+  toast('✅ ' + year + ' targets saved');
+}
 
 // ══════════════════════════════════════════════════════════════════════════
 // RENOVATION SCHEDULE + PACE (Batch 9)
