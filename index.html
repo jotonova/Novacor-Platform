@@ -921,23 +921,6 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 .inv-empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
 
 /* ─────────────────────────────────────────
-   FINANCIALS
-───────────────────────────────────────── */
-#page-financials { padding: 0 32px 40px; }
-.fin-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
-.fin-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
-.fin-chart-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.fin-chart-bar-label { font-size: 0.78rem; color: var(--silver); width: 80px; flex-shrink: 0; }
-.fin-chart-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; }
-.fin-chart-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
-.fin-chart-bar-val { font-size: 0.78rem; color: var(--gold); width: 60px; text-align: right; flex-shrink: 0; }
-.fin-ledger-row {
-  display: flex; justify-content: space-between; padding: 9px 0;
-  border-bottom: 1px solid rgba(201,168,76,0.06); font-size: 0.85rem;
-}
-.fin-ledger-row:last-child { border: none; }
-
-/* ─────────────────────────────────────────
    DEAL DETAIL MODAL
 ───────────────────────────────────────── */
 .deal-detail-hero {
@@ -1904,6 +1887,17 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <div class="qe-field"><label>Maintenance <span class="qe-auto">AUTO</span></label><div class="qe-prefix"><span>$</span><input type="number" id="qb-maint" readonly></div></div>
         <div class="qe-field"><label>Property Management <span class="qe-auto">AUTO</span></label><div class="qe-prefix"><span>$</span><input type="number" id="qb-opex" readonly></div></div>
       </div>
+      <div class="qe-form-3" style="margin-top:14px;">
+        <div class="qe-field"><label>Selling / Closing Costs (if sold)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="qb-sell-pct" onchange="qeApplySellPct('b')" style="background:var(--input-bg);border:1px solid var(--border);color:var(--white);font-family:'Barlow',sans-serif;font-size:0.88rem;padding:9px 12px;border-radius:5px;outline:none;flex:0 0 100px;">
+              <option value="">% of ARV</option>
+              <option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="4">4%</option><option value="5">5%</option><option value="6" selected>6%</option><option value="7">7%</option><option value="8">8%</option><option value="9">9%</option><option value="10">10%</option>
+            </select>
+            <div class="qe-prefix" style="flex:1"><span>$</span><input type="number" id="qb-selling" placeholder="auto or enter" oninput="qeCalcBRRRR()"></div>
+          </div>
+        </div>
+      </div>
       <hr class="qe-divider">
       <div class="qe-section-lbl">Mortgage (Post-Refinance)</div>
       <div class="qe-form-3">
@@ -2399,7 +2393,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div class="nb-report-card" onclick="nbGenerateReport('mileage')"><div class="nb-report-icon">🚗</div><div class="nb-report-title">Mileage Log</div><div class="nb-report-desc">All trips + deduction total</div></div>
       <div class="nb-report-card" onclick="nbGenerateReport('1099')"><div class="nb-report-icon">👷</div><div class="nb-report-title">1099 Report</div><div class="nb-report-desc">Contractors over $600</div></div>
       <div class="nb-report-card" onclick="nbGenerateReport('tax')"><div class="nb-report-icon">🏛️</div><div class="nb-report-title">Tax Summary</div><div class="nb-report-desc">Quarterly estimates + payments</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('yearend')" style="border-color:var(--gold);"><div class="nb-report-icon">📦</div><div class="nb-report-title">Year-End Tax Package</div><div class="nb-report-desc">Everything your accountant needs</div></div>
+      <div class="nb-report-card" onclick="nbGenerateCpaPacket()" style="border-color:var(--gold);"><div class="nb-report-icon">📦</div><div class="nb-report-title">CPA Packet (Year-End)</div><div class="nb-report-desc">P&amp;L + categories + mileage + 1099 + all transactions, one file</div></div>
     </div>
 
     <div id="nb-report-output"></div>
@@ -2548,40 +2542,6 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <thead><tr><th>Intersection / Location</th><th>Status</th><th>Calls Received</th><th>Install Date</th><th>Remove By</th><th>Days Left</th><th>Related Deal</th><th></th></tr></thead>
       <tbody id="signs-body"></tbody>
     </table>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     FINANCIALS
-══════════════════════════════════════ -->
-<div id="page-financials" class="page">
-  <div class="page-header">
-    <div class="page-eyebrow">Overview</div>
-    <div class="page-title">NovaCor <em>Financials</em></div>
-    <div class="page-quote">High-level financial snapshot — pulled from Novabooks data.</div>
-  </div>
-  <div class="fin-stats" id="fin-stats"></div>
-  <div class="fin-grid">
-    <div>
-      <div class="card" style="padding:20px;margin-bottom:20px;">
-        <div class="section-label" style="margin-bottom:16px;">Revenue by Category</div>
-        <div id="fin-revenue-bars"></div>
-      </div>
-      <div class="card" style="padding:20px;">
-        <div class="section-label" style="margin-bottom:16px;">Expense by Category</div>
-        <div id="fin-expense-bars"></div>
-      </div>
-    </div>
-    <div>
-      <div class="card" style="padding:20px;margin-bottom:20px;">
-        <div class="section-label" style="margin-bottom:14px;">P&amp;L Summary</div>
-        <div id="fin-pl"></div>
-      </div>
-      <div class="card" style="padding:20px;">
-        <div class="section-label" style="margin-bottom:14px;">YTD Mileage</div>
-        <div id="fin-mileage-summary"></div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -2952,82 +2912,6 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
   </div>
   <div id="closed-detail-body"></div>
-</div>
-</div>
-
-<!-- Novabooks - Income -->
-<div class="modal-overlay hidden" id="modal-nb-income">
-<div class="modal" style="max-width:460px;">
-  <div class="modal-header">
-    <div class="modal-title">Add Income</div>
-    <button class="modal-close" onclick="closeModal('modal-nb-income')">✕</button>
-  </div>
-  <div class="form-group"><label>Description</label><input type="text" id="nb-inc-desc" placeholder="Sale proceeds — 4455 Roosevelt"></div>
-  <div class="form-row form-row-2">
-    <div class="form-group"><label>Category</label>
-      <select id="nb-inc-cat">
-        <option>Sale Proceeds</option><option>Rental Income</option><option>Wholesale Fee</option>
-        <option>Refinance</option><option>Other Income</option>
-      </select>
-    </div>
-    <div class="form-group"><label>Amount ($)</label><input type="number" id="nb-inc-amount"></div>
-  </div>
-  <div class="form-row form-row-2">
-    <div class="form-group"><label>Date</label><input type="date" id="nb-inc-date"></div>
-    <div class="form-group"><label>Property (optional)</label><input type="text" id="nb-inc-prop"></div>
-  </div>
-  <div style="display:flex;gap:10px;">
-    <button class="btn btn-gold" onclick="saveNBIncome()">Add Income</button>
-    <button class="btn btn-ghost" onclick="closeModal('modal-nb-income')">Cancel</button>
-  </div>
-</div>
-</div>
-
-<!-- Novabooks - Expense -->
-<div class="modal-overlay hidden" id="modal-nb-expense">
-<div class="modal" style="max-width:460px;">
-  <div class="modal-header">
-    <div class="modal-title">Add Expense</div>
-    <button class="modal-close" onclick="closeModal('modal-nb-expense')">✕</button>
-  </div>
-  <div class="form-group"><label>Description</label><input type="text" id="nb-exp-desc"></div>
-  <div class="form-row form-row-2">
-    <div class="form-group"><label>Category</label>
-      <select id="nb-exp-cat">
-        <option>Renovation</option><option>Materials</option><option>Labor</option><option>Insurance</option>
-        <option>Legal/Accounting</option><option>Marketing</option><option>Utilities</option>
-        <option>Travel</option><option>Office</option><option>Closing Costs</option><option>Other</option>
-      </select>
-    </div>
-    <div class="form-group"><label>Amount ($)</label><input type="number" id="nb-exp-amount"></div>
-  </div>
-  <div class="form-row form-row-2">
-    <div class="form-group"><label>Date</label><input type="date" id="nb-exp-date"></div>
-    <div class="form-group"><label>Property (optional)</label><input type="text" id="nb-exp-prop"></div>
-  </div>
-  <div style="display:flex;gap:10px;">
-    <button class="btn btn-gold" onclick="saveNBExpense()">Add Expense</button>
-    <button class="btn btn-ghost" onclick="closeModal('modal-nb-expense')">Cancel</button>
-  </div>
-</div>
-</div>
-
-<!-- Novabooks - Mileage -->
-<div class="modal-overlay hidden" id="modal-nb-mileage">
-<div class="modal" style="max-width:460px;">
-  <div class="modal-header">
-    <div class="modal-title">Log Mileage</div>
-    <button class="modal-close" onclick="closeModal('modal-nb-mileage')">✕</button>
-  </div>
-  <div class="form-group"><label>Date</label><input type="date" id="nb-mil-date"></div>
-  <div class="form-group"><label>From</label><input type="text" id="nb-mil-from" placeholder="Home - Kingman AZ"></div>
-  <div class="form-group"><label>To</label><input type="text" id="nb-mil-to" placeholder="4455 Roosevelt Ave"></div>
-  <div class="form-group"><label>Purpose</label><input type="text" id="nb-mil-purpose" placeholder="Property inspection"></div>
-  <div class="form-group"><label>Miles</label><input type="number" id="nb-mil-miles" placeholder="12.5"></div>
-  <div style="display:flex;gap:10px;">
-    <button class="btn btn-gold" onclick="saveNBMileage()">Log Trip</button>
-    <button class="btn btn-ghost" onclick="closeModal('modal-nb-mileage')">Cancel</button>
-  </div>
 </div>
 </div>
 
@@ -3663,7 +3547,6 @@ function switchPage(id) {
   if(id==='contractors') renderContractors();
   if(id==='crm') renderCRM();
   if(id==='signs') renderSigns();
-  if(id==='financials') renderFinancials();
   if(id==='inventory') renderInventory();
   if(id==='information') renderInformation();
 }
@@ -3747,16 +3630,16 @@ function renderDashboard() {
     <div class="deal-card" onclick="openDealDetail('${d.id}')">
       <div class="deal-card-img">
         ${d.photo
-          ? `<img src="${d.photo}" alt="${d.address}">`
+          ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
           : d.photoKey
-            ? `<img data-deal-photo="${d.id}" src="" alt="${d.address}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
+            ? `<img data-deal-photo="${d.id}" src="" alt="${escHtml(d.address)}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
             : '<span>No Photo</span>'}
       </div>
       <div class="deal-card-body">
-        <div class="deal-card-address">${d.address}</div>
+        <div class="deal-card-address">${escHtml(d.address)}</div>
         <div class="deal-card-meta">
           <span class="badge badge-${statusClass(d.status)}">● ${normalizeStatus(d.status)}</span>
-          ${d.dtype ? `<span style="font-size:0.72rem;color:var(--text-muted);">${d.dtype}</span>` : ''}
+          ${d.dtype ? `<span style="font-size:0.72rem;color:var(--text-muted);">${escHtml(d.dtype)}</span>` : ''}
         </div>
         ${d.coe ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">COE: ${d.coe}</div>` : ''}
         ${(() => { const p = dealPace(d); return p ? paceBarHtml(p) : ''; })()}
@@ -4889,7 +4772,7 @@ function openDealDetail(id) {
 
   const hero = document.getElementById('deal-detail-hero');
   if(d.photo) {
-    hero.innerHTML = `<img src="${d.photo}" alt="${d.address}" style="width:100%;height:100%;object-fit:cover;">`;
+    hero.innerHTML = `<img src="${d.photo}" alt="${escHtml(d.address)}" style="width:100%;height:100%;object-fit:cover;">`;
     updateDealPhotoActions(true);
   } else if(d.photoKey) {
     hero.innerHTML = '<span style="color:var(--text-muted);font-size:0.8rem;">Loading photo...</span>';
@@ -4898,7 +4781,7 @@ function openDealDetail(id) {
       let src = r.value;
       if(typeof src === 'string' && src.startsWith('"')) { try { src = JSON.parse(src); } catch(e) {} }
       if(src) {
-        hero.innerHTML = `<img src="${src}" alt="${d.address}" style="width:100%;height:100%;object-fit:cover;">`;
+        hero.innerHTML = `<img src="${src}" alt="${escHtml(d.address)}" style="width:100%;height:100%;object-fit:cover;">`;
         updateDealPhotoActions(true);
       } else {
         hero.innerHTML = '<span>No photo uploaded</span>';
@@ -4943,7 +4826,7 @@ function openDealDetail(id) {
       ${d.soldPrice ? '<span style="color:var(--gold);font-weight:600;">$'+fmtDollar(d.soldPrice)+'</span>' : '<span style="color:var(--text-muted);">—</span>'}
       <button onclick="editSoldPrice()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
     </div></div>
-    ${d.ief ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">IEF Link</div><div class="deal-field-value"><a href="${d.ief}" target="_blank" style="color:var(--blue-bright);">${d.ief}</a></div></div>` : ''}
+    ${d.ief ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">IEF Link</div><div class="deal-field-value"><a href="${escHtml(d.ief)}" target="_blank" style="color:var(--blue-bright);">${escHtml(d.ief)}</a></div></div>` : ''}
   `;
 
   // Reset sub-tabs
@@ -5929,14 +5812,14 @@ function renderClosed() {
     return `<div class="closed-card" onclick="openClosedDetail('${d.id}')">
       <div class="closed-card-img">
         ${d.photo
-          ? `<img src="${d.photo}" alt="${d.address}">`
+          ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
           : d.photoKey
-            ? `<img data-deal-photo="${d.id}" src="" alt="${d.address}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
+            ? `<img data-deal-photo="${d.id}" src="" alt="${escHtml(d.address)}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
             : '<span>No Photo</span>'}
       </div>
       <div class="closed-card-body">
-        <div class="closed-card-address">${d.address}${d.city?', '+d.city:''}</div>
-        <div style="margin-bottom:10px;"><span class="badge badge-closed">● Closed</span>&nbsp;<span style="font-size:0.72rem;color:var(--text-muted);">${d.dtype||''}</span></div>
+        <div class="closed-card-address">${escHtml(d.address)}${d.city?', '+escHtml(d.city):''}</div>
+        <div style="margin-bottom:10px;"><span class="badge badge-closed">● Closed</span>&nbsp;<span style="font-size:0.72rem;color:var(--text-muted);">${escHtml(d.dtype||'')}</span></div>
         <div class="closed-card-stats">
           <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(cPurchase)}</div><div class="closed-stat-lbl">Purchased</div></div>
           <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(cSale)}</div><div class="closed-stat-lbl">Sold For</div></div>
@@ -6036,57 +5919,6 @@ window.changeArchivedDealStatus = changeArchivedDealStatus;
 // ══════════════════════════════════════════════════════
 // NOVABOOKS
 // ══════════════════════════════════════════════════════
-const IRS_RATE = 0.67; // 2024 IRS mileage rate cents/mile
-
-function saveNBIncome() {
-  const income = load('nb_income',[]);
-  income.push({
-    id:uid(),
-    desc: document.getElementById('nb-inc-desc').value||'Income',
-    cat: document.getElementById('nb-inc-cat').value,
-    amount: document.getElementById('nb-inc-amount').value,
-    date: document.getElementById('nb-inc-date').value,
-    prop: document.getElementById('nb-inc-prop').value
-  });
-  save('nb_income',income);
-  closeModal('modal-nb-income');
-  ['nb-inc-desc','nb-inc-amount','nb-inc-prop'].forEach(i=>document.getElementById(i).value='');
-  toast('💰 Income added!');
-}
-
-function saveNBExpense() {
-  const exps = load('nb_expenses',[]);
-  exps.push({
-    id:uid(),
-    desc: document.getElementById('nb-exp-desc').value||'Expense',
-    cat: document.getElementById('nb-exp-cat').value,
-    amount: document.getElementById('nb-exp-amount').value,
-    date: document.getElementById('nb-exp-date').value,
-    prop: document.getElementById('nb-exp-prop').value
-  });
-  save('nb_expenses',exps);
-  closeModal('modal-nb-expense');
-  ['nb-exp-desc','nb-exp-amount','nb-exp-prop'].forEach(i=>document.getElementById(i).value='');
-  toast('📤 Expense added!');
-}
-
-function saveNBMileage() {
-  const miles = load('nb_mileage',[]);
-  const m = parseFloat(document.getElementById('nb-mil-miles').value)||0;
-  miles.push({
-    id:uid(),
-    date: document.getElementById('nb-mil-date').value,
-    from: document.getElementById('nb-mil-from').value,
-    to: document.getElementById('nb-mil-to').value,
-    purpose: document.getElementById('nb-mil-purpose').value,
-    miles: m,
-    deduction: (m * IRS_RATE).toFixed(2)
-  });
-  save('nb_mileage',miles);
-  closeModal('modal-nb-mileage');
-  ['nb-mil-from','nb-mil-to','nb-mil-purpose','nb-mil-miles'].forEach(i=>document.getElementById(i).value='');
-  toast('🚗 Trip logged!');
-}
 
 
 // ══════════════════════════════════════════════════════
@@ -6938,24 +6770,24 @@ function crmCompactCard(c) {
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;
         color:var(--text);letter-spacing:0.02em;line-height:1.2;flex:1;margin-right:8px;">
-        ${formatCrmName(c.name)}
+        ${escHtml(formatCrmName(c.name))}
       </div>
       ${c.ai_score ? `<span style="background:var(--gold);color:#000;font-weight:700;font-size:0.72rem;padding:2px 7px;border-radius:10px;white-space:nowrap;">${c.ai_score}</span>` : ''}
     </div>
     <div style="margin-bottom:8px;">
       <span style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;padding:2px 8px;
         border-radius:10px;font-weight:600;background:${getCrmTypeBg(c.type)};color:${getCrmTypeColor(c.type)};">
-        ${c.type||'lead'}
+        ${escHtml(c.type||'lead')}
       </span>
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-      📍 ${c.address||'No address'}
+      📍 ${escHtml(c.address||'No address')}
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:5px;">
-      📞 ${c.phone||'—'}
+      📞 ${escHtml(c.phone||'—')}
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-      ✉️ ${c.email||'—'}
+      ✉️ ${escHtml(c.email||'—')}
     </div>
     ${crmCampaignCardLine(c)}
   </div>`;
@@ -7532,70 +7364,6 @@ function deleteSign(id) {
   renderSigns();
 }
 
-// ══════════════════════════════════════════════════════
-// FINANCIALS
-// ══════════════════════════════════════════════════════
-function renderFinancials() {
-  const income = load('nb_income',[]);
-  const exps = load('nb_expenses',[]);
-  const miles = load('nb_mileage',[]);
-  const allDeals = load('active_deals', []);
-  const closed = allDeals.filter(isArchivedDeal);
-
-  const totalIn = income.reduce((s,i)=>s+parseFloat(i.amount||0),0);
-  const totalExp = exps.reduce((s,e)=>s+parseFloat(e.amount||0),0);
-  const totalMiles = miles.reduce((s,m)=>s+parseFloat(m.miles||0),0);
-  const totalDed = miles.reduce((s,m)=>s+parseFloat(m.deduction||0),0);
-  const closedProfit = closed.reduce((s,d)=>s+(parseFloat(d.sale||d.soldPrice||0)-parseFloat(d.purchase||d.price||0)-parseFloat(d.rehab||0)),0);
-
-  document.getElementById('fin-stats').innerHTML = `
-    <div class="stat-box"><div class="stat-box-num" style="color:var(--success)">$${fmtNum(totalIn)}</div><div class="stat-box-label">YTD Income</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:var(--danger)">$${fmtNum(totalExp)}</div><div class="stat-box-label">YTD Expenses</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:${(totalIn-totalExp)>=0?'var(--success)':'var(--danger)'}">$${fmtNum(totalIn-totalExp)}</div><div class="stat-box-label">Net P&L</div></div>
-    <div class="stat-box"><div class="stat-box-num">$${fmtNum(closedProfit)}</div><div class="stat-box-label">Total Deal Profit</div></div>
-  `;
-
-  // Revenue by category
-  const incomeCats = {};
-  income.forEach(i=>{ incomeCats[i.cat]=(incomeCats[i.cat]||0)+parseFloat(i.amount||0); });
-  const maxIn = Math.max(...Object.values(incomeCats),1);
-  document.getElementById('fin-revenue-bars').innerHTML = Object.entries(incomeCats).map(([cat,amt])=>`
-    <div class="fin-chart-bar-row">
-      <div class="fin-chart-bar-label">${cat}</div>
-      <div class="fin-chart-bar-track"><div class="fin-chart-bar-fill" style="width:${(amt/maxIn*100).toFixed(1)}%"></div></div>
-      <div class="fin-chart-bar-val">$${fmtNum(amt)}</div>
-    </div>`).join('') || '<div style="color:var(--text-muted);font-size:0.83rem;">No income recorded yet.</div>';
-
-  // Expense by category
-  const expCats = {};
-  exps.forEach(e=>{ expCats[e.cat]=(expCats[e.cat]||0)+parseFloat(e.amount||0); });
-  const maxExp = Math.max(...Object.values(expCats),1);
-  document.getElementById('fin-expense-bars').innerHTML = Object.entries(expCats).map(([cat,amt])=>`
-    <div class="fin-chart-bar-row">
-      <div class="fin-chart-bar-label">${cat}</div>
-      <div class="fin-chart-bar-track"><div class="fin-chart-bar-fill" style="width:${(amt/maxExp*100).toFixed(1)}%;background:linear-gradient(90deg,#e74c3c,#c0392b)"></div></div>
-      <div class="fin-chart-bar-val" style="color:var(--danger)">$${fmtNum(amt)}</div>
-    </div>`).join('') || '<div style="color:var(--text-muted);font-size:0.83rem;">No expenses recorded yet.</div>';
-
-  // P&L
-  document.getElementById('fin-pl').innerHTML = `
-    <div class="fin-ledger-row"><span>Gross Income</span><span style="color:var(--success)">+$${fmtDollar(totalIn)}</span></div>
-    <div class="fin-ledger-row"><span>Total Expenses</span><span style="color:var(--danger)">-$${fmtDollar(totalExp)}</span></div>
-    <div class="fin-ledger-row"><span>Mileage Deduction</span><span style="color:var(--success)">-$${fmtDollar(totalDed)}</span></div>
-    <div class="fin-ledger-row" style="border-top:1px solid var(--gold);margin-top:4px;padding-top:10px;">
-      <span><strong>Net Profit</strong></span>
-      <span style="color:${(totalIn-totalExp)>=0?'var(--success)':'var(--danger)'};font-family:'Barlow Condensed';font-size:1.1rem;font-weight:700;">$${fmtDollar(totalIn-totalExp)}</span>
-    </div>
-    <div class="fin-ledger-row"><span>Closed Deal Profits</span><span style="color:var(--gold)">$${fmtDollar(closedProfit)}</span></div>
-  `;
-
-  document.getElementById('fin-mileage-summary').innerHTML = `
-    <div class="fin-ledger-row"><span>Total Miles Driven</span><span>${totalMiles.toFixed(1)} mi</span></div>
-    <div class="fin-ledger-row"><span>IRS Rate (2024)</span><span>67¢ / mile</span></div>
-    <div class="fin-ledger-row"><span>Total Deduction</span><span style="color:var(--success)">$${fmtDollar(totalDed)}</span></div>
-    <div class="fin-ledger-row"><span>Trips Logged</span><span>${miles.length}</span></div>
-  `;
-}
 
 // ══════════════════════════════════════════════════════
 // INIT
@@ -7933,10 +7701,12 @@ let qeBrrrrResults=null;
 let qeWholesaleResults=null;
 window.qeCalcBRRRR = function() {
   const arv=qev('qp-arv');
+  const bPct=parseFloat(qe$('qb-sell-pct')?.value);
+  if(!isNaN(bPct)&&bPct>0&&arv>0&&qe$('qb-selling'))qe$('qb-selling').value=Math.round(arv*bPct/100);
   const c=qeGetCats();
   const repair=Object.values(c).reduce((s,x)=>s+x,0);
-  const purchase=qev('qp-purchase');
-  const totalInvest=purchase+repair;
+  const purchase=qev('qp-purchase'),selling=qev('qb-selling');
+  const totalInvest=purchase+repair+selling;
   const minARV=totalInvest/0.8;
   const loan=qev('qb-loan'),rate=qev('qb-rate'),term=qev('qb-term');
   const mPmt=qeMortPmt(loan,rate,term);
@@ -8136,6 +7906,7 @@ function qeApplyState(state){
       qe$('qp-type-grid')?.querySelectorAll('.qe-type-btn').forEach(b=>{b.classList.toggle('selected',b.textContent===val);});return;
     }
     if(id==='qf-sell-pct'&&!val&&!(parseFloat(state['qf-selling'])>0))val='6';
+    if(id==='qb-sell-pct'&&!val&&!(parseFloat(state['qb-selling'])>0))val='6';
     const el=qe$(id);if(el&&!el.readOnly)el.value=val;
   });
   qeSyncShared();qeSyncRental();qeCalcExpenses();
@@ -8880,7 +8651,7 @@ function deleteInventoryItem() {
   }
   function nbPopulateTxnDealFilter() {
     fetch('/api/nb/deals').then(r=>r.json()).then(deals=>{
-      const opts = deals.map(d=>`<option value="${d.id}">${d.address}</option>`).join('');
+      const opts = deals.map(d=>`<option value="${d.id}">${escHtml(d.address)}</option>`).join('');
       const sel=document.getElementById('nb-txn-filter-deal');
       if(sel) sel.innerHTML='<option value="">All Deals</option>'+opts;
       const rsel=document.getElementById('nb-report-deal');
@@ -8891,7 +8662,7 @@ function deleteInventoryItem() {
   window.nbOpenBatchAssign = async function() {
     if(!_nbDeals.length) { const r=await fetch('/api/nb/deals').then(r=>r.json()); _nbDeals=r; }
     const sel=$('nb-batch-deal');
-    sel.innerHTML='<option value="">— Select a property —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${d.address}</option>`).join('');
+    sel.innerHTML='<option value="">— Select a property —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${escHtml(d.address)}</option>`).join('');
     $('nb-batch-preview').textContent='';
     $('nb-batch-unassigned-only').checked=true;
     nbBatchAssignPreview();
@@ -8936,7 +8707,7 @@ function deleteInventoryItem() {
     const type=$('nb-txn-type').value;
     $('nb-txn-category').innerHTML=NB_CATEGORIES[type].map(c=>`<option value="${c}">${c}</option>`).join('');
     $('nb-txn-account').innerHTML=_nbAccounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
-    $('nb-txn-deal').innerHTML='<option value="">— No Deal —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${d.address}</option>`).join('');
+    $('nb-txn-deal').innerHTML='<option value="">— No Deal —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${escHtml(d.address)}</option>`).join('');
   }
 
   window.nbOpenTxnModal = async function() {
@@ -9080,10 +8851,10 @@ function deleteInventoryItem() {
     $('nb-txn-tbody').innerHTML=txns.length?txns.map(t=>`
       <tr>
         <td class="nb-td">${fmtDate(t.date)}</td>
-        <td class="nb-td">${t.vendor||'—'}</td>
-        <td class="nb-td"><span style="font-size:0.72rem;background:rgba(255,255,255,0.06);padding:2px 7px;border-radius:10px;">${t.category}</span></td>
-        <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${t.deal_id?dealMap[t.deal_id]||'—':'—'}</td>
-        <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${acctMap[t.account_id]||'—'}</td>
+        <td class="nb-td">${escHtml(t.vendor||'—')}</td>
+        <td class="nb-td"><span style="font-size:0.72rem;background:rgba(255,255,255,0.06);padding:2px 7px;border-radius:10px;">${escHtml(t.category)}</span></td>
+        <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${t.deal_id?escHtml(dealMap[t.deal_id]||'—'):'—'}</td>
+        <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${escHtml(acctMap[t.account_id]||'—')}</td>
         <td class="nb-td"><span style="font-size:0.7rem;color:${t.type==='income'?'#2ecc71':'#e74c3c'};">${t.type}</span></td>
         <td class="nb-td" style="text-align:right;font-weight:700;color:${t.type==='income'?'#2ecc71':'#e74c3c'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td>
         <td class="nb-td" style="text-align:right;">
@@ -9170,7 +8941,7 @@ function deleteInventoryItem() {
       return `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
           <div>
-            <div style="font-size:0.95rem;font-weight:700;color:var(--text);">🏠 ${d.address}</div>
+            <div style="font-size:0.95rem;font-weight:700;color:var(--text);">🏠 ${escHtml(d.address)}</div>
             <div style="margin-top:4px;"><span style="font-size:0.68rem;background:${statusColor}22;color:${statusColor};padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.06em;">${d.status}</span></div>
           </div>
           <div style="display:flex;gap:4px;">
@@ -9261,7 +9032,7 @@ function deleteInventoryItem() {
     ['nb-mil-from','nb-mil-to','nb-mil-purpose'].forEach(id=>$(id).value='');
     $('nb-mil-miles').value='';
     $('nb-mil-date').value=new Date().toISOString().slice(0,10);
-    $('nb-mil-deal').innerHTML='<option value="">— General —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${d.address}</option>`).join('');
+    $('nb-mil-deal').innerHTML='<option value="">— General —</option>'+_nbDeals.map(d=>`<option value="${d.id}">${escHtml(d.address)}</option>`).join('');
     nbOpenModal('nb-mileage-modal');
     setTimeout(()=>$('nb-mil-from').focus(),50);
   };
@@ -9301,13 +9072,13 @@ function deleteInventoryItem() {
       return `<div style="background:var(--card-bg);border:1px solid ${needs1099?'rgba(212,175,55,0.5)':'var(--border)'};border-radius:8px;padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
           <div>
-            <div style="font-weight:700;font-size:0.88rem;color:var(--text);">👷 ${v.name}</div>
-            ${v.company?`<div style="font-size:0.72rem;color:var(--text-muted);">${v.company}</div>`:''}
+            <div style="font-weight:700;font-size:0.88rem;color:var(--text);">👷 ${escHtml(v.name)}</div>
+            ${v.company?`<div style="font-size:0.72rem;color:var(--text-muted);">${escHtml(v.company)}</div>`:''}
           </div>
           <button onclick="nbDeleteVendor('${v.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;">✕</button>
         </div>
         ${needs1099?`<div style="font-size:0.7rem;background:rgba(212,175,55,0.12);color:var(--gold);padding:4px 10px;border-radius:4px;margin-bottom:8px;">⚠️ 1099-NEC Required — ${fmt(paid)} paid YTD</div>`:''}
-        <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.8;">${v.phone?`📞 ${v.phone}<br>`:''}${v.email?`✉️ ${v.email}<br>`:''}${v.ein_ssn?`EIN/SSN: ${v.ein_ssn}`:''}
+        <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.8;">${v.phone?`📞 ${escHtml(v.phone)}<br>`:''}${v.email?`✉️ ${escHtml(v.email)}<br>`:''}${v.ein_ssn?`EIN/SSN: ${escHtml(v.ein_ssn)}`:''}
         <br>Total paid: <strong style="color:var(--text);">${fmt(paid)}</strong></div>
       </div>`;
     }).join(''):'<div style="color:var(--text-muted);font-size:0.82rem;">No vendors yet</div>';
@@ -9413,6 +9184,72 @@ function deleteInventoryItem() {
   };
 
   // ── Reports ──────────────────────────────────────────────────
+
+  // ── CPA packet (Batch 11): one combined CSV with every section a CPA
+  // needs for the year — P&L summary, expense categories (owner's draws
+  // excluded, they are in the summary), mileage log, 1099 contractors
+  // (normalized vendor matching, Batch 8) and the full transaction list.
+  window.nbGenerateCpaPacket = async function() {
+    const year = new Date().getFullYear();
+    $('nb-report-output').innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;padding:16px 0;">Generating CPA packet...</div>';
+    try {
+      const [txns, mileage, vendors, sum] = await Promise.all([
+        fetch(`/api/nb/transactions?year=${year}`).then(r => r.json()),
+        fetch(`/api/nb/mileage?year=${year}`).then(r => r.json()),
+        fetch('/api/nb/vendors').then(r => r.json()),
+        fetch(`/api/nb/summary?year=${year}`).then(r => r.json())
+      ]);
+      const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const row = arr => arr.map(esc).join(',');
+      const L = [];
+      L.push('Novacor CPA Packet — ' + year);
+      L.push('Generated: ' + new Date().toLocaleDateString());
+      L.push('');
+      L.push('== Profit & Loss Summary ==');
+      L.push(row(['Item', 'Amount']));
+      L.push(row(['Total Income', sum.totalIncome]));
+      L.push(row(['Total Expenses (excl. owner draws)', sum.totalExpenses]));
+      L.push(row(['Owner Draws (not an expense)', sum.totalDraws || 0]));
+      L.push(row(['Net Profit', sum.netProfit]));
+      L.push(row(['Mileage Deduction', sum.mileageDeduction]));
+      L.push(row(['Self-Employment Tax (est.)', sum.seTax]));
+      L.push(row(['Federal Income Tax (est. 22%)', sum.fedTax]));
+      L.push(row(['Total Estimated Tax', sum.estimatedTaxOwed]));
+      L.push(row(['Tax Paid YTD', sum.taxPaid]));
+      L.push(row(['Remaining Owed', Math.max(0, (sum.estimatedTaxOwed || 0) - (sum.taxPaid || 0))]));
+      L.push('');
+      L.push('== Expenses by Category (excl. owner draws) ==');
+      L.push(row(['Category', 'Total']));
+      const cats = {};
+      txns.filter(t => t.type === 'expense' && !nbIsDraw(t)).forEach(t => { cats[t.category] = (cats[t.category] || 0) + t.amount; });
+      Object.entries(cats).sort((a, b) => b[1] - a[1]).forEach(([c, a]) => L.push(row([c, a])));
+      L.push('');
+      L.push('== Mileage Log ==');
+      L.push(row(['Date', 'From', 'To', 'Purpose', 'Miles', 'Rate', 'Deduction']));
+      mileage.forEach(r => L.push(row([r.date, r.from_location, r.to_location, r.purpose, r.miles, r.rate, (r.miles * r.rate).toFixed(2)])));
+      L.push(row(['Total Deduction', '', '', '', '', '', (sum.mileageDeduction || 0).toFixed(2)]));
+      L.push('');
+      L.push('== 1099 Contractors ==');
+      L.push(row(['Vendor', 'Company', 'EIN/SSN', 'Total Paid', 'Needs 1099']));
+      vendors.map(v => {
+        const paid = txns.filter(t => t.type === 'expense' && t.vendor && nbNormalizeVendorName(t.vendor) === nbNormalizeVendorName(v.name)).reduce((a, t) => a + t.amount, 0);
+        return [v.name, v.company || '', v.ein_ssn || '', paid, paid >= 600 ? 'YES' : 'No'];
+      }).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3]).forEach(r => L.push(row(r)));
+      L.push('');
+      L.push('== All Transactions ==');
+      L.push(row(['Date', 'Vendor', 'Category', 'Type', 'Amount', 'Tax Deductible']));
+      txns.forEach(t => L.push(row([t.date, t.vendor || '', t.category, t.type, t.amount, t.tax_deductible ? 'Yes' : 'No'])));
+      const blob = new Blob([L.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `novabooks_cpa_packet_${year}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">✅ <strong>CPA Packet — ${year}</strong> downloaded successfully!</div>`;
+    } catch (e) {
+      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(224,82,82,0.1);border:1px solid rgba(224,82,82,0.3);border-radius:6px;font-size:0.82rem;color:#e05252;">❌ CPA packet failed: ${e.message}</div>`;
+    }
+  };
+
   window.nbGenerateReport = async function(type) {
     const year=new Date().getFullYear();
     $('nb-report-output').innerHTML='<div style="color:var(--text-muted);font-size:0.82rem;padding:16px 0;">Generating report...</div>';
@@ -9608,7 +9445,7 @@ function deleteInventoryItem() {
       const dExp=txns.filter(t=>t.deal_id===d.id&&t.type==='expense'&&!nbIsDraw(t)&&!nbIsPurchaseTxn(t)).reduce((s,t)=>s+t.amount,0);
       const profit=d.sale_price?(d.sale_price-d.purchase_price-dExp):null;
       return`<tr>
-        <td style="${tdStyle}">${d.address}</td>
+        <td style="${tdStyle}">${escHtml(d.address)}</td>
         <td style="${tdStyle}text-transform:capitalize;">${d.status}</td>
         <td style="${tdStyle}text-align:right;">${fmt(d.purchase_price)}</td>
         <td style="${tdStyle}text-align:right;color:#e74c3c;">${fmt(dExp)}</td>
@@ -9743,7 +9580,7 @@ function deleteInventoryItem() {
     <h2>Income Detail</h2>
     <table>
       <thead><tr><th style="${thStyle}">Date</th><th style="${thStyle}">Source</th><th style="${thStyle}">Category</th><th style="${thStyle}text-align:right;">Amount</th></tr></thead>
-      <tbody>${income.map(t=>`<tr><td style="${tdStyle}">${t.date}</td><td style="${tdStyle}">${t.vendor||'—'}</td><td style="${tdStyle}">${t.category}</td><td style="${tdStyle}text-align:right;color:#27ae60;font-weight:600;">${fmt(t.amount)}</td></tr>`).join('')}</tbody>
+      <tbody>${income.map(t=>`<tr><td style="${tdStyle}">${t.date}</td><td style="${tdStyle}">${escHtml(t.vendor||'—')}</td><td style="${tdStyle}">${t.category}</td><td style="${tdStyle}text-align:right;color:#27ae60;font-weight:600;">${fmt(t.amount)}</td></tr>`).join('')}</tbody>
       <tfoot><tr style="background:#f8f9fa;"><td colspan="3" style="padding:12px 16px;font-weight:700;">Total Income</td><td style="padding:12px 16px;text-align:right;font-weight:700;color:#27ae60;">${fmt(totalIncome)}</td></tr></tfoot>
     </table>
   </div>`:''}
@@ -9752,7 +9589,7 @@ function deleteInventoryItem() {
     <h2>All Transactions — ${txns.length} total</h2>
     <table>
       <thead><tr><th style="${thStyle}">Date</th><th style="${thStyle}">Vendor</th><th style="${thStyle}">Category</th><th style="${thStyle}">Type</th><th style="${thStyle}text-align:right;">Amount</th></tr></thead>
-      <tbody>${txns.map(t=>`<tr><td style="${tdStyle}">${t.date}</td><td style="${tdStyle}">${t.vendor||'—'}</td><td style="${tdStyle}">${t.category}</td><td style="${tdStyle}color:${t.type==='income'?'#27ae60':'#e74c3c'};">${t.type}</td><td style="${tdStyle}text-align:right;font-weight:600;color:${t.type==='income'?'#27ae60':'#e74c3c'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td></tr>`).join('')}</tbody>
+      <tbody>${txns.map(t=>`<tr><td style="${tdStyle}">${t.date}</td><td style="${tdStyle}">${escHtml(t.vendor||'—')}</td><td style="${tdStyle}">${t.category}</td><td style="${tdStyle}color:${t.type==='income'?'#27ae60':'#e74c3c'};">${t.type}</td><td style="${tdStyle}text-align:right;font-weight:600;color:${t.type==='income'?'#27ae60':'#e74c3c'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td></tr>`).join('')}</tbody>
     </table>
   </div>`:''}
   <div class="report-footer" style="margin-top:40px;padding-top:12px;border-top:1px solid #c9a84c;display:flex;justify-content:space-between;font-size:0.65rem;color:#999;">
@@ -9788,7 +9625,7 @@ function deleteInventoryItem() {
       const sel = document.getElementById('nb-dashboard-deal-select');
       if(!sel) return;
       sel.innerHTML = '<option value="">— select a deal —</option>' +
-        deals.map((d,i)=>`<option value="${i}">${d.address}</option>`).join('');
+        deals.map((d,i)=>`<option value="${i}">${escHtml(d.address)}</option>`).join('');
     } catch(e) { console.error('Could not load dashboard deals:', e); }
   };
 

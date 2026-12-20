@@ -348,7 +348,11 @@ app.get('/auth/google/callback', async (req, res) => {
 
 // ── All routes below require auth ─────────────────────────────────────────────
 app.use(requireAuth);
-app.use(express.static(__dirname));
+// Static serving (Batch 11): ONLY the app shell and the letterhead asset.
+// The whole repo directory used to be served, which put /server.js source
+// one request away for anyone past the PIN.
+app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/amy-letterhead.png', (req, res) => res.sendFile(path.join(__dirname, 'amy-letterhead.png')));
 
 const db = createClient({
   url: process.env.TURSO_URL,
