@@ -8643,6 +8643,14 @@ function deleteInventoryItem() {
   };
 
   // ── Vendors ──────────────────────────────────────────────────
+  // Twin of server.js nbNormalizeVendorName (Batch 8) — keep the two in sync.
+  // "Home Depot", "HOME DEPOT " and "The Home Depot Inc" all -> "home depot".
+  window.nbNormalizeVendorName = function(name) {
+    let v = String(name || '').toLowerCase().trim().replace(/['’]/g, '').replace(/[.,"&]/g, ' ').replace(/\s+/g, ' ').trim();
+    v = v.replace(/^the\s+/, '');
+    for (let i = 0; i < 2; i++) v = v.replace(/\s+(inc|llc|ltd|corp|co|company|incorporated)$/, '').trim();
+    return v;
+  };
   window.nbLoadVendors = async function() {
     const [vendors, txns] = await Promise.all([
       fetch('/api/nb/vendors').then(r=>r.json()),
@@ -8650,7 +8658,7 @@ function deleteInventoryItem() {
     ]);
     const list=$('nb-vendors-list');
     list.innerHTML=vendors.length?vendors.map(v=>{
-      const paid=txns.filter(t=>t.vendor&&t.vendor.toLowerCase()===v.name.toLowerCase()).reduce((s,t)=>s+t.amount,0);
+      const paid=txns.filter(t=>t.vendor&&nbNormalizeVendorName(t.vendor)===nbNormalizeVendorName(v.name)).reduce((s,t)=>s+t.amount,0);
       const needs1099=paid>=600;
       return `<div style="background:var(--card-bg);border:1px solid ${needs1099?'rgba(212,175,55,0.5)':'var(--border)'};border-radius:8px;padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
@@ -8804,7 +8812,7 @@ function deleteInventoryItem() {
       title=`1099 Contractor Report — ${year}`;
       headers=['Vendor','Company','EIN/SSN','Total Paid','Needs 1099'];
       rows=vendors.map(v=>{
-        const paid=txns.filter(t=>t.type==='expense'&&t.vendor&&t.vendor.toLowerCase()===v.name.toLowerCase()).reduce((s,t)=>s+t.amount,0);
+        const paid=txns.filter(t=>t.type==='expense'&&t.vendor&&nbNormalizeVendorName(t.vendor)===nbNormalizeVendorName(v.name)).reduce((s,t)=>s+t.amount,0);
         return[v.name,v.company||'',v.ein_ssn||'',paid,paid>=600?'YES':'No'];
       }).filter(r=>r[3]>0).sort((a,b)=>b[3]-a[3]);
     } else if(type==='tax'){

@@ -381,6 +381,41 @@ try {
 // Normalize a stored date to ISO YYYY-MM-DD. Legacy rows may be M-D-YYYY;
 // anything already ISO (or ISO datetime) is truncated to its date part.
 // Returns null for empty/unparseable input.
+// ── Vendor name normalization + auto-create (Batch 8) ───────────────────────
+// One canonical comparison for vendor names, shared by the auto-create below
+// and mirrored in index.html for the 1099 report / vendor totals: lowercase,
+// punctuation collapsed, leading "The" and trailing entity suffixes stripped.
+// "Home Depot", "HOME DEPOT " and "The Home Depot Inc" all -> "home depot".
+function nbNormalizeVendorName(name) {
+  let v = String(name || '').toLowerCase().trim().replace(/['’]/g, '').replace(/[.,"&]/g, ' ').replace(/\s+/g, ' ').trim();
+  v = v.replace(/^the\s+/, '');
+  for (let i = 0; i < 2; i++) v = v.replace(/\s+(inc|llc|ltd|corp|co|company|incorporated)$/, '').trim();
+  return v;
+}
+
+// Create an nb_vendors row for a transaction's vendor string if no existing
+// vendor matches on the normalized name. Bank-alert fallback strings
+// ("PNC Transaction" etc.) are parser placeholders, not vendors — skipped.
+// Never throws: a vendor-bookkeeping failure must not fail the transaction.
+async function nbEnsureVendor(rawVendor) {
+  const raw = String(rawVendor || '').trim();
+  if (!raw) return null;
+  if (/^(pnc|amex|wells fargo) transaction$/i.test(raw)) return null;
+  const norm = nbNormalizeVendorName(raw);
+  if (!norm) return null;
+  try {
+    const r = await db.execute('SELECT id, name FROM nb_vendors');
+    const hit = r.rows.find(v => nbNormalizeVendorName(v.name) === norm);
+    if (hit) return hit.id;
+    const id = `vnd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    await db.execute({ sql: 'INSERT INTO nb_vendors (id,name) VALUES (?,?)', args: [id, raw] });
+    return id;
+  } catch (e) {
+    console.warn('[NB] vendor auto-create failed:', e.message);
+    return null;
+  }
+}
+
 function nbNormalizeDate(s) {
   if (!s) return null;
   const str = String(s).trim();
@@ -1354,6 +1389,7 @@ async function runNovabooksSync(req) {
         sql: 'INSERT INTO nb_transactions (id,date,account_id,vendor,category,amount,type,description,tax_deductible) VALUES (?,?,?,?,?,?,?,?,?)',
         args: [txn_id, parsed.date, account_id, parsed.vendor, parsed.category, parsed.amount, parsed.type, `[${parsed.source} Auto-Import]`, 1]
       });
+      await nbEnsureVendor(parsed.vendor);
 
       // Mark as processed
       await db.execute({ sql: 'INSERT INTO kv (key,value) VALUES (?,?) ON CONFLICT(key) DO NOTHING', args: [`nb_sync_gmail_${msg.id}`, '1'] });
@@ -1857,6 +1893,7 @@ app.post('/api/nb/transactions', async (req, res) => {
     if (!isoDate) return res.status(400).json({ error: 'date must be YYYY-MM-DD or M-D-YYYY' });
     const id = `txn_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
     await db.execute({ sql: 'INSERT INTO nb_transactions (id,date,account_id,deal_id,vendor,category,amount,type,description,receipt_url,is_recurring,tax_deductible) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [id, isoDate, account_id, deal_id||null, vendor||'', category, amount, type, description||'', receipt_url||null, is_recurring?1:0, tax_deductible!=null?tax_deductible:1] });
+    await nbEnsureVendor(vendor);
     const r = await db.execute({ sql: 'SELECT * FROM nb_transactions WHERE id=?', args: [id] });
     res.json(r.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -1876,6 +1913,7 @@ app.patch('/api/nb/transactions/:id', async (req, res) => {
     if (!fields.length) return res.status(400).json({ error: 'nothing to update' });
     args.push(req.params.id);
     await db.execute({ sql: `UPDATE nb_transactions SET ${fields.join(',')} WHERE id=?`, args });
+    if (req.body.vendor !== undefined) await nbEnsureVendor(req.body.vendor);
     const r = await db.execute({ sql: 'SELECT * FROM nb_transactions WHERE id=?', args: [req.params.id] });
     res.json(r.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
