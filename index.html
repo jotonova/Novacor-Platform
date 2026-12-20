@@ -2709,7 +2709,10 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 <div class="modal modal-lg">
   <div class="modal-header">
     <div class="modal-title" id="deal-detail-title">Deal Detail</div>
-    <button class="modal-close" onclick="closeModal('modal-deal-detail')">✕</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-danger btn-sm" onclick="deleteDealDetail()">Delete</button>
+      <button class="modal-close" onclick="closeModal('modal-deal-detail')">✕</button>
+    </div>
   </div>
   <div class="deal-detail-hero" id="deal-detail-hero"><span>No photo uploaded</span></div>
   <div id="deal-photo-actions" style="display:flex;gap:8px;padding:6px 12px;background:rgba(13,31,60,0.85);border-bottom:1px solid var(--border);">
@@ -3573,7 +3576,7 @@ function renderDashboard() {
   const allDeals = load('active_deals', []);
   // Dashboard shows Pending / Invested / Closed — not Archived
   const deals = allDeals.filter(isDashboardDeal);
-  // Archived deals live in the same store; count them for the stats panel
+  // Closed and Archived deals live in the same store; count them for the stats panel
   const archivedDeals = allDeals.filter(isArchivedDeal);
 
   const currentYear = new Date().getFullYear();
@@ -4148,7 +4151,7 @@ function isDashboardDeal(d) {
 // Returns true if a deal's status belongs on the Closed page
 function isArchivedDeal(d) {
   const s = (d.status || '').toLowerCase();
-  return s === 'archived';
+  return s === 'archived' || s === 'closed';
 }
 
 function fmtNum(n) {
@@ -4808,6 +4811,8 @@ function openDealDetail(id) {
   const qeVals = getQEDerivedValues(d);
   const displayArv = qeVals ? qeVals.arv : d.arv;
   const displayRehab = qeVals ? qeVals.rehab : d.rehab;
+  const displayPurchase = d.price ?? d.purchase;
+  const displaySold = d.soldPrice ?? d.sale;
 
   document.getElementById('deal-detail-fields').innerHTML = `
     <div class="deal-field"><div class="deal-field-label">Status</div><div class="deal-field-value">
@@ -4820,7 +4825,7 @@ function openDealDetail(id) {
     </div></div>
     <div class="deal-field"><div class="deal-field-label">Deal Type</div><div class="deal-field-value">${d.dtype||'—'}</div></div>
     <div class="deal-field"><div class="deal-field-label">Purchase Price</div><div class="deal-field-value" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span>$${fmtDollar(d.price)}</span>
+      <span>$${fmtDollar(displayPurchase)}</span>
       <button onclick="editPurchasePrice()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
       <span id="deal-price-editor" style="display:none;align-items:center;gap:6px;">
         <input id="deal-price-input" type="number" min="0" step="any" style="width:110px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:3px 8px;border-radius:4px;font-size:0.82rem;">
@@ -4832,9 +4837,10 @@ function openDealDetail(id) {
     <div class="deal-field"><div class="deal-field-label">Rehab Budget</div><div class="deal-field-value">$${fmtDollar(displayRehab)}</div></div>
     <div class="deal-field"><div class="deal-field-label">COE Date</div><div class="deal-field-value">${d.coe||'—'}</div></div>
     <div class="deal-field"><div class="deal-field-label">Sold Price</div><div class="deal-field-value" style="display:flex;align-items:center;gap:8px;">
-      ${d.soldPrice ? '<span style="color:var(--gold);font-weight:600;">$'+fmtDollar(d.soldPrice)+'</span>' : '<span style="color:var(--text-muted);">—</span>'}
+      ${displaySold ? '<span style="color:var(--gold);font-weight:600;">$'+fmtDollar(displaySold)+'</span>' : '<span style="color:var(--text-muted);">—</span>'}
       <button onclick="editSoldPrice()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
     </div></div>
+    <div class="deal-field"><div class="deal-field-label">Sale Date</div><div class="deal-field-value">${d.sold||d.closedDate||'—'}</div></div>
     ${d.ief ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">IEF Link</div><div class="deal-field-value"><a href="${escHtml(d.ief)}" target="_blank" style="color:var(--blue-bright);">${escHtml(d.ief)}</a></div></div>` : ''}
   `;
 
@@ -4854,11 +4860,23 @@ function openDealDetail(id) {
   openModal('modal-deal-detail');
 }
 
+function deleteDealDetail() {
+  if(!currentDealId) return;
+  if(!confirm('Delete this deal? This cannot be undone.')) return;
+  const deals = load('active_deals', []).filter(x => x.id !== currentDealId);
+  save('active_deals', deals);
+  closeModal('modal-deal-detail');
+  renderClosed();
+  renderDashboard();
+  toast('Deleted.');
+}
+window.deleteDealDetail = deleteDealDetail;
+
 function editPurchasePrice() {
   var deals = load('active_deals', []);
   var d = deals.find(function(x){return x.id===currentDealId;});
   if(!d) return;
-  document.getElementById('deal-price-input').value = d.price || '';
+  document.getElementById('deal-price-input').value = d.price ?? d.purchase ?? '';
   document.getElementById('deal-price-editor').style.display = 'inline-flex';
   document.getElementById('deal-price-input').focus();
 }
@@ -4872,9 +4890,11 @@ function savePurchasePrice() {
   var num = parseFloat(document.getElementById('deal-price-input').value);
   if(isNaN(num) || num < 0) return;
   d.price = num;
+  if(d.purchase !== undefined) d.purchase = num;
   save('active_deals', deals);
   openDealDetail(currentDealId);
   renderDashboard();
+  renderClosed();
 }
 window.editPurchasePrice = editPurchasePrice;
 window.savePurchasePrice = savePurchasePrice;
@@ -4884,16 +4904,18 @@ function editSoldPrice() {
   var deals = load('active_deals', []);
   var d = deals.find(function(x){return x.id===currentDealId;});
   if(!d) return;
-  var current = d.soldPrice ? d.soldPrice : '';
+  var current = d.soldPrice ?? d.sale ?? '';
   var val = prompt('Enter Sold Price ($):', current);
   if(val === null) return;
   var num = parseFloat(val.replace(/[^0-9.]/g,''));
   d.soldPrice = isNaN(num) ? '' : num;
+  if(d.sale !== undefined) d.sale = d.soldPrice;
   d.soldYear  = isNaN(num) ? '' : new Date().getFullYear();
   save('active_deals', deals);
   // Re-render the fields section
   openDealDetail(currentDealId);
   renderDashboard();
+  renderClosed();
 }
 
 async function changeDealStatus(newStatus) {
@@ -5818,7 +5840,7 @@ function renderClosed() {
     const cPurchase = d.purchase||d.price;
     const cSale = d.sale||d.soldPrice;
     const profit = parseFloat(cSale||0) - parseFloat(cPurchase||0) - parseFloat(cRehab);
-    return `<div class="closed-card" onclick="openClosedDetail('${d.id}')">
+    return `<div class="closed-card" onclick="openDealDetail('${d.id}')">
       <div class="closed-card-img">
         ${d.photo
           ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
