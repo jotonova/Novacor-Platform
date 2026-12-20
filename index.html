@@ -17,13 +17,13 @@
   --gold-light: #e0c070;
   --gold-pale: #f5e9c8;
   --silver: #b8c4d4;
-  --blue-bright: #3a8fd6;
-  --blue-glow: #5aabf0;
+  --blue-bright: #4a6fa5;
+  --blue-glow: #7e9cc4;
   --white: #f8f9fb;
   --text-muted: #8fa3bf;
-  --success: #2ecc71;
-  --warning: #f39c12;
-  --danger: #e74c3c;
+  --success: #2f7d5b;
+  --warning: #c9a84c;
+  --danger: #b3402f;
   --border: rgba(201,168,76,0.15);
   --border-hover: rgba(201,168,76,0.4);
   --card-bg: rgba(21,42,78,0.6);
@@ -65,11 +65,11 @@ body {
   background: linear-gradient(135deg, var(--gold), var(--blue-bright));
   border-radius: 4px;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 700; font-size: 1rem; color: var(--navy);
 }
 .nav-brand-name {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 1.25rem; font-weight: 700; letter-spacing: 0.12em;
   white-space: nowrap;
   background: linear-gradient(135deg, #e0c070, #f8f9fb, #b8c4d4);
@@ -91,7 +91,7 @@ body {
 .nav-tabs::-webkit-scrollbar { display: none; }
 .nav-tab {
   padding: 6px 12px;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Barlow', sans-serif;
   font-size: 0.78rem; letter-spacing: 0.08em; font-weight: 600;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -156,7 +156,7 @@ body {
 .card:hover { border-color: var(--border-hover); }
 
 .btn {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Barlow', sans-serif;
   font-size: 0.78rem; letter-spacing: 0.1em; font-weight: 600;
   text-transform: uppercase; cursor: pointer; border-radius: 3px;
   padding: 8px 18px; border: none; transition: all 0.2s;
@@ -176,11 +176,11 @@ body {
   font-size: 0.68rem; letter-spacing: 0.08em; font-weight: 600;
   text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
 }
-.badge-invested { background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
-.badge-active { background: rgba(58,143,214,0.15); color: #3a8fd6; border: 1px solid rgba(58,143,214,0.3); }
-.badge-pending { background: rgba(243,156,18,0.15); color: #f39c12; border: 1px solid rgba(243,156,18,0.3); }
+.badge-invested { background: rgba(47,125,91,0.15); color: #2f7d5b; border: 1px solid rgba(47,125,91,0.3); }
+.badge-active { background: rgba(58,143,214,0.15); color: #4a6fa5; border: 1px solid rgba(58,143,214,0.3); }
+.badge-pending { background: rgba(201,168,76,0.15); color: #c9a84c; border: 1px solid rgba(201,168,76,0.3); }
 .badge-closed { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
-.badge-deployed { background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+.badge-deployed { background: rgba(47,125,91,0.15); color: #2f7d5b; border: 1px solid rgba(47,125,91,0.3); }
 .badge-not-deployed { background: rgba(184,196,212,0.1); color: var(--silver); border: 1px solid rgba(184,196,212,0.2); }
 
 input, select, textarea {
@@ -213,7 +213,7 @@ label {
   padding: 20px 24px;
 }
 .stat-box-num {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 1.9rem; font-weight: 700;
   background: linear-gradient(135deg, var(--gold), var(--gold-light));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -434,7 +434,7 @@ label {
   display: inline-flex; align-items: center;
   background: var(--card-bg); border: 1px solid var(--border);
   color: var(--silver); border-radius: 4px;
-  padding: 8px 16px; font-size: 0.78rem; font-family: 'Barlow Condensed', sans-serif;
+  padding: 8px 16px; font-size: 0.78rem; font-family: 'Barlow', sans-serif;
   letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
   cursor: pointer; text-decoration: none; transition: all 0.2s;
   gap: 8px;
@@ -488,7 +488,7 @@ label {
   display: none; align-items: center; gap: 5px;
   background: transparent; border: 1px solid var(--border);
   color: var(--silver); border-radius: 4px;
-  padding: 5px 10px; font-size: 0.7rem; font-family: 'Barlow Condensed', sans-serif;
+  padding: 5px 10px; font-size: 0.7rem; font-family: 'Barlow', sans-serif;
   letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
   cursor: pointer; transition: all 0.2s;
 }
@@ -502,7 +502,7 @@ label {
   line-height: 1;
 }
 .google-widget-item:hover .google-widget-item-delete { opacity: 1; }
-.google-widget-item-delete:hover { color: #e05252; }
+.google-widget-item-delete:hover { color: #b3402f; }
 .google-widget-item-clickable { cursor: pointer; }
 .google-widget-item-clickable:hover .google-widget-item-title { color: var(--gold-light); }
 .google-widget-item-clickable:hover .google-widget-item-subject { color: var(--gold-light); }
@@ -512,7 +512,7 @@ label {
 .gmail-view-meta { display: grid; grid-template-columns: 60px 1fr; gap: 4px 10px; margin-bottom: 16px; }
 .gmail-view-meta-label { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); padding-top: 2px; }
 .gmail-view-meta-value { font-size: 0.82rem; color: var(--silver); word-break: break-word; }
-.gmail-view-subject { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 14px; line-height: 1.3; }
+.gmail-view-subject { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 14px; line-height: 1.45; }
 .gmail-view-body { font-size: 0.82rem; color: var(--silver); white-space: pre-wrap; word-break: break-word; max-height: 340px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 6px; padding: 12px 14px; line-height: 1.55; }
 .gmail-view-actions { display: flex; gap: 8px; margin-top: 16px; }
 
@@ -530,7 +530,7 @@ label {
 .qe-nav::-webkit-scrollbar { height: 3px; }
 .qe-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 .qe-tab {
-  font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem;
+  font-family: 'Barlow', sans-serif; font-size: 0.72rem;
   letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
   padding: 13px 18px; cursor: pointer; border: none; background: transparent;
   color: var(--text-muted); border-bottom: 2px solid transparent;
@@ -584,7 +584,7 @@ label {
 .qe-type-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .qe-type-btn {
   background: var(--input-bg); border: 1px solid var(--border);
-  color: var(--text-muted); font-family: 'Barlow Condensed', sans-serif;
+  color: var(--text-muted); font-family: 'Barlow', sans-serif;
   font-size: 0.8rem; letter-spacing: 0.06em; padding: 7px 16px; border-radius: 4px;
   cursor: pointer; transition: all 0.2s;
 }
@@ -612,7 +612,7 @@ label {
   border-radius: 6px; padding: 14px 16px;
 }
 .qe-metric-lbl { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
-.qe-metric-val { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+.qe-metric-val { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
 .qe-metric-val.good { color: var(--success); }
 .qe-metric-val.bad { color: var(--danger); }
 .qe-metric-val.warn { color: var(--warning); }
@@ -642,7 +642,7 @@ label {
 .qe-exp-table td { padding: 8px 12px; font-size: 0.83rem; color: var(--silver); border-bottom: 1px solid rgba(201,168,76,0.05); }
 .qe-exp-table td:last-child { text-align: right; color: var(--white); }
 .qe-exp-table tr.qe-total td { color: var(--white); font-weight: 600; border-bottom: none; border-top: 1px solid var(--border); padding-top: 12px; }
-.qe-exp-table tr.qe-total td:last-child { color: var(--gold); font-family: 'Barlow Condensed'; font-size: 1rem; }
+.qe-exp-table tr.qe-total td:last-child { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
 
 /* Exp 2-col grid */
 .qe-exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -660,7 +660,7 @@ label {
 @media(max-width:800px) { .qe-scorecard-grid { grid-template-columns: 1fr; } }
 .qe-sc-col { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
 .qe-sc-col.winner { border-color: rgba(201,168,76,0.6); background: linear-gradient(160deg,rgba(201,168,76,0.08) 0%,var(--card-bg) 60%); }
-.qe-sc-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; color: var(--white); }
+.qe-sc-title { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; color: var(--white); }
 .qe-winner-badge { font-size: 0.6rem; background: var(--gold); color: var(--navy); padding: 2px 8px; border-radius: 10px; font-weight: 700; letter-spacing: 0.05em; }
 .qe-sc-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(201,168,76,0.06); font-size: 0.82rem; }
 .qe-sc-row:last-child { border: none; }
@@ -696,7 +696,7 @@ label {
 
 /* Amortization toggle */
 .qe-amort-toggle { display: flex; gap: 3px; padding: 3px; background: var(--input-bg); border-radius: 5px; border: 1px solid var(--border); }
-.qe-amort-opt { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; padding: 5px 14px; border-radius: 3px; cursor: pointer; border: none; background: transparent; color: var(--text-muted); text-transform: uppercase; }
+.qe-amort-opt { font-family: 'Barlow', sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; padding: 5px 14px; border-radius: 3px; cursor: pointer; border: none; background: transparent; color: var(--text-muted); text-transform: uppercase; }
 .qe-amort-opt.active { background: var(--card-bg); color: var(--white); }
 
 /* Thresh modal inside NovaCor modal system */
@@ -708,15 +708,15 @@ label {
 
 /* Instruction steps */
 .qe-step { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 20px; }
-.qe-step-num { width: 34px; height: 34px; min-width: 34px; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--gold); }
-.qe-step-body h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white); margin-bottom: 5px; }
+.qe-step-num { width: 34px; height: 34px; min-width: 34px; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--gold); }
+.qe-step-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white); margin-bottom: 5px; }
 .qe-step-body p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.7; }
 
 /* Badge inside analyzer */
 .qe-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
-.qe-badge.good { background: rgba(46,204,113,0.12); color: var(--success); }
-.qe-badge.bad { background: rgba(231,76,60,0.12); color: var(--danger); }
-.qe-badge.warn { background: rgba(243,156,18,0.12); color: var(--warning); }
+.qe-badge.good { background: rgba(47,125,91,0.12); color: var(--success); }
+.qe-badge.bad { background: rgba(179,64,47,0.12); color: var(--danger); }
+.qe-badge.warn { background: rgba(201,168,76,0.12); color: var(--warning); }
 
 /* Toast specific to analyzer */
 #qe-toast { position: fixed; bottom: 84px; right: 24px; z-index: 3100; background: var(--navy-mid); border: 1px solid var(--gold); border-radius: 6px; padding: 12px 20px; font-size: 0.83rem; color: var(--white); transform: translateY(80px); opacity: 0; transition: all 0.3s; pointer-events: none; }
@@ -743,7 +743,7 @@ label {
 .closed-card-address { font-weight: 600; font-size: 1rem; margin-bottom: 8px; }
 .closed-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .closed-stat { background: rgba(201,168,76,0.07); border-radius: 4px; padding: 8px 10px; }
-.closed-stat-val { font-family: 'Barlow Condensed',sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--gold); }
+.closed-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: var(--gold); }
 .closed-stat-lbl { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* Property Detail Modal */
@@ -788,7 +788,7 @@ label {
 .nb-entry-left { display: flex; flex-direction: column; gap: 2px; }
 .nb-entry-desc { font-weight: 500; }
 .nb-entry-meta { font-size: 0.72rem; color: var(--text-muted); }
-.nb-entry-amount { font-family: 'Barlow Condensed',sans-serif; font-size: 1rem; font-weight: 700; }
+.nb-entry-amount { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 700; }
 .nb-income { color: var(--success); }
 .nb-expense { color: var(--danger); }
 .mileage-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-top: 20px; }
@@ -863,15 +863,15 @@ label {
 .crm-card-lead { border-color: rgba(212,175,55,0.25); grid-column: span 1; }
 .crm-card-lead:hover { border-color: var(--gold); }
 .crm-score-badge { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; font-weight:700; font-size:0.95rem; flex-shrink:0; }
-.crm-score-hot  { background:rgba(231,76,60,0.2);  color:#e74c3c; border:1px solid rgba(231,76,60,0.4); }
+.crm-score-hot  { background:rgba(179,64,47,0.2);  color:#b3402f; border:1px solid rgba(179,64,47,0.4); }
 .crm-score-warm { background:rgba(212,175,55,0.2); color:var(--gold); border:1px solid rgba(212,175,55,0.4); }
 .crm-score-cold { background:rgba(74,96,128,0.3);  color:var(--silver); border:1px solid var(--border); }
 .crm-tag { display:inline-block; padding:2px 7px; border-radius:10px; font-size:0.65rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin:2px 2px 2px 0; background:rgba(74,96,128,0.3); color:var(--silver); }
-.crm-tag-foreclosure { background:rgba(231,76,60,0.2);  color:#e98080; }
-.crm-tag-delinquent  { background:rgba(230,126,34,0.2); color:#f0a070; }
-.crm-tag-vacant      { background:rgba(155,89,182,0.2); color:#c39bd3; }
-.crm-tag-absentee    { background:rgba(52,152,219,0.2); color:#85c1e9; }
-.crm-tag-equity      { background:rgba(39,174,96,0.2);  color:#82e0aa; }
+.crm-tag-foreclosure { background:rgba(179,64,47,0.2);  color:#d08a7d; }
+.crm-tag-delinquent  { background:rgba(183,121,60,0.2); color:#d9a97e; }
+.crm-tag-vacant      { background:rgba(125,91,166,0.2); color:#bba8d4; }
+.crm-tag-absentee    { background:rgba(74,111,165,0.2); color:#a9bedd; }
+.crm-tag-equity      { background:rgba(47,125,91,0.2);  color:#93bfa9; }
 .crm-lead-stats { display:flex; gap:10px; margin:10px 0 6px; }
 .crm-lead-stat { flex:1; background:rgba(13,31,60,0.6); border:1px solid var(--border); border-radius:6px; padding:6px 8px; text-align:center; }
 .crm-lead-stat-val { font-size:0.9rem; font-weight:700; color:var(--gold); }
@@ -884,7 +884,7 @@ label {
 .signs-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
 .signs-table-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .deadline-alert {
-  background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.25);
+  background: rgba(179,64,47,0.1); border: 1px solid rgba(179,64,47,0.25);
   border-radius: 6px; padding: 12px 16px;
   display: flex; align-items: center; gap: 10px;
   font-size: 0.83rem; margin-bottom: 20px;
@@ -910,7 +910,7 @@ label {
 .inv-category-tag {
   display: inline-block; padding: 2px 9px; border-radius: 12px;
   font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  background: rgba(58,143,214,0.12); color: #5aabf0; border: 1px solid rgba(58,143,214,0.25);
+  background: rgba(58,143,214,0.12); color: #7e9cc4; border: 1px solid rgba(58,143,214,0.25);
 }
 .inv-table-wrap { overflow-x: auto; }
 th.sortable { cursor: pointer; user-select: none; }
@@ -1063,7 +1063,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: 'Barlow', sans-serif;
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1093,14 +1093,14 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <button class="nav-tab" onclick="switchPage('contractors')">Contractors</button>
     <button class="nav-tab" onclick="switchPage('crm')">CRM</button>
     <button class="nav-tab" onclick="switchPage('signs')">Signs</button>
-    <button class="nav-tab" onclick="switchPage('inventory')">📦 Inventory</button>
+    <button class="nav-tab" onclick="switchPage('inventory')">Inventory</button>
   </div>
 
   <div class="nav-right"></div>
 </nav>
 
 <div style="background:rgba(6,13,26,0.95);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;position:sticky;top:64px;z-index:999;">
-  <button id="tasks-subnav-btn" onclick="switchPage('tasks')" style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;padding:10px 18px;cursor:pointer;border:none;background:transparent;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;white-space:nowrap;">☑️ Task Manager</button>
+  <button id="tasks-subnav-btn" onclick="switchPage('tasks')" style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;padding:10px 18px;cursor:pointer;border:none;background:transparent;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;white-space:nowrap;">Task Manager</button>
 </div>
 
 <div id="app">
@@ -1109,14 +1109,14 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 #page-tasks{padding:0 32px 60px;}
 .tasks-toolbar{display:flex;align-items:center;justify-content:space-between;margin:24px 0 20px;flex-wrap:wrap;gap:12px;}
 .tasks-view-toggle{display:flex;background:rgba(13,31,60,0.6);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
-.view-btn{padding:6px 16px;font-size:0.75rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
+.view-btn{padding:6px 16px;font-size:0.75rem;font-family:'Barlow', sans-serif;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;}
 .view-btn.active{background:var(--gold);color:var(--navy);}
-.add-task-btn{padding:8px 20px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:opacity 0.2s;}
+.add-task-btn{padding:8px 20px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-family:'Barlow', sans-serif;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:opacity 0.2s;}
 .add-task-btn:hover{opacity:0.85;}
 .week-nav{display:flex;align-items:center;gap:12px;}
 .week-nav-btn{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);padding:5px 12px;cursor:pointer;font-size:0.85rem;transition:all 0.2s;}
 .week-nav-btn:hover{border-color:var(--gold);color:var(--gold);}
-.week-label{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;letter-spacing:0.06em;color:var(--text-muted);}
+.week-label{font-family:'Barlow', sans-serif;font-size:0.85rem;letter-spacing:0.06em;color:var(--text-muted);}
 .tasks-week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
 .tasks-day-col{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:12px;min-height:160px;}
 .tasks-day-col.today{border-color:var(--gold);}
@@ -1125,32 +1125,32 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 .tasks-day-col.today .tasks-day-num{color:var(--gold);}
 .task-card{background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:6px;padding:9px;margin-bottom:7px;transition:border-color 0.2s;}
 .task-card:hover{border-color:rgba(212,175,55,0.4);}
-.task-card-title{font-size:0.8rem;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.3;}
-.task-card-desc{font-size:0.72rem;color:var(--text-muted);margin-bottom:5px;line-height:1.4;}
-.task-card-time{font-size:0.68rem;color:var(--gold);margin-bottom:5px;font-family:'Barlow Condensed',sans-serif;}
+.task-card-title{font-size:0.8rem;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.45;}
+.task-card-desc{font-size:0.72rem;color:var(--text-muted);margin-bottom:5px;line-height:1.5;}
+.task-card-time{font-size:0.68rem;color:var(--gold);margin-bottom:5px;font-family:'Barlow', sans-serif;}
 .task-card-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
 .task-sel{flex:1;min-width:0;padding:3px 5px;font-size:0.68rem;background:rgba(6,13,26,0.8);border:1px solid var(--border);border-radius:4px;color:var(--text);cursor:pointer;font-family:inherit;}
 .task-sel:focus{outline:none;border-color:var(--gold);}
-.task-cal-btn{padding:3px 7px;background:transparent;border:1px solid rgba(212,175,55,0.4);border-radius:4px;color:var(--gold);font-size:0.65rem;cursor:pointer;white-space:nowrap;transition:all 0.2s;font-family:'Barlow Condensed',sans-serif;}
+.task-cal-btn{padding:3px 7px;background:transparent;border:1px solid rgba(212,175,55,0.4);border-radius:4px;color:var(--gold);font-size:0.65rem;cursor:pointer;white-space:nowrap;transition:all 0.2s;font-family:'Barlow', sans-serif;}
 .task-cal-btn:hover{background:rgba(212,175,55,0.1);}
-.task-cal-synced{padding:3px 7px;border:1px solid rgba(46,204,113,0.4);border-radius:4px;color:#2ecc71;font-size:0.65rem;font-family:'Barlow Condensed',sans-serif;}
+.task-cal-synced{padding:3px 7px;border:1px solid rgba(47,125,91,0.4);border-radius:4px;color:#2f7d5b;font-size:0.65rem;font-family:'Barlow', sans-serif;}
 .daily-view-wrap{max-width:660px;}
 .daily-nav{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
 .daily-nav-btn{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);padding:6px 14px;cursor:pointer;font-size:0.82rem;transition:all 0.2s;}
 .daily-nav-btn:hover{border-color:var(--gold);color:var(--gold);}
-.daily-date-lbl{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text);flex:1;text-align:center;}
+.daily-date-lbl{font-family:'Cormorant Garamond', serif;font-size:1.05rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text);flex:1;text-align:center;}
 .daily-task-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;transition:border-color 0.2s;}
 .daily-task-card:hover{border-color:rgba(212,175,55,0.4);}
 .dtc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:5px;}
 .dtc-title{font-size:0.88rem;font-weight:600;color:var(--text);}
-.dtc-time{font-size:0.75rem;color:var(--gold);font-family:'Barlow Condensed',sans-serif;}
+.dtc-time{font-size:0.75rem;color:var(--gold);font-family:'Barlow', sans-serif;}
 .dtc-desc{font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5;}
 .dtc-actions{display:flex;gap:8px;align-items:center;}
 .no-tasks{color:var(--text-muted);font-size:0.82rem;text-align:center;padding:32px 0;opacity:0.55;}
 .task-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1000;align-items:center;justify-content:center;}
 .task-modal-overlay.open{display:flex;}
-.task-modal{background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px 28px 24px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
-.tm-heading{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.task-modal{background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px 28px 24px;width:100%;max-width:480px;box-shadow:0 24px 70px rgba(0,0,0,0.45);}
+.tm-heading{font-family:'Cormorant Garamond', serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
 .tm-label{display:block;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;margin-top:14px;}
 .task-modal input,.task-modal textarea{width:100%;padding:9px 12px;background:rgba(6,13,26,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.84rem;font-family:inherit;resize:vertical;}
 .task-modal input:focus,.task-modal textarea:focus{outline:none;border-color:var(--gold);}
@@ -1161,7 +1161,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 .tm-cancel:hover{border-color:var(--gold);color:var(--gold);}
 .tm-save{padding:9px 24px;background:var(--gold);border:none;border-radius:6px;color:var(--navy);font-weight:700;font-size:0.8rem;cursor:pointer;transition:opacity 0.2s;}
 .tm-save:hover{opacity:0.85;}
-.nb-tab{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;padding:12px 18px;cursor:pointer;border:none;background:transparent;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;white-space:nowrap;}
+.nb-tab{font-family:'Barlow', sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;padding:12px 18px;cursor:pointer;border:none;background:transparent;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;white-space:nowrap;}
 .nb-tab:hover{color:var(--gold);}
 .nb-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
 .nb-section{animation:nbFadeIn 0.2s ease;}
@@ -1178,8 +1178,8 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 .nb-report-desc{font-size:0.75rem;color:var(--text-muted);}
 .nb-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1000;align-items:center;justify-content:center;}
 .nb-modal-overlay.open{display:flex;}
-.nb-modal{background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
-.nb-modal-title{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.nb-modal{background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,0.45);}
+.nb-modal-title{font-family:'Cormorant Garamond', serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
 .nb-label{display:block;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;margin-top:14px;}
 .nb-input{width:100%;padding:9px 12px;background:rgba(6,13,26,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.84rem;font-family:inherit;}
 .nb-input:focus{outline:none;border-color:var(--gold);}
@@ -1189,7 +1189,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 .nb-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;}
 .nb-btn-cancel{padding:9px 20px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);cursor:pointer;font-size:0.8rem;}
 .nb-btn-save{padding:9px 24px;background:var(--gold);border:none;border-radius:6px;color:var(--navy);font-weight:700;font-size:0.8rem;cursor:pointer;}
-.nb-preset-btn{padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;font-size:0.75rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;transition:all 0.2s;}
+.nb-preset-btn{padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;font-size:0.75rem;font-family:'Barlow', sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;transition:all 0.2s;}
 .nb-preset-btn:hover{border-color:var(--gold);color:var(--gold);}
 </style>
 
@@ -1249,7 +1249,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <div style="margin-top:16px;display:flex;align-items:center;gap:10px;">
       <input type="checkbox" id="tmSendToCal" style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer;"
         onchange="const g=document.getElementById('tm-guests-section');if(g)g.style.display=this.checked?'block':'none';">
-      <label for="tmSendToCal" style="font-size:0.78rem;color:var(--text-muted);cursor:pointer;user-select:none;">📅 Also send to Google Calendar <span style="font-size:0.68rem;opacity:0.6;">(requires time)</span></label>
+      <label for="tmSendToCal" style="font-size:0.78rem;color:var(--text-muted);cursor:pointer;user-select:none;">Also send to Google Calendar <span style="font-size:0.68rem;opacity:0.6;">(requires time)</span></label>
     </div>
     <div id="tm-guests-section" style="display:none;margin-top:12px;">
       <label class="form-label" style="font-size:0.72rem;letter-spacing:0.08em;">INVITE GUESTS</label>
@@ -1309,11 +1309,11 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
   function _card(t,daily){
     const hasTime=t.due_time&&t.due_time.trim(),hasCal=t.calendar_event_id;
-    const sel=`<select class="task-sel" onchange="tasksAction(this,'${_esc(t.id)}','${_esc(t.due_date)}')"><option value="">— Action —</option><option value="complete">✅ Complete</option><option value="move">📅 Move to Next Day</option></select>`;
-    const calBtn=hasTime&&!hasCal?`<button class="task-cal-btn" onclick="tasksToCal('${_esc(t.id)}')">📅 → GCal</button>`:'';
+    const sel=`<select class="task-sel" onchange="tasksAction(this,'${_esc(t.id)}','${_esc(t.due_date)}')"><option value="">— Action —</option><option value="complete">✓ Complete</option><option value="move">Move to Next Day</option></select>`;
+    const calBtn=hasTime&&!hasCal?`<button class="task-cal-btn" onclick="tasksToCal('${_esc(t.id)}')">→ GCal</button>`:'';
     const synced=hasCal?`<span class="task-cal-synced">✓ GCal</span>`:'';
-    if(daily)return`<div class="daily-task-card" id="dtc-${t.id}"><div class="dtc-header"><div class="dtc-title">${_esc(t.title)}</div>${hasTime?`<div class="dtc-time">⏰ ${_time(t.due_time)}</div>`:''}</div>${t.description?`<div class="dtc-desc">${_esc(t.description)}</div>`:''}<div class="dtc-actions">${sel}${calBtn}${synced}</div></div>`;
-    return`<div class="task-card" id="tc-${t.id}"><div class="task-card-title">${_esc(t.title)}</div>${t.description?`<div class="task-card-desc">${_esc(t.description)}</div>`:''} ${hasTime?`<div class="task-card-time">⏰ ${_time(t.due_time)}</div>`:''}<div class="task-card-actions">${sel}${calBtn}${synced}</div></div>`;
+    if(daily)return`<div class="daily-task-card" id="dtc-${t.id}"><div class="dtc-header"><div class="dtc-title">${_esc(t.title)}</div>${hasTime?`<div class="dtc-time">${_time(t.due_time)}</div>`:''}</div>${t.description?`<div class="dtc-desc">${_esc(t.description)}</div>`:''}<div class="dtc-actions">${sel}${calBtn}${synced}</div></div>`;
+    return`<div class="task-card" id="tc-${t.id}"><div class="task-card-title">${_esc(t.title)}</div>${t.description?`<div class="task-card-desc">${_esc(t.description)}</div>`:''} ${hasTime?`<div class="task-card-time">${_time(t.due_time)}</div>`:''}<div class="task-card-actions">${sel}${calBtn}${synced}</div></div>`;
   }
 
   function _renderWeek(){
@@ -1362,7 +1362,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       const data=await r.json();
       if(data.ok&&data.id){
         await fetch(`/api/tasks/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({calendar_event_id:data.id})});
-        alert('✅ Added to Google Calendar!');_load();
+        alert('✓ Added to Google Calendar!');_load();
       }else{alert('Calendar error: '+(data.error||'Unknown'));}
     }catch(e){alert('Error: '+e.message);}
   };
@@ -1488,14 +1488,14 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="dashboard-quick-links">
     <div class="section-label">Quick Access</div>
     <div class="quick-links-grid">
-      <div class="quick-link-btn" onclick="switchPage('contractors')"><span class="quick-link-icon">🔧</span> Contractors</div>
-      <div class="quick-link-btn" onclick="switchPage('signs')"><span class="quick-link-icon">🪧</span> Sign Locations</div>
-      <div class="quick-link-btn" onclick="switchPage('crm')"><span class="quick-link-icon">📞</span> CRM</div>
-      <div class="quick-link-btn" onclick="switchPage('information')"><span class="quick-link-icon">🏛️</span> Novacor Info</div>
-      <div class="quick-link-btn" onclick="switchPage('novabooks')"><span class="quick-link-icon">📒</span> Novabooks</div>
-      <div class="quick-link-btn" onclick="switchPage('qualefi')"><span class="quick-link-icon">📊</span> Qual-Efi</div>
-      <div class="quick-link-btn" onclick="switchPage('closed')"><span class="quick-link-icon">🏆</span> Closed Deals</div>
-      <div class="quick-link-btn" onclick="openModal('modal-quote-editor')"><span class="quick-link-icon">💬</span> Edit Quote</div>
+      <div class="quick-link-btn" onclick="switchPage('contractors')">Contractors</div>
+      <div class="quick-link-btn" onclick="switchPage('signs')">Sign Locations</div>
+      <div class="quick-link-btn" onclick="switchPage('crm')">CRM</div>
+      <div class="quick-link-btn" onclick="switchPage('information')">Novacor Info</div>
+      <div class="quick-link-btn" onclick="switchPage('novabooks')">Novabooks</div>
+      <div class="quick-link-btn" onclick="switchPage('qualefi')">Qual-Efi</div>
+      <div class="quick-link-btn" onclick="switchPage('closed')">Closed Deals</div>
+      <div class="quick-link-btn" onclick="openModal('modal-quote-editor')">Edit Quote</div>
     </div>
   </div>
 
@@ -1530,7 +1530,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <!-- Renovation Pace (Batch 9) -->
   <div id="reno-pace-strip" style="margin:26px 32px 0;display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <div class="section-label" style="margin:0;">🔨 Renovation Pace</div>
+      <div class="section-label" style="margin:0;">Renovation Pace</div>
       <button class="btn btn-ghost" style="font-size:0.72rem;padding:4px 12px;" onclick="openScheduleTemplateEditor()">Edit Schedule Template</button>
     </div>
     <div id="reno-pace-rows" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1539,7 +1539,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <!-- Yearly Goals (Batch 10) -->
   <div id="yearly-goals-widget" style="margin:26px 32px 0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-      <div class="section-label" style="margin:0;">🎯 <span id="yg-title-year">Year</span> Goals</div>
+      <div class="section-label" style="margin:0;"><span id="yg-title-year">Year</span> Goals</div>
       <div style="display:flex;gap:6px;align-items:center;">
         <select id="yg-year-select" onchange="ygSetYear(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:0.78rem;"></select>
         <button class="btn btn-ghost" style="font-size:0.72rem;padding:4px 12px;" onclick="openYearlyGoalsEditor()">Edit Targets</button>
@@ -1607,21 +1607,21 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <div class="page-title">Qual-Efi <em>Analyzer</em></div>
     <div class="page-quote">"Analyze any deal in minutes — flips, BRRRRs, rentals, and wholesale."</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" onclick="qeOpenThresh()">⚙ Thresholds</button>
+      <button class="btn btn-ghost btn-sm" onclick="qeOpenThresh()">Thresholds</button>
       <button class="btn btn-ghost btn-sm" onclick="qeClearAll()">↺ Clear All</button>
     </div>
   </div>
 
   <nav class="qe-nav">
-    <button class="qe-tab active" onclick="qeShowPage('expenses',this)">📋 Expense Breakdown</button>
-    <button class="qe-tab" onclick="qeShowPage('flip',this)">💸 Flip Analysis</button>
-    <button class="qe-tab" onclick="qeShowPage('rental',this)">🏠 Rental Analysis</button>
-    <button class="qe-tab" onclick="qeShowPage('brrrr',this)">🔄 BRRRR Method</button>
-    <button class="qe-tab" onclick="qeShowPage('wholesale',this)">🤝 Wholesale</button>
-    <button class="qe-tab" onclick="qeShowPage('scorecard',this)">⭐ Deal Scorecard</button>
-    <button class="qe-tab" onclick="qeShowPage('mortgage',this)">💳 Mortgage Calc</button>
-    <button class="qe-tab" onclick="qeShowPage('saveload',this)">💾 Save / Load</button>
-    <button class="qe-tab" onclick="qeShowPage('howto',this)">📖 How to Use</button>
+    <button class="qe-tab active" onclick="qeShowPage('expenses',this)">Expense Breakdown</button>
+    <button class="qe-tab" onclick="qeShowPage('flip',this)">Flip Analysis</button>
+    <button class="qe-tab" onclick="qeShowPage('rental',this)">Rental Analysis</button>
+    <button class="qe-tab" onclick="qeShowPage('brrrr',this)">BRRRR Method</button>
+    <button class="qe-tab" onclick="qeShowPage('wholesale',this)">Wholesale</button>
+    <button class="qe-tab" onclick="qeShowPage('scorecard',this)">Deal Scorecard</button>
+    <button class="qe-tab" onclick="qeShowPage('mortgage',this)">Mortgage Calc</button>
+    <button class="qe-tab" onclick="qeShowPage('saveload',this)">Save / Load</button>
+    <button class="qe-tab" onclick="qeShowPage('howto',this)">How to Use</button>
   </nav>
 
   <!-- ── EXPENSE BREAKDOWN ── -->
@@ -1723,7 +1723,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
 
     <div class="qe-results-panel">
-      <div class="qe-results-title">📊 Expense Summary</div>
+      <div class="qe-results-title">Expense Summary</div>
       <table class="qe-exp-table">
         <thead><tr><th>Category</th><th>Amount</th></tr></thead>
         <tbody>
@@ -1807,7 +1807,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
     </div>
     <div class="qe-results-panel">
-      <div class="qe-results-title">📊 Flip Evaluation Results</div>
+      <div class="qe-results-title">Flip Evaluation Results</div>
       <div class="qe-metrics">
         <div class="qe-metric"><div class="qe-metric-lbl">Total Repair Costs</div><div class="qe-metric-val" id="qf-res-repair">—</div></div>
         <div class="qe-metric"><div class="qe-metric-lbl">Total Investment</div><div class="qe-metric-val" id="qf-res-invest">—</div></div>
@@ -1852,7 +1852,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
     </div>
     <div class="qe-results-panel">
-      <div class="qe-results-title">📊 Rental Evaluation Results</div>
+      <div class="qe-results-title">Rental Evaluation Results</div>
       <div class="qe-metrics">
         <div class="qe-metric"><div class="qe-metric-lbl">Monthly Mortgage</div><div class="qe-metric-val" id="qr-res-mortgage">—</div></div>
         <div class="qe-metric"><div class="qe-metric-lbl">Vacancy Loss / Mo</div><div class="qe-metric-val" id="qr-res-vacancy">—</div></div>
@@ -1907,7 +1907,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
     </div>
     <div class="qe-results-panel">
-      <div class="qe-results-title">📊 BRRRR Evaluation Results</div>
+      <div class="qe-results-title">BRRRR Evaluation Results</div>
       <div class="qe-metrics">
         <div class="qe-metric"><div class="qe-metric-lbl">Total Repair Costs</div><div class="qe-metric-val" id="qb-res-repair">—</div></div>
         <div class="qe-metric"><div class="qe-metric-lbl">Total Investment</div><div class="qe-metric-val" id="qb-res-invest">—</div></div>
@@ -1940,7 +1940,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
     </div>
     <div class="qe-results-panel">
-      <div class="qe-results-title">📊 Wholesale Results</div>
+      <div class="qe-results-title">Wholesale Results</div>
       <div class="qe-metrics">
         <div class="qe-metric"><div class="qe-metric-lbl">Maximum Allowable Offer (MAO)</div><div class="qe-metric-val good" id="qws-res-mao">—</div><div class="qe-metric-badge" style="color:var(--text-muted)">Your ceiling to pay seller</div></div>
         <div class="qe-metric"><div class="qe-metric-lbl">Your Offer to Seller</div><div class="qe-metric-val" id="qws-res-offer">—</div><div class="qe-metric-badge" id="qws-badge-offer">—</div></div>
@@ -1974,9 +1974,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <!-- ── SCORECARD PAGE ── -->
   <div class="qe-page" id="qe-page-scorecard">
     <div id="qe-sc-nodata" class="qe-card">
-      <div class="qe-no-data">
-        <div style="font-size:2rem;margin-bottom:10px">📊</div>
-        <div style="font-size:0.92rem;color:var(--silver);margin-bottom:6px">No data yet</div>
+      <div class="qe-no-data">        <div style="font-size:0.92rem;color:var(--silver);margin-bottom:6px">No data yet</div>
         <div style="font-size:0.82rem;">Fill in the <strong style="color:var(--gold)">Flip Analysis</strong> tab first, then return here.</div>
       </div>
     </div>
@@ -2001,7 +1999,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       </div>
     </div>
     <div class="qe-results-panel" id="qm-summary" style="display:none">
-      <div class="qe-results-title">📊 Mortgage Summary</div>
+      <div class="qe-results-title">Mortgage Summary</div>
       <div class="qe-metrics" id="qm-metrics"></div>
     </div>
     <div class="qe-card" id="qm-amort-card" style="display:none">
@@ -2027,22 +2025,22 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div class="qe-card-title">Save Current Deal</div>
       <div class="qe-save-row">
         <input type="text" id="qe-save-name" placeholder="e.g. 4455 Roosevelt Ave — Flip Scenario" maxlength="60">
-        <button class="btn btn-gold" onclick="qeSaveDeal()">💾 Save Deal</button>
+        <button class="btn btn-gold" onclick="qeSaveDeal()">Save Deal</button>
       </div>
-      <div id="qe-save-feedback" style="font-size:0.82rem;color:var(--success);display:none;margin-top:-4px;">✔ Deal saved successfully!</div>
+      <div id="qe-save-feedback" style="font-size:0.82rem;color:var(--success);display:none;margin-top:-4px;">✓ Deal saved successfully!</div>
     </div>
     <div class="qe-card">
       <div class="qe-card-title">Load from File</div>
       <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Upload a previously saved deal JSON file.</div>
       <label style="display:inline-block;cursor:pointer;">
-        <span class="btn btn-outline btn-sm">📂 Choose File</span>
+        <span class="btn btn-outline btn-sm">Choose File</span>
         <input type="file" style="display:none" accept=".json" onchange="qeLoadFromFile(this)">
       </label>
     </div>
     <div class="qe-card">
       <div class="qe-card-title">Download Deal</div>
       <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Export current deal data as a .json file to back up or reload later.</div>
-      <button class="btn btn-outline btn-sm" onclick="qeDownloadDeal()">⬇ Download Deal File</button>
+      <button class="btn btn-outline btn-sm" onclick="qeDownloadDeal()">↓ Download Deal File</button>
     </div>
     <div class="qe-card">
       <div class="qe-card-title">Saved Deals</div>
@@ -2050,10 +2048,10 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <div class="qe-empty-deals">No saved deals yet.</div>
       </div>
     </div>
-    <div class="qe-card" style="border-color:rgba(231,76,60,0.25);">
+    <div class="qe-card" style="border-color:rgba(179,64,47,0.25);">
       <div class="qe-card-title" style="color:var(--danger)">Danger Zone</div>
       <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Clear all saved deals. This cannot be undone.</div>
-      <button class="btn btn-danger btn-sm" onclick="qeClearAllDeals()">🗑 Clear All Saved Deals</button>
+      <button class="btn btn-danger btn-sm" onclick="qeClearAllDeals()">Clear All Saved Deals</button>
     </div>
   </div>
 
@@ -2065,7 +2063,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div class="qe-step"><div class="qe-step-num">2</div><div class="qe-step-body"><h3>Choose Your Strategy Tab</h3><p>Pick the tab that matches your investment plan: <strong style="color:var(--gold)">Flip Analysis</strong> to buy, renovate, and sell; <strong style="color:var(--gold)">BRRRR Method</strong> to refinance and rent after rehab; or <strong style="color:var(--gold)">Rental Analysis</strong> for a buy-and-hold.</p></div></div>
       <div class="qe-step"><div class="qe-step-num">3</div><div class="qe-step-body"><h3>Enter Key Financials Once</h3><p>On the Flip Analysis tab, enter Target Purchase Price, ARV, and CMA. These auto-carry to BRRRR and Rental pages. For Selling/Closing Costs, use the % dropdown to auto-calculate or enter a dollar amount directly.</p></div></div>
       <div class="qe-step"><div class="qe-step-num">4</div><div class="qe-step-body"><h3>For Rentals &amp; BRRRR: Add Income &amp; Mortgage</h3><p>Enter monthly rent, insurance, maintenance reserve, and other expenses on the Rental tab. Add loan amount, rate, and term to get your mortgage calculated automatically. These sync to the BRRRR page.</p></div></div>
-      <div class="qe-step"><div class="qe-step-num">5</div><div class="qe-step-body"><h3>Read Your Results</h3><p>All metrics calculate instantly. <strong style="color:var(--success)">Green</strong> = hits target. <strong style="color:var(--danger)">Red</strong> = doesn't. Use progress bars to see how close you are. Adjust thresholds using the ⚙ Thresholds button.</p></div></div>
+      <div class="qe-step"><div class="qe-step-num">5</div><div class="qe-step-body"><h3>Read Your Results</h3><p>All metrics calculate instantly. <strong style="color:var(--success)">Green</strong> = hits target. <strong style="color:var(--danger)">Red</strong> = doesn't. Use progress bars to see how close you are. Adjust thresholds using the Thresholds button.</p></div></div>
       <div class="qe-step"><div class="qe-step-num">6</div><div class="qe-step-body"><h3>Save &amp; Load Deals</h3><p>Use Save Deal on the Save/Load tab to store deals in your browser. Use Download Deal File to export a .json file you can reload at any time. Deals persist across sessions.</p></div></div>
     </div>
     <div class="qe-card">
@@ -2090,7 +2088,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 <div class="modal-overlay hidden" id="modal-qe-thresh">
 <div class="modal">
   <div class="modal-header">
-    <div class="modal-title">⚙ Deal Thresholds</div>
+    <div class="modal-title">Deal Thresholds</div>
     <button class="modal-close" onclick="closeModal('modal-qe-thresh')">✕</button>
   </div>
   <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Customize the target thresholds used to color metrics green/yellow/red.</p>
@@ -2147,14 +2145,14 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
   <!-- Novabooks subnav -->
   <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin:0 0 24px;padding:0 32px;overflow-x:auto;">
-    <button class="nb-tab active" data-tab="nb-dashboard" onclick="nbShowTab('nb-dashboard',this)">📊 Dashboard</button>
-    <button class="nb-tab" data-tab="nb-transactions" onclick="nbShowTab('nb-transactions',this)">💳 Transactions</button>
-    <button class="nb-tab" data-tab="nb-deals" onclick="nbShowTab('nb-deals',this)">🏠 Deals</button>
-    <button class="nb-tab" data-tab="nb-mileage" onclick="nbShowTab('nb-mileage',this)">🚗 Mileage</button>
-    <button class="nb-tab" data-tab="nb-vendors" onclick="nbShowTab('nb-vendors',this)">👷 Vendors</button>
-    <button class="nb-tab" data-tab="nb-tax" onclick="nbShowTab('nb-tax',this)">🏛️ Tax Center</button>
-    <button class="nb-tab" data-tab="nb-accounts" onclick="nbShowTab('nb-accounts',this)">🏦 Accounts</button>
-    <button class="nb-tab" data-tab="nb-reports" onclick="nbShowTab('nb-reports',this)">📄 Reports</button>
+    <button class="nb-tab active" data-tab="nb-dashboard" onclick="nbShowTab('nb-dashboard',this)">Dashboard</button>
+    <button class="nb-tab" data-tab="nb-transactions" onclick="nbShowTab('nb-transactions',this)">Transactions</button>
+    <button class="nb-tab" data-tab="nb-deals" onclick="nbShowTab('nb-deals',this)">Deals</button>
+    <button class="nb-tab" data-tab="nb-mileage" onclick="nbShowTab('nb-mileage',this)">Mileage</button>
+    <button class="nb-tab" data-tab="nb-vendors" onclick="nbShowTab('nb-vendors',this)">Vendors</button>
+    <button class="nb-tab" data-tab="nb-tax" onclick="nbShowTab('nb-tax',this)">Tax Center</button>
+    <button class="nb-tab" data-tab="nb-accounts" onclick="nbShowTab('nb-accounts',this)">Accounts</button>
+    <button class="nb-tab" data-tab="nb-reports" onclick="nbShowTab('nb-reports',this)">Reports</button>
   </div>
 
   <!-- ── DASHBOARD ── -->
@@ -2171,17 +2169,17 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
     <!-- Stats row -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;" id="nb-stats-row">
-      <div class="nb-stat-card" id="nb-stat-income"><div class="nb-stat-label">Total Income</div><div class="nb-stat-value" style="color:#2ecc71;">$0</div></div>
-      <div class="nb-stat-card" id="nb-stat-expenses"><div class="nb-stat-label">Total Expenses</div><div class="nb-stat-value" style="color:#e74c3c;">$0</div></div>
+      <div class="nb-stat-card" id="nb-stat-income"><div class="nb-stat-label">Total Income</div><div class="nb-stat-value" style="color:#2f7d5b;">$0</div></div>
+      <div class="nb-stat-card" id="nb-stat-expenses"><div class="nb-stat-label">Total Expenses</div><div class="nb-stat-value" style="color:#b3402f;">$0</div></div>
       <div class="nb-stat-card" id="nb-stat-profit"><div class="nb-stat-label">Net Profit</div><div class="nb-stat-value">$0</div></div>
       <div class="nb-stat-card" id="nb-stat-tax"><div class="nb-stat-label">Est. Tax Owed</div><div class="nb-stat-value" style="color:var(--gold);">$0</div></div>
       <div class="nb-stat-card" id="nb-stat-mileage"><div class="nb-stat-label">Mileage Deduction</div><div class="nb-stat-value" style="color:var(--blue-bright);">$0</div></div>
-      <div class="nb-stat-card" id="nb-stat-taxpaid"><div class="nb-stat-label">Tax Paid YTD</div><div class="nb-stat-value" style="color:#2ecc71;">$0</div></div>
+      <div class="nb-stat-card" id="nb-stat-taxpaid"><div class="nb-stat-label">Tax Paid YTD</div><div class="nb-stat-value" style="color:#2f7d5b;">$0</div></div>
     </div>
 
     <!-- Log a Draw button -->
     <div style="margin-bottom:24px;">
-      <button onclick="nbOpenDrawModal()" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(212,175,55,0.1)'" onmouseout="this.style.background='transparent'">💸 Log a Draw</button>
+      <button onclick="nbOpenDrawModal()" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(212,175,55,0.1)'" onmouseout="this.style.background='transparent'">Log a Draw</button>
     </div>
 
     <!-- Expense by category -->
@@ -2213,8 +2211,8 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <input id="nb-txn-filter-start" type="date" onchange="nbLoadTransactions()" style="padding:8px 12px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:0.82rem;">
       <input id="nb-txn-filter-end" type="date" onchange="nbLoadTransactions()" style="padding:8px 12px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:0.82rem;">
       <button onclick="nbOpenTxnModal()" style="padding:8px 18px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;white-space:nowrap;">+ Add</button>
-      <button onclick="nbOpenBatchAssign()" style="padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;white-space:nowrap;">🏠 Assign Property</button>
-      <button id="nb-txn-view-toggle" onclick="nbToggleTxnView()" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">📊 Category View</button>
+      <button onclick="nbOpenBatchAssign()" style="padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;white-space:nowrap;">Assign Property</button>
+      <button id="nb-txn-view-toggle" onclick="nbToggleTxnView()" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">Category View</button>
     </div>
     <div id="nb-txn-list" style="display:none;"></div>
     <div id="nb-txn-table-wrap" style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
@@ -2238,7 +2236,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <select id="nb-dashboard-deal-select" style="flex:1;padding:6px 10px;background:var(--surface);color:var(--white);border:1px solid var(--border);border-radius:5px;font-size:0.78rem;">
         <option value="">— select a deal —</option>
       </select>
-      <button onclick="nbImportSelectedDeal()" style="padding:7px 16px;background:var(--gold);color:var(--navy);border:none;border-radius:5px;font-weight:700;font-size:0.75rem;cursor:pointer;white-space:nowrap;">📒 Import Expenses</button>
+      <button onclick="nbImportSelectedDeal()" style="padding:7px 16px;background:var(--gold);color:var(--navy);border:none;border-radius:5px;font-weight:700;font-size:0.75rem;cursor:pointer;white-space:nowrap;">Import Expenses</button>
     </div>
     <div id="nb-deals-list" style="display:flex;flex-direction:column;gap:14px;"></div>
   </div>
@@ -2288,8 +2286,8 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <div id="nb-sync-status" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Auto-sync: Every Monday 8:00 AM MST</div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button onclick="nbSyncNow()" id="nb-sync-btn" style="padding:8px 18px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">⚡ Sync Now</button>
-        <button onclick="nbSendWeeklyReport()" style="padding:8px 18px;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">📧 Send Report Now</button>
+        <button onclick="nbSyncNow()" id="nb-sync-btn" style="padding:8px 18px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">Sync Now</button>
+        <button onclick="nbSendWeeklyReport()" style="padding:8px 18px;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">Send Report Now</button>
         <button onclick="nbOpenAccountModal()" style="padding:8px 18px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;">+ Add Account</button>
       </div>
     </div>
@@ -2300,11 +2298,11 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <div id="nb-backup-section" style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
         <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);">🛡️ Data Backups</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);">Data Backups</div>
           <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">Auto-backup runs every Monday. Keep last 4 weeks.</div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button onclick="nbRunManualBackup()" style="padding:7px 16px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">💾 Backup Now</button>
+          <button onclick="nbRunManualBackup()" style="padding:7px 16px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">Backup Now</button>
           <button onclick="nbLoadBackups()" style="padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">↻ Refresh</button>
         </div>
       </div>
@@ -2319,7 +2317,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
     <!-- Report Builder Header -->
     <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;">📊 Report Builder</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;">Report Builder</div>
 
       <!-- Quick presets -->
       <div style="margin-bottom:20px;">
@@ -2378,22 +2376,22 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
       <!-- Generate buttons -->
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button onclick="nbBuildReport('print')" style="padding:10px 24px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">🖨️ Generate &amp; Print / Save PDF</button>
-        <button onclick="nbBuildReport('csv')" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">⬇️ Download CSV</button>
-        <button onclick="nbBuildReport('email')" style="padding:10px 24px;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">📧 Email to Me</button>
+        <button onclick="nbBuildReport('print')" style="padding:10px 24px;background:var(--gold);color:var(--navy);border:none;border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">Generate &amp; Print / Save PDF</button>
+        <button onclick="nbBuildReport('csv')" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">↓ Download CSV</button>
+        <button onclick="nbBuildReport('email')" style="padding:10px 24px;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;font-weight:700;font-size:0.82rem;cursor:pointer;">Email to Me</button>
       </div>
     </div>
 
     <!-- Quick single reports -->
     <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Quick Single Reports</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:24px;">
-      <div class="nb-report-card" onclick="nbGenerateReport('pl')"><div class="nb-report-icon">📈</div><div class="nb-report-title">Profit &amp; Loss</div><div class="nb-report-desc">Income vs expenses — CSV</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('deals')"><div class="nb-report-icon">🏠</div><div class="nb-report-title">Deal Summary</div><div class="nb-report-desc">Per-property P&amp;L — Schedule D</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('expenses')"><div class="nb-report-icon">📤</div><div class="nb-report-title">Expenses by Category</div><div class="nb-report-desc">Full breakdown — Schedule C</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('mileage')"><div class="nb-report-icon">🚗</div><div class="nb-report-title">Mileage Log</div><div class="nb-report-desc">All trips + deduction total</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('1099')"><div class="nb-report-icon">👷</div><div class="nb-report-title">1099 Report</div><div class="nb-report-desc">Contractors over $600</div></div>
-      <div class="nb-report-card" onclick="nbGenerateReport('tax')"><div class="nb-report-icon">🏛️</div><div class="nb-report-title">Tax Summary</div><div class="nb-report-desc">Quarterly estimates + payments</div></div>
-      <div class="nb-report-card" onclick="nbGenerateCpaPacket()" style="border-color:var(--gold);"><div class="nb-report-icon">📦</div><div class="nb-report-title">CPA Packet (Year-End)</div><div class="nb-report-desc">P&amp;L + categories + mileage + 1099 + all transactions, one file</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('pl')"><div class="nb-report-title">Profit &amp; Loss</div><div class="nb-report-desc">Income vs expenses — CSV</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('deals')"><div class="nb-report-title">Deal Summary</div><div class="nb-report-desc">Per-property P&amp;L — Schedule D</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('expenses')"><div class="nb-report-title">Expenses by Category</div><div class="nb-report-desc">Full breakdown — Schedule C</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('mileage')"><div class="nb-report-title">Mileage Log</div><div class="nb-report-desc">All trips + deduction total</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('1099')"><div class="nb-report-title">1099 Report</div><div class="nb-report-desc">Contractors over $600</div></div>
+      <div class="nb-report-card" onclick="nbGenerateReport('tax')"><div class="nb-report-title">Tax Summary</div><div class="nb-report-desc">Quarterly estimates + payments</div></div>
+      <div class="nb-report-card" onclick="nbGenerateCpaPacket()" style="border-color:var(--gold);"><div class="nb-report-title">CPA Packet (Year-End)</div><div class="nb-report-desc">P&amp;L + categories + mileage + 1099 + all transactions, one file</div></div>
     </div>
 
     <div id="nb-report-output"></div>
@@ -2412,7 +2410,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="info-grid">
     <div class="info-card">
-      <h3>🏛️ Company Details</h3>
+      <h3>Company Details</h3>
       <div id="info-company-details">
         <div class="info-item"><div class="info-item-label">Legal Name</div><div class="info-item-value">NovaCor LLC</div></div>
         <div class="info-item"><div class="info-item-label">Location</div><div class="info-item-value">Kingman, Arizona — Mohave County</div></div>
@@ -2428,13 +2426,13 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <div style="display:flex;gap:8px;margin-bottom:12px;">
           <label style="flex:1;cursor:pointer;">
             <div class="upload-area" style="padding:12px 8px;font-size:0.8rem;text-align:center;">
-              <div class="upload-area-icon">📷</div><div>Photos</div>
+              <div>Photos</div>
             </div>
             <input type="file" id="co-photo-input" style="display:none" accept="image/*" multiple onchange="addCompanyImages(event)">
           </label>
           <label style="flex:1;cursor:pointer;">
             <div class="upload-area" style="padding:12px 8px;font-size:0.8rem;text-align:center;">
-              <div class="upload-area-icon">📎</div><div>Docs</div>
+              <div>Docs</div>
             </div>
             <input type="file" id="co-file-input" style="display:none" multiple onchange="addCompanyFiles(event)">
           </label>
@@ -2445,17 +2443,17 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
 
     <div class="info-card">
-      <h3>🔗 Links &amp; Resources</h3>
+      <h3>Links &amp; Resources</h3>
       <ul class="vault-list" id="info-links-list">
-        <li class="vault-item"><span class="vault-icon">📊</span><a href="https://qual-efi.com" class="vault-link" target="_blank">Qual-Efi Deal Analyzer</a></li>
-        <li class="vault-item"><span class="vault-icon">▶️</span><a href="https://youtube.com/@DesertROI" class="vault-link" target="_blank">Desert ROI YouTube</a></li>
-        <li class="vault-item"><span class="vault-icon">🌐</span><a href="https://novacorllc.com" class="vault-link" target="_blank">NovaCor Website</a></li>
+        <li class="vault-item"><a href="https://qual-efi.com" class="vault-link" target="_blank">Qual-Efi Deal Analyzer</a></li>
+        <li class="vault-item"><a href="https://youtube.com/@DesertROI" class="vault-link" target="_blank">Desert ROI YouTube</a></li>
+        <li class="vault-item"><a href="https://novacorllc.com" class="vault-link" target="_blank">NovaCor Website</a></li>
       </ul>
       <button class="btn btn-outline btn-sm" style="margin-top:14px;" onclick="openModal('modal-add-link')">+ Add Link</button>
     </div>
 
     <div class="info-card">
-      <h3>💡 Strategies &amp; Ideas</h3>
+      <h3>Strategies &amp; Ideas</h3>
       <ul class="strategies-list" id="info-strategies-list">
         <li class="strategy-item">Fix &amp; Flip — buy distressed, renovate, resell within 60 days</li>
         <li class="strategy-item">BRRRR — Buy, Rehab, Rent, Refinance, Repeat</li>
@@ -2466,7 +2464,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
 
     <div class="info-card">
-      <h3>🗄️ Vault — Important Notes</h3>
+      <h3>Vault — Important Notes</h3>
       <div id="info-vault-notes" style="font-size:0.85rem;color:var(--silver);line-height:1.7;white-space:pre-wrap;min-height:80px;">Add important company notes, account numbers, or reminders here.</div>
       <button class="btn btn-outline btn-sm" style="margin-top:14px;" onclick="openModal('modal-vault-edit')">Edit Vault</button>
     </div>
@@ -2510,12 +2508,12 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <button class="filter-btn" onclick="filterCRM('Buyer',this)">Buyers</button>
       <button class="filter-btn" onclick="filterCRM('Partner',this)">Partners</button>
       <button class="filter-btn" onclick="filterCRM('Lead',this)">Leads</button>
-      <button class="filter-btn" onclick="filterCRM('due',this)">📬 Due for Next Letter</button>
-      <button class="filter-btn" onclick="filterCRM('archived',this)">📦 Archived</button>
+      <button class="filter-btn" onclick="filterCRM('due',this)">Due for Next Letter</button>
+      <button class="filter-btn" onclick="filterCRM('archived',this)">Archived</button>
     </div>
     <div style="display:flex;gap:8px;">
-      <button class="btn btn-ghost" onclick="openGreetingBackfill()">✨ Generate Greeting Names</button>
-      <button class="btn btn-ghost" onclick="openBulkD4D()">＋ Bulk Add (D4D)</button>
+      <button class="btn btn-ghost" onclick="openGreetingBackfill()">Generate Greeting Names</button>
+      <button class="btn btn-ghost" onclick="openBulkD4D()">+ Bulk Add (D4D)</button>
       <button class="btn btn-gold" onclick="openModal('modal-new-contact')">+ Add Contact</button>
     </div>
   </div>
@@ -2552,7 +2550,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
     <div>
       <div class="page-eyebrow">Supplies &amp; Materials</div>
-      <div class="page-title">📦 <em>Inventory</em> <span class="inv-count-badge" id="inv-count-badge">0 items</span></div>
+      <div class="page-title"><em>Inventory</em> <span class="inv-count-badge" id="inv-count-badge">0 items</span></div>
       <div class="page-quote">Track leftover supplies and materials from flips so you never rebuy something you already have.</div>
     </div>
     <button class="btn btn-gold" onclick="openInventoryModal()" style="margin-top:6px;">+ Add Item</button>
@@ -2560,7 +2558,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
   <!-- Filter Bar -->
   <div class="inv-toolbar">
-    <input type="text" id="inv-search" placeholder="🔍  Search items, notes, category…" oninput="renderInventory()">
+    <input type="text" id="inv-search" placeholder=" Search items, notes, category…" oninput="renderInventory()">
     <select id="inv-filter-category" onchange="renderInventory()">
       <option value="">All Categories</option>
       <option>Paint</option>
@@ -2632,7 +2630,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="form-group"><label>Property Photo</label>
     <div class="upload-area" onclick="document.getElementById('nd-photo-input').click()">
-      <div class="upload-area-icon">🏠</div>
+      
       <div id="nd-photo-label">Click to upload property photo</div>
       <input type="file" id="nd-photo-input" style="display:none" accept="image/*" onchange="previewDealPhoto(event)">
     </div>
@@ -2715,19 +2713,19 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="deal-detail-hero" id="deal-detail-hero"><span>No photo uploaded</span></div>
   <div id="deal-photo-actions" style="display:flex;gap:8px;padding:6px 12px;background:rgba(13,31,60,0.85);border-bottom:1px solid var(--border);">
-    <button class="btn btn-sm btn-outline" onclick="openDealPhotoReplace()" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">📤 Replace</button>
-    <button class="btn btn-sm btn-outline" id="deal-photo-btn-edit" onclick="openDealPhotoEdit()" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">✂️ Edit</button>
-    <button class="btn btn-sm btn-outline" id="deal-photo-btn-delete" onclick="deleteDealPhoto()" style="color:#ef4444;border-color:rgba(239,68,68,0.4);">🗑️ Delete</button>
+    <button class="btn btn-sm btn-outline" onclick="openDealPhotoReplace()" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">Replace</button>
+    <button class="btn btn-sm btn-outline" id="deal-photo-btn-edit" onclick="openDealPhotoEdit()" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">Edit</button>
+    <button class="btn btn-sm btn-outline" id="deal-photo-btn-delete" onclick="deleteDealPhoto()" style="color:#b3402f;border-color:rgba(179,64,47,0.4);">Delete</button>
     <input type="file" id="deal-photo-file-input" accept="image/*" style="display:none;" onchange="_onDealPhotoFileSelected(this)">
   </div>
   <div class="deal-fields" id="deal-detail-fields"></div>
   <div class="deal-sub-tabs" id="deal-sub-tabs">
-    <button class="deal-sub-tab active" onclick="switchDealTab('expenses')">💸 Expenses</button>
-    <button class="deal-sub-tab" onclick="switchDealTab('images')">📷 Images</button>
-    <button class="deal-sub-tab" onclick="switchDealTab('sow')">✅ S.O.W</button>
-    <button class="deal-sub-tab" onclick="switchDealTab('schedule')">📅 Schedule</button>
-    <button class="deal-sub-tab" onclick="switchDealTab('files')">📎 Files</button>
-    <button class="deal-sub-tab" onclick="switchDealTab('notes')">📝 Notes</button>
+    <button class="deal-sub-tab active" onclick="switchDealTab('expenses')">Expenses</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('images')">Images</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('sow')">S.O.W</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('schedule')">Schedule</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('files')">Files</button>
+    <button class="deal-sub-tab" onclick="switchDealTab('notes')">Notes</button>
   </div>
   <div class="deal-sub-content active" id="deal-tab-expenses">
     <div id="exp-summary-bar" class="exp-summary-bar" style="display:none;">
@@ -2741,21 +2739,21 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <button class="exp-view-btn" id="exp-btn-detail" onclick="expSwitchView('detail')">Detail View</button>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="btn btn-sm btn-outline" id="exp-link-qe-btn" onclick="openLinkQualEfi()">🔗 Link Qual-Efi</button>
-        <button class="btn btn-sm btn-outline" id="exp-export-btn" onclick="exportExpenseReport()" style="display:none;">📄 Export Report</button>
+        <button class="btn btn-sm btn-outline" id="exp-link-qe-btn" onclick="openLinkQualEfi()">Link Qual-Efi</button>
+        <button class="btn btn-sm btn-outline" id="exp-export-btn" onclick="exportExpenseReport()" style="display:none;">Export Report</button>
         <button class="btn btn-sm btn-outline" onclick="openAddExpense()">+ Add Expense</button>
-        <button class="btn btn-sm btn-outline" onclick="nbImportFromDeal(load('active_deals',[]).find(x=>x.id===currentDealId))" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">📒 → NovaBooks</button>
+        <button class="btn btn-sm btn-outline" onclick="nbImportFromDeal(load('active_deals',[]).find(x=>x.id===currentDealId))" style="color:var(--gold);border-color:rgba(201,168,76,0.4);">→ NovaBooks</button>
       </div>
     </div>
     <div id="exp-qe-linked-bar" style="display:none;align-items:center;justify-content:space-between;padding:7px 11px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:6px;margin-bottom:10px;font-size:0.78rem;">
-      <span style="color:var(--gold);">🔗 Linked: <strong id="exp-qe-linked-name"></strong></span>
+      <span style="color:var(--gold);">Linked: <strong id="exp-qe-linked-name"></strong></span>
       <button onclick="unlinkQualEfi()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;padding:0 4px;" title="Unlink">✕ Unlink</button>
     </div>
     <div id="deal-expense-list"></div>
   </div>
   <div class="deal-sub-content" id="deal-tab-images">
     <div class="upload-area" onclick="document.getElementById('deal-img-input').click()" style="margin-bottom:12px;">
-      <div class="upload-area-icon">📷</div><div>Upload property photos</div>
+      <div>Upload property photos</div>
       <input type="file" id="deal-img-input" style="display:none" accept="image/*" multiple onchange="addDealImages(event)">
     </div>
     <div class="img-gallery-grid" id="deal-gallery"></div>
@@ -2779,6 +2777,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
       <button class="btn btn-sm btn-gold" onclick="saveDealDates()">Save Dates</button>
       <button class="btn btn-sm btn-outline" onclick="applyTemplateToDeal()">↺ Apply Template Schedule</button>
+      <button class="btn btn-sm btn-outline" onclick="schedClearSchedule()" style="color:#b3402f;border-color:rgba(179,64,47,0.4);">Clear Schedule</button>
       <span id="deal-pace-summary" style="font-size:0.78rem;color:var(--text-muted);"></span>
     </div>
     <div id="deal-schedule-body"></div>
@@ -2791,7 +2790,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="deal-sub-content" id="deal-tab-files">
     <div class="upload-area" onclick="document.getElementById('deal-file-input').click()" style="margin-bottom:12px;">
-      <div class="upload-area-icon">📎</div><div>Upload Qual-Efi, contracts, net sheets...</div>
+      <div>Upload Qual-Efi, contracts, net sheets...</div>
       <input type="file" id="deal-file-input" style="display:none" multiple onchange="addDealFiles(event)">
     </div>
     <div id="deal-file-list"></div>
@@ -2849,9 +2848,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="form-group"><label>Date</label><input type="date" id="exp-date"></div>
   <div class="form-group">
     <label>Upload Receipt / Document</label>
-    <div id="exp-upload-area" onclick="document.getElementById('exp-file-input').click()" style="border:2px dashed var(--border);border-radius:6px;padding:14px;text-align:center;cursor:pointer;transition:border-color 0.2s;background:rgba(13,31,60,0.4);">
-      <div style="font-size:1.4rem;margin-bottom:4px;">📷</div>
-      <div style="font-size:0.78rem;color:var(--text-muted);">📷 Take Photo / Upload Receipt</div>
+    <div id="exp-upload-area" onclick="document.getElementById('exp-file-input').click()" style="border:2px dashed var(--border);border-radius:6px;padding:14px;text-align:center;cursor:pointer;transition:border-color 0.2s;background:rgba(13,31,60,0.4);">      <div style="font-size:0.78rem;color:var(--text-muted);">Take Photo / Upload Receipt</div>
       <div id="exp-upload-names" style="margin-top:6px;font-size:0.75rem;color:var(--gold);"></div>
     </div>
     <input type="file" id="exp-file-input" style="display:none;" multiple accept="image/*,.pdf" capture="environment" onchange="expFilesSelected(event)">
@@ -2888,7 +2885,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="form-group"><label>Cover Photo</label>
     <div class="upload-area" onclick="document.getElementById('cd-photo-input').click()">
-      <div class="upload-area-icon">🏠</div><div id="cd-photo-label">Upload property photo</div>
+      <div id="cd-photo-label">Upload property photo</div>
       <input type="file" id="cd-photo-input" style="display:none" accept="image/*" onchange="previewClosedPhoto(event)">
     </div>
     <img id="cd-photo-preview" src="" style="display:none;width:100%;height:120px;object-fit:cover;border-radius:6px;margin-top:8px;">
@@ -2982,7 +2979,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <button class="btn btn-gold" onclick="saveEditContractor()">Save Changes</button>
       <button class="btn btn-ghost" onclick="closeModal('modal-edit-contractor')">Cancel</button>
     </div>
-    <button class="btn btn-ghost" onclick="deleteContractorFromEdit()" style="color:var(--danger);border-color:var(--danger);">🗑 Delete</button>
+    <button class="btn btn-ghost" onclick="deleteContractorFromEdit()" style="color:var(--danger);border-color:var(--danger);">Delete</button>
   </div>
 </div>
 </div>
@@ -3030,7 +3027,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 <div class="modal-overlay hidden" id="modal-bulk-d4d">
 <div class="modal" style="max-width:900px;width:94%;max-height:90vh;overflow-y:auto;">
   <div class="modal-header">
-    <div class="modal-title">🚗 Bulk Add — Driving for Dollars</div>
+    <div class="modal-title">Bulk Add — Driving for Dollars</div>
     <button class="modal-close" onclick="closeBulkD4D()">✕</button>
   </div>
 
@@ -3040,11 +3037,11 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <label>Paste your driving-for-dollars notes here</label>
       <textarea id="bulk-d4d-text" rows="12" placeholder="Paste the full block of property + owner notes. One property per entry (property line with a • before the owner name, then the owner mailing block below it)." style="width:100%;font-family:'DM Mono',ui-monospace,monospace;font-size:0.78rem;line-height:1.5;"></textarea>
     </div>
-    <div id="bulk-d4d-error" style="display:none;color:#e74c3c;font-size:0.8rem;margin-bottom:10px;"></div>
+    <div id="bulk-d4d-error" style="display:none;color:#b3402f;font-size:0.8rem;margin-bottom:10px;"></div>
     <div style="display:flex;gap:10px;align-items:center;">
       <button class="btn btn-gold" id="bulk-d4d-parse-btn" onclick="parseBulkD4D()">Parse with AI</button>
       <button class="btn btn-ghost" onclick="closeBulkD4D()">Cancel</button>
-      <span id="bulk-d4d-loading" style="display:none;color:var(--gold);font-size:0.82rem;">⏳ Parsing… this can take a few seconds.</span>
+      <span id="bulk-d4d-loading" style="display:none;color:var(--gold);font-size:0.82rem;">Parsing… this can take a few seconds.</span>
     </div>
   </div>
 
@@ -3054,7 +3051,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div id="bulk-d4d-count" style="font-weight:700;color:var(--gold);font-size:0.95rem;"></div>
       <button class="btn btn-ghost btn-sm" onclick="backToBulkInput()">← Back to paste</button>
     </div>
-    <div id="bulk-d4d-warn" style="display:none;font-size:0.76rem;color:#e0a800;margin-bottom:8px;"></div>
+    <div id="bulk-d4d-warn" style="display:none;font-size:0.76rem;color:#c9a84c;margin-bottom:8px;"></div>
     <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;">
       <table id="bulk-d4d-table" style="width:100%;border-collapse:collapse;font-size:0.76rem;"></table>
     </div>
@@ -3070,12 +3067,12 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 <div class="modal-overlay hidden" id="modal-greeting-backfill">
 <div class="modal" style="max-width:640px;width:92%;max-height:88vh;overflow-y:auto;">
   <div class="modal-header">
-    <div class="modal-title">✨ Generate Greeting Names</div>
+    <div class="modal-title">Generate Greeting Names</div>
     <button class="modal-close" onclick="closeModal('modal-greeting-backfill')">✕</button>
   </div>
   <div id="greeting-backfill-body">
     <div id="greeting-backfill-status" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;"></div>
-    <div id="greeting-backfill-error" style="display:none;color:#e74c3c;font-size:0.8rem;margin-bottom:10px;"></div>
+    <div id="greeting-backfill-error" style="display:none;color:#b3402f;font-size:0.8rem;margin-bottom:10px;"></div>
     <div id="greeting-backfill-preview" style="display:none;">
       <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;max-height:50vh;overflow-y:auto;">
         <table id="greeting-backfill-table" style="width:100%;border-collapse:collapse;font-size:0.78rem;"></table>
@@ -3095,7 +3092,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <!-- Header -->
     <div style="background:var(--navy-mid,#0d1e35);padding:20px 24px 16px;border-bottom:1px solid var(--border);border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:flex-start;">
       <div>
-        <div id="crm-modal-name" style="font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:700;color:var(--text);letter-spacing:0.03em;"></div>
+        <div id="crm-modal-name" style="font-family:'Cormorant Garamond', serif;font-size:1.5rem;font-weight:700;color:var(--text);letter-spacing:0.03em;"></div>
         <div id="crm-modal-greeting" style="font-size:0.78rem;color:var(--gold);margin-top:2px;"></div>
         <div id="crm-modal-address" style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;"></div>
       </div>
@@ -3109,14 +3106,14 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:8px;font-weight:600;">Contact Type</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" id="crm-type-switcher">
         <button onclick="setCrmContactType('lead')" id="crm-type-btn-lead" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #c9a84c;background:transparent;color:var(--text-muted);transition:all 0.2s;">Lead</button>
-        <button onclick="setCrmContactType('seller')" id="crm-type-btn-seller" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #2ecc71;background:transparent;color:var(--text-muted);transition:all 0.2s;">Seller</button>
-        <button onclick="setCrmContactType('buyer')" id="crm-type-btn-buyer" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #3498db;background:transparent;color:var(--text-muted);transition:all 0.2s;">Buyer</button>
-        <button onclick="setCrmContactType('partner')" id="crm-type-btn-partner" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #9b59b6;background:transparent;color:var(--text-muted);transition:all 0.2s;">Partner</button>
+        <button onclick="setCrmContactType('seller')" id="crm-type-btn-seller" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #2f7d5b;background:transparent;color:var(--text-muted);transition:all 0.2s;">Seller</button>
+        <button onclick="setCrmContactType('buyer')" id="crm-type-btn-buyer" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #4a6fa5;background:transparent;color:var(--text-muted);transition:all 0.2s;">Buyer</button>
+        <button onclick="setCrmContactType('partner')" id="crm-type-btn-partner" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #7d5ba6;background:transparent;color:var(--text-muted);transition:all 0.2s;">Partner</button>
       </div>
       <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin:14px 0 8px;font-weight:600;">Status</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" id="crm-status-switcher">
-        <button onclick="setCrmContactStatus('Active')" id="crm-status-btn-active" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #2ecc71;background:transparent;color:var(--text-muted);transition:all 0.2s;">Active</button>
-        <button onclick="setCrmContactStatus('Archived')" id="crm-status-btn-archived" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #95a5a6;background:transparent;color:var(--text-muted);transition:all 0.2s;">📦 Archived</button>
+        <button onclick="setCrmContactStatus('Active')" id="crm-status-btn-active" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #2f7d5b;background:transparent;color:var(--text-muted);transition:all 0.2s;">Active</button>
+        <button onclick="setCrmContactStatus('Archived')" id="crm-status-btn-archived" style="padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:400;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid #95a5a6;background:transparent;color:var(--text-muted);transition:all 0.2s;">Archived</button>
       </div>
     </div>
     <!-- Contact Info -->
@@ -3161,7 +3158,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <!-- Letter Campaign (3-touch) -->
     <div style="padding:14px 24px;border-bottom:1px solid var(--border);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600;">📬 Letter Campaign (3-Touch)</div>
+        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600;">Letter Campaign (3-Touch)</div>
         <div id="crm-modal-campaign-tally" style="font-size:0.72rem;color:var(--text-muted);"></div>
       </div>
       <div id="crm-modal-campaign" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -3174,7 +3171,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     </div>
     <!-- Envelope Section -->
     <div id="crm-modal-envelope-section" style="padding:14px 24px;border-bottom:1px solid var(--border);display:none;">
-      <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;font-weight:600;">✉️ Envelope Mailing Address</div>
+      <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;font-weight:600;">Envelope Mailing Address</div>
       <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:10px;">Return: Attn: Amy Casanova · 2800 Hualapai Mountain Rd · Kingman AZ 86401</div>
       <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
         <input id="crm-env-street" type="text" placeholder="Street address" style="width:100%;padding:7px 10px;background:var(--input-bg,#0d1e35);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;"/>
@@ -3184,11 +3181,11 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
           <input id="crm-env-zip" type="text" placeholder="ZIP" maxlength="5" style="flex:1;padding:7px 8px;text-align:center;background:var(--input-bg,#0d1e35);border:1px solid rgba(201,168,76,0.5);border-radius:4px;color:var(--text);font-size:0.8rem;font-weight:600;"/>
         </div>
       </div>
-      <button onclick="crmPrintEnvelope()" style="padding:8px 18px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">✉️ Print Envelope</button>
+      <button onclick="crmPrintEnvelope()" style="padding:8px 18px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Print Envelope</button>
     </div>
     <!-- Footer -->
     <div style="padding:14px 24px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);border-radius:0 0 12px 12px;">
-      <button onclick="deleteCrmContact(window._crmModalContactId)" style="padding:7px 14px;background:transparent;border:1px solid rgba(231,76,60,0.4);border-radius:4px;color:#e74c3c;font-size:0.72rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;">🗑️ Remove Contact</button>
+      <button onclick="deleteCrmContact(window._crmModalContactId)" style="padding:7px 14px;background:transparent;border:1px solid rgba(179,64,47,0.4);border-radius:4px;color:#b3402f;font-size:0.72rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;">Remove Contact</button>
       <button onclick="closeModal('modal-crm-contact')" style="padding:7px 16px;background:var(--gold);border:none;border-radius:4px;color:#000;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;">Done</button>
     </div>
   </div>
@@ -3386,7 +3383,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <button class="btn btn-gold" onclick="saveInventoryItem()">Save Item</button>
       <button class="btn btn-ghost" onclick="closeModal('modal-inventory')">Cancel</button>
     </div>
-    <button class="btn btn-ghost" id="inv-delete-btn" onclick="deleteInventoryItem()" style="color:var(--danger);border-color:var(--danger);display:none;">🗑 Delete</button>
+    <button class="btn btn-ghost" id="inv-delete-btn" onclick="deleteInventoryItem()" style="color:var(--danger);border-color:var(--danger);display:none;">Delete</button>
   </div>
 </div>
 </div>
@@ -3503,7 +3500,7 @@ const DB = {
           if (fresh && fresh.value !== undefined) {
             try { _cache[key] = JSON.parse(fresh.value); } catch { _cache[key] = fresh.value; }
             _ver[key] = fresh.version || storeHash(fresh.value);
-            toast('⚠️ This data was updated elsewhere — reloaded the latest copy. Please re-apply your change.', 4500);
+            toast('⚠ This data was updated elsewhere — reloaded the latest copy. Please re-apply your change.', 4500);
           }
         } catch(e) {}
         return;
@@ -3602,8 +3599,8 @@ function renderDashboard() {
     <div class="stat-box"><div class="stat-box-num" id="dash-ytd-income">…</div><div class="stat-box-label">YTD Income (Novabooks)</div></div>
     <div class="stat-box"><div class="stat-box-num" id="dash-ytd-expenses">…</div><div class="stat-box-label">YTD Expenses (Novabooks)</div></div>
     <div class="stat-box"><div class="stat-box-num" id="dash-net-profit">…</div><div class="stat-box-label">Net Profit (Novabooks)</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:${totalProfit>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(totalProfit)}</div><div class="stat-box-label">Total Profit (Closed Deals)</div></div>
-    <div class="stat-box"><div class="stat-box-num" style="color:${profitPerDeal>=0?'#2ecc71':'#e74c3c'}">$${fmtNum(profitPerDeal)}</div><div class="stat-box-label">Profit / Closed Deal</div></div>
+    <div class="stat-box"><div class="stat-box-num" style="color:${totalProfit>=0?'#2f7d5b':'#b3402f'}">$${fmtNum(totalProfit)}</div><div class="stat-box-label">Total Profit (Closed Deals)</div></div>
+    <div class="stat-box"><div class="stat-box-num" style="color:${profitPerDeal>=0?'#2f7d5b':'#b3402f'}">$${fmtNum(profitPerDeal)}</div><div class="stat-box-label">Profit / Closed Deal</div></div>
   `;
 
   // YTD money comes from the Novabooks summary — the same server logic the
@@ -3615,9 +3612,9 @@ function renderDashboard() {
       const inc = document.getElementById('dash-ytd-income');
       const exp = document.getElementById('dash-ytd-expenses');
       const net = document.getElementById('dash-net-profit');
-      if (inc) { inc.textContent = '$' + fmtNum(sum.totalIncome); inc.style.color = sum.totalIncome >= 0 ? '#2ecc71' : '#e74c3c'; }
+      if (inc) { inc.textContent = '$' + fmtNum(sum.totalIncome); inc.style.color = sum.totalIncome >= 0 ? '#2f7d5b' : '#b3402f'; }
       if (exp) { exp.textContent = '$' + fmtNum(sum.totalExpenses); }
-      if (net) { net.textContent = '$' + fmtNum(sum.netProfit); net.style.color = sum.netProfit >= 0 ? '#2ecc71' : '#e74c3c'; }
+      if (net) { net.textContent = '$' + fmtNum(sum.netProfit); net.style.color = sum.netProfit >= 0 ? '#2f7d5b' : '#b3402f'; }
     })
     .catch(() => {});
 
@@ -3874,7 +3871,7 @@ async function loadCalendarWidget() {
           <div class="google-widget-item-title">${escHtml(e.title)}</div>
           <div class="google-widget-item-date">${dateStr}</div>
         </div>
-        ${e.location ? `<div class="google-widget-item-loc">📍 ${escHtml(e.location)}</div>` : ''}
+        ${e.location ? `<div class="google-widget-item-loc">${escHtml(e.location)}</div>` : ''}
         <button class="google-widget-item-delete" onclick="event.stopPropagation();deleteCalendarEvent('${escHtml(e.id)}')" title="Delete event">✕</button>
       </div>`;
     }).join('') + '</div>';
@@ -4199,7 +4196,7 @@ function saveDeal() {
   closeModal('modal-new-deal');
   clearNewDealForm();
   renderDashboard();
-  toast('✅ Deal added!');
+  toast('✓ Deal added!');
 }
 
 function clearNewDealForm() {
@@ -4301,7 +4298,7 @@ async function renderYearlyGoals() {
     const tg = parseFloat(t[key]) || 0;
     const pct = tg > 0 ? Math.round(a / tg * 100) : 0;
     const wdt = Math.max(0, Math.min(100, pct));
-    const color = pct >= 100 ? '#2ecc71' : 'var(--gold)';
+    const color = pct >= 100 ? '#2f7d5b' : 'var(--gold)';
     return '<div style="margin-bottom:11px;">'
       + '<div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">'
       + '<span>' + label + '</span>'
@@ -4325,7 +4322,7 @@ async function renderYearlyGoals() {
     + 'Investments: distinct deals with a purchase or sale dated in ' + year + ' (pipeline + Novabooks, deduped). '
     + 'Acquired: purchases closed in ' + year + '. Held: deals currently active in the pipeline (today, not year-bound).'
     + (year === '2026' ? ' 2026 targets shown are Justin’s official 2026 actuals, kept for reference.' : '')
-    + (sum ? '' : ' ⚠️ Novabooks summary unavailable — money bars show $0.')
+    + (sum ? '' : ' ⚠ Novabooks summary unavailable — money bars show $0.')
     + '</div>';
 }
 function ygSetYear(y) { window._ygYear = String(y); return renderYearlyGoals(); }
@@ -4360,7 +4357,7 @@ function ygSave() {
   window._ygYear = year;
   closeModal('modal-yearly-goals');
   renderYearlyGoals();
-  toast('✅ ' + year + ' targets saved');
+  toast('✓ ' + year + ' targets saved');
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -4462,8 +4459,9 @@ function buildDealSchedule(deal) {
 }
 
 // The single pace computation used by deal cards, the dashboard strip and
-// the schedule tab. Returns null when the deal has neither a schedule nor
-// a reno start date (nothing meaningful to show yet).
+// the schedule tab. Returns null when the deal has no schedule tasks —
+// a deal with dates but an empty (or cleared) schedule shows no pace
+// anywhere (Batch 12).
 function dealPace(d) {
   if (!d) return null;
   const st = (d.status || '').toLowerCase();
@@ -4478,7 +4476,7 @@ function dealPace(d) {
     const span = getScheduleTemplate().reduce((m, t) => Math.max(m, (t.startOffsetDays || 0) + (t.durationDays || 0)), 0);
     plannedEnd = schedAddDays(start, span);
   }
-  if (!total && !start) return null;
+  if (!total) return null;
   const taskPct = total ? Math.round(done / total * 100) : 0;
   let calPct = 0;
   if (start && plannedEnd && plannedEnd > start) {
@@ -4511,7 +4509,7 @@ function dealPace(d) {
 }
 
 function paceStatusColor(status) {
-  return (status === 'Behind') ? '#e74c3c' : (status === 'Ahead' || status === 'Complete') ? '#2ecc71' : 'var(--gold)';
+  return (status === 'Behind') ? '#b3402f' : (status === 'Ahead' || status === 'Complete') ? '#2f7d5b' : 'var(--gold)';
 }
 
 function paceBarHtml(pace) {
@@ -4556,10 +4554,10 @@ function renderDealScheduleTab(d) {
       + '<input type="text" value="' + escHtml(t.title || '') + '" onchange="schedUpdateTask(' + i + ',\'title\',this.value)" style="flex:2;min-width:150px;' + inp + (t.done ? 'text-decoration:line-through;opacity:0.65;' : '') + '">'
       + '<input type="date" value="' + (t.startDate || '') + '" onchange="schedUpdateTask(' + i + ',\'startDate\',this.value)" style="' + inp + '" title="Planned start">'
       + '<input type="date" value="' + (t.endDate || '') + '" onchange="schedUpdateTask(' + i + ',\'endDate\',this.value)" style="' + inp + '" title="Planned end">'
-      + (t.done && t.doneDate ? '<span style="font-size:0.7rem;color:#2ecc71;">✓ ' + fmtSchedDate(t.doneDate) + '</span>' : '')
+      + (t.done && t.doneDate ? '<span style="font-size:0.7rem;color:#2f7d5b;">✓ ' + fmtSchedDate(t.doneDate) + '</span>' : '')
       + '<button onclick="schedMoveTask(' + i + ',-1)" style="' + btn + '" title="Move up">↑</button>'
       + '<button onclick="schedMoveTask(' + i + ',1)" style="' + btn + '" title="Move down">↓</button>'
-      + '<button onclick="schedDeleteTask(' + i + ')" style="' + btn + 'color:#e05252;" title="Delete task">✕</button>'
+      + '<button onclick="schedDeleteTask(' + i + ')" style="' + btn + 'color:#b3402f;" title="Delete task">✕</button>'
       + '</div>';
   });
   body.innerHTML = html;
@@ -4586,6 +4584,17 @@ function schedUpdateTask(i, field, value) {
 }
 function schedDeleteTask(i) {
   schedMutate(d => { d.schedule.tasks.splice(i, 1); });
+}
+function schedClearSchedule() {
+  const deals = load('active_deals', []);
+  const d = deals.find(x => x.id === currentDealId);
+  if (!d) return;
+  const n = (d.schedule && Array.isArray(d.schedule.tasks)) ? d.schedule.tasks.length : 0;
+  if (!n) { toast('No schedule to clear.'); return; }
+  if (!confirm('Clear this deal\'s schedule? All ' + n + ' task' + (n === 1 ? '' : 's') + ' will be removed. The deal and its dates are kept.')) return;
+  schedMutate(d2 => { d2.schedule.tasks = []; });
+  if (typeof renderDashboard === 'function') renderDashboard();
+  toast('Schedule cleared');
 }
 function schedMoveTask(i, dir) {
   schedMutate(d => {
@@ -4624,7 +4633,7 @@ function saveDealDates() {
   }
   save('active_deals', deals);
   renderDealScheduleTab(d);
-  toast('✅ Schedule dates saved');
+  toast('✓ Schedule dates saved');
 }
 function applyTemplateToDeal() {
   const deals = load('active_deals', []);
@@ -4635,7 +4644,7 @@ function applyTemplateToDeal() {
   d.schedule = buildDealSchedule(d);
   save('active_deals', deals);
   renderDealScheduleTab(d);
-  toast('✅ Template schedule applied');
+  toast('✓ Template schedule applied');
 }
 function openDealSchedule(id) {
   openDealDetail(id);
@@ -4673,7 +4682,7 @@ function renderTemplateEditor() {
       + '<label style="font-size:0.7rem;color:var(--text-muted);">len wk <input type="number" step="0.5" min="0" value="' + wk(t.durationDays) + '" onchange="tplUpdateTask(' + i + ',\'durationDays\',Math.round((parseFloat(this.value)||0)*7))" style="width:58px;' + inp + '"></label>'
       + '<button onclick="tplMoveTask(' + i + ',-1)" style="' + btn + '" title="Move up">↑</button>'
       + '<button onclick="tplMoveTask(' + i + ',1)" style="' + btn + '" title="Move down">↓</button>'
-      + '<button onclick="tplDeleteTask(' + i + ')" style="' + btn + 'color:#e05252;" title="Delete task">✕</button>'
+      + '<button onclick="tplDeleteTask(' + i + ')" style="' + btn + 'color:#b3402f;" title="Delete task">✕</button>'
       + '</div>';
   });
   body.innerHTML = html || '<div style="color:var(--text-muted);font-size:0.82rem;">Template is empty — add tasks below.</div>';
@@ -4714,7 +4723,7 @@ function tplSave() {
   save('schedule_template', clean);
   closeModal('modal-schedule-template');
   renderDashboard();
-  toast('✅ Schedule template saved (' + clean.length + ' tasks)');
+  toast('✓ Schedule template saved (' + clean.length + ' tasks)');
 }
 
 function previewDealPhoto(e) {
@@ -5016,17 +5025,17 @@ function expSwitchView(view) {
 function expCatColor(cat) {
   var map = {
     'General':'rgba(90,171,240,0.2)', 'Kitchen':'rgba(201,168,76,0.2)',
-    'Bathroom':'rgba(46,204,113,0.15)', 'Materials':'rgba(155,89,182,0.2)',
-    'Labor':'rgba(231,76,60,0.15)', 'Permits':'rgba(230,126,34,0.2)',
-    'Insurance':'rgba(52,152,219,0.2)', 'Other':'rgba(149,165,166,0.15)'
+    'Bathroom':'rgba(47,125,91,0.15)', 'Materials':'rgba(125,91,166,0.2)',
+    'Labor':'rgba(179,64,47,0.15)', 'Permits':'rgba(183,121,60,0.2)',
+    'Insurance':'rgba(74,111,165,0.2)', 'Other':'rgba(149,165,166,0.15)'
   };
   return map[cat] || 'rgba(149,165,166,0.15)';
 }
 function expCatTextColor(cat) {
   var map = {
-    'General':'#5aabf0','Kitchen':'#c9a84c','Bathroom':'#2ecc71',
-    'Materials':'#9b59b6','Labor':'#e74c3c','Permits':'#e67e22',
-    'Insurance':'#3498db','Other':'#95a5a6'
+    'General':'#7e9cc4','Kitchen':'#c9a84c','Bathroom':'#2f7d5b',
+    'Materials':'#7d5ba6','Labor':'#b3402f','Permits':'#b7793c',
+    'Insurance':'#4a6fa5','Other':'#95a5a6'
   };
   return map[cat] || '#95a5a6';
 }
@@ -5101,7 +5110,7 @@ function renderDealExpenses(d) {
         '<div style="text-align:right;color:var(--blue-bright);">'+( b>0?'$'+fmtDollar(b):'—' )+'</div>' +
         '<div style="text-align:right;color:var(--danger);">'+( s>0?'$'+fmtDollar(s):'—' )+'</div>' +
         '<div style="text-align:right;" class="'+remClass+'">'+( b>0||s>0 ? (r<0?'-':'')+'$'+fmtDollar(Math.abs(r)) : '—' )+'</div>' +
-        '<button onclick="event.stopPropagation();expEditBudget(this)" data-li="' + li.name + '" data-b="' + b + '" style="background:transparent;border:none;cursor:pointer;font-size:0.82rem;padding:2px 4px;color:#d8dde6;opacity:0.75;transition:opacity 0.15s;" title="Edit budget" >&#x270F;</button>' +
+        '<button onclick="event.stopPropagation();expEditBudget(this)" data-li="' + li.name + '" data-b="' + b + '" style="background:transparent;border:none;cursor:pointer;font-size:0.82rem;padding:2px 4px;color:#d8dde6;opacity:0.75;transition:opacity 0.15s;" title="Edit budget">Edit</button>' +
       '</div>' +
       '<div class="exp-bd-panel" id="exp-bd-panel-'+idx+'" style="display:none;background:rgba(0,0,0,0.18);border-bottom:1px solid var(--border);">' +
         expBudgetBreakdownHtml(d, li.name) +
@@ -5123,17 +5132,17 @@ function renderDealExpenses(d) {
       return '<div class="expense-row" style="grid-template-columns:1fr 110px 110px auto auto;">' +
         '<div>' +
           '<div style="color:var(--white);">' + (e.desc||'Expense') + '</div>' +
-          (e.receipt ? '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">📎 '+e.receipt+'</div>' : '') +
+          (e.receipt ? '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">'+e.receipt+'</div>' : '') +
         (function(){
           // New format: show receiptRefs as clickable spans (or uploading indicator)
           if(e.receiptRefs && e.receiptRefs.length) {
             if(e._uploading) {
-              return '<div style="margin-top:5px;"><span style="font-size:0.72rem;color:var(--text-muted);">⏳ Uploading receipt...</span></div>';
+              return '<div style="margin-top:5px;"><span style="font-size:0.72rem;color:var(--text-muted);">Uploading receipt...</span></div>';
             }
             return '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">' +
               e.receiptRefs.map(function(ref,fi){
-                var icon = (ref.type && ref.type.startsWith('image/')) ? '🖼️' : '📄';
-                return '<span onclick="expViewFile(\''+d.id+'\','+i+','+fi+')" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:3px;font-size:0.68rem;color:var(--gold);cursor:pointer;">'+icon+' '+ref.name+'</span>';
+                
+                return '<span onclick="expViewFile(\''+d.id+'\','+i+','+fi+')" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:3px;font-size:0.68rem;color:var(--gold);cursor:pointer;">'+ref.name+'</span>';
               }).join('') + '</div>';
           }
           // Old format: inline files
@@ -5143,20 +5152,20 @@ function renderDealExpenses(d) {
                 if(f.type && f.type.startsWith('image/')) {
                   return '<img src="'+f.data+'" style="height:36px;width:36px;object-fit:cover;border-radius:3px;cursor:pointer;border:1px solid var(--border);" onclick="expViewFile(\''+d.id+'\','+i+','+fi+')" title="'+f.name+'">';
                 }
-                return '<span onclick="expViewFile(\''+d.id+'\','+i+','+fi+')" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:3px;font-size:0.68rem;color:var(--gold);cursor:pointer;">📄 '+f.name+'</span>';
+                return '<span onclick="expViewFile(\''+d.id+'\','+i+','+fi+')" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:3px;font-size:0.68rem;color:var(--gold);cursor:pointer;">'+f.name+'</span>';
               }).join('') + '</div>';
           }
           return '';
         })() +
         (e.irsCategory
           ? '<div style="margin-top:5px;"><span style="font-size:0.68rem;background:rgba(212,175,55,0.12);color:var(--gold);padding:2px 7px;border-radius:10px;">'+e.irsCategory+'</span></div>'
-          : '<div style="margin-top:5px;"><span style="font-size:0.68rem;background:rgba(231,76,60,0.1);color:#e74c3c;padding:2px 7px;border-radius:10px;">⚠️ No IRS Category</span></div>') +
+          : '<div style="margin-top:5px;"><span style="font-size:0.68rem;background:rgba(179,64,47,0.1);color:#b3402f;padding:2px 7px;border-radius:10px;">⚠ No IRS Category</span></div>') +
         '</div>' +
         '<div><span class="exp-cat-badge" style="background:'+expCatColor(e.lineitem||'General')+';color:'+expCatTextColor(e.lineitem||'General')+';">'+( e.lineitem||'Misc' )+'</span></div>' +
         '<div style="text-align:right;color:var(--danger);font-weight:600;">-$'+fmtDollar(e.amount)+'</div>' +
         '<div style="color:var(--text-muted);">'+(e.date||'')+'</div>' +
         '<div style="display:flex;gap:4px;align-items:center;">' +
-          '<button class="btn btn-sm btn-ghost" onclick="editDealExpense('+i+')" style="padding:2px 7px;font-size:0.65rem;" title="Edit expense">✏️</button>' +
+          '<button class="btn btn-sm btn-ghost" onclick="editDealExpense('+i+')" style="padding:2px 7px;font-size:0.65rem;" title="Edit expense">Edit</button>' +
           '<button class="btn btn-sm btn-ghost" onclick="deleteDealExpense('+i+')" style="padding:2px 7px;font-size:0.65rem;" title="Delete expense">✕</button>' +
         '</div>' +
       '</div>';
@@ -5300,7 +5309,7 @@ function linkQualEfiDeal(qeDeal) {
   d.linkedQEDeal = qeDeal.name;
   save('active_deals', deals);
   renderDealExpenses(d);
-  toast('✅ Budget linked from: ' + qeDeal.name);
+  toast('✓ Budget linked from: ' + qeDeal.name);
 }
 
 function unlinkQualEfi() {
@@ -5639,7 +5648,7 @@ function addDealImages(e) {
     reader.onload = r => {
       d.images.push(r.target.result);
       loaded++;
-      if(loaded===files.length) { save('active_deals',deals); renderDealGallery(d); toast('📷 Photos added!'); }
+      if(loaded===files.length) { save('active_deals',deals); renderDealGallery(d); toast('Photos added!'); }
     };
     reader.readAsDataURL(file);
   });
@@ -5667,7 +5676,7 @@ function addDealFiles(e) {
     reader.onload = r => {
       d.files.push({name:file.name,data:r.target.result,type:file.type});
       loaded++;
-      if(loaded===files.length) { save('active_deals',deals); renderDealFiles(d); toast('📎 File uploaded!'); }
+      if(loaded===files.length) { save('active_deals',deals); renderDealFiles(d); toast('File uploaded!'); }
     };
     reader.readAsDataURL(file);
   });
@@ -5677,7 +5686,7 @@ function renderDealFiles(d) {
   const files = d.files||[];
   document.getElementById('deal-file-list').innerHTML = files.map((f,i)=>
     `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
-      <span>📎</span>
+      
       <a href="${f.data}" download="${f.name}" style="color:var(--blue-bright);flex:1;">${f.name}</a>
       <button class="btn btn-sm btn-ghost" onclick="deleteDealFile(${i})" style="padding:2px 8px;">✕</button>
     </div>`
@@ -5747,7 +5756,7 @@ function closeDealToArchive() {
   closeModal('modal-deal-detail');
   renderDashboard();
   renderClosed();
-  toast('🏆 Deal archived as closed!');
+  toast('Deal archived as closed!');
 }
 
 function saveQuote() {
@@ -5793,7 +5802,7 @@ function saveClosedDeal() {
   save('active_deals', deals);
   closeModal('modal-new-closed');
   renderClosed();
-  toast('🏆 Closed deal saved!');
+  toast('Closed deal saved!');
 }
 
 let currentClosedId = null;
@@ -5862,7 +5871,7 @@ function openClosedDetail(id) {
       <div class="deal-field"><div class="deal-field-label">Rehab Cost</div><div class="deal-field-value">$${fmtDollar(cdRehab)}</div></div>
       <div class="deal-field"><div class="deal-field-label">Sale Price</div><div class="deal-field-value">$${fmtDollar(d.sale||d.soldPrice)}</div></div>
     </div>
-    <div class="qe-highlight" style="background:${profit>=0?'rgba(46,204,113,0.1)':'rgba(231,76,60,0.1)'};border-color:${profit>=0?'rgba(46,204,113,0.2)':'rgba(231,76,60,0.2)'};margin-bottom:16px;">
+    <div class="qe-highlight" style="background:${profit>=0?'rgba(47,125,91,0.1)':'rgba(179,64,47,0.1)'};border-color:${profit>=0?'rgba(47,125,91,0.2)':'rgba(179,64,47,0.2)'};margin-bottom:16px;">
       <div><div class="qe-highlight-label">Net Profit</div><div class="qe-highlight-val" style="color:${profit>=0?'var(--success)':'var(--danger)'}">$${fmtDollar(profit)}</div></div>
     </div>
     ${d.notes ? `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:14px;font-size:0.85rem;color:var(--silver);">${d.notes}</div>` : ''}
@@ -5928,14 +5937,14 @@ function renderInformation() {
   const details = load('info_details',{});
   const vault = load('info_vault','Add important company notes, account numbers, or reminders here.');
   const strategies = load('info_strategies',['Fix & Flip — buy distressed, renovate, resell within 60 days','BRRRR — Buy, Rehab, Rent, Refinance, Repeat','Wholesale — assign contracts for quick capital','Subject-To — creative financing acquisitions']);
-  const links = load('info_links',[{icon:'📊',label:'Qual-Efi Deal Analyzer',url:'https://qual-efi.com'},{icon:'▶️',label:'Desert ROI YouTube',url:'https://youtube.com/@DesertROI'},{icon:'🌐',label:'NovaCor Website',url:'https://novacorllc.com'}]);
+  const links = load('info_links',[{icon:'',label:'Qual-Efi Deal Analyzer',url:'https://qual-efi.com'},{icon:'',label:'Desert ROI YouTube',url:'https://youtube.com/@DesertROI'},{icon:'',label:'NovaCor Website',url:'https://novacorllc.com'}]);
 
   document.getElementById('info-vault-notes').textContent = vault;
   document.getElementById('info-strategies-list').innerHTML = strategies.map((s,i)=>
     `<li class="strategy-item">${s} <button class="btn btn-sm btn-ghost" onclick="deleteStrategy(${i})" style="margin-left:8px;padding:1px 6px;font-size:0.62rem;">✕</button></li>`
   ).join('');
   document.getElementById('info-links-list').innerHTML = links.map((l,i)=>
-    `<li class="vault-item"><span class="vault-icon">${l.icon||'🔗'}</span><a href="${l.url}" class="vault-link" target="_blank">${l.label}</a><button class="btn btn-sm btn-ghost" onclick="deleteLink(${i})" style="margin-left:auto;padding:1px 6px;font-size:0.62rem;">✕</button></li>`
+    `<li class="vault-item"><a href="${l.url}" class="vault-link" target="_blank">${l.label}</a><button class="btn btn-sm btn-ghost" onclick="deleteLink(${i})" style="margin-left:auto;padding:1px 6px;font-size:0.62rem;">✕</button></li>`
   ).join('');
 
   // Company details from saved info
@@ -5967,7 +5976,7 @@ function addCompanyImages(e) {
     reader.onload = r => {
       images.push({ name: file.name, data: r.target.result });
       loaded++;
-      if (loaded === files.length) { save('info_company_images', images); renderCompanyFiles(); toast('📷 Photo uploaded!'); }
+      if (loaded === files.length) { save('info_company_images', images); renderCompanyFiles(); toast('Photo uploaded!'); }
     };
     reader.readAsDataURL(file);
   });
@@ -5983,7 +5992,7 @@ function addCompanyFiles(e) {
     reader.onload = r => {
       docs.push({ name: file.name, data: r.target.result, type: file.type });
       loaded++;
-      if (loaded === files.length) { save('info_company_files', docs); renderCompanyFiles(); toast('📎 Document uploaded!'); }
+      if (loaded === files.length) { save('info_company_files', docs); renderCompanyFiles(); toast('Document uploaded!'); }
     };
     reader.readAsDataURL(file);
   });
@@ -6009,7 +6018,7 @@ function renderCompanyFiles() {
     const empty = images.length === 0 && docs.length === 0;
     fileList.innerHTML = docs.map((f, i) =>
       `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.83rem;">
-        <span>📎</span>
+        
         <a href="${f.data}" download="${f.name}" style="color:var(--blue-bright);flex:1;word-break:break-all;">${f.name}</a>
         <button onclick="deleteCompanyFile(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;padding:0 4px;">✕</button>
       </div>`
@@ -6049,8 +6058,8 @@ function saveLink() {
   const label=document.getElementById('link-label').value.trim();
   const url=document.getElementById('link-url').value.trim();
   if(!label||!url) return;
-  const links=load('info_links',[{icon:'📊',label:'Qual-Efi Deal Analyzer',url:'https://qual-efi.com'},{icon:'▶️',label:'Desert ROI YouTube',url:'https://youtube.com/@DesertROI'},{icon:'🌐',label:'NovaCor Website',url:'https://novacorllc.com'}]);
-  links.push({icon:'🔗',label,url});
+  const links=load('info_links',[{icon:'',label:'Qual-Efi Deal Analyzer',url:'https://qual-efi.com'},{icon:'',label:'Desert ROI YouTube',url:'https://youtube.com/@DesertROI'},{icon:'',label:'NovaCor Website',url:'https://novacorllc.com'}]);
+  links.push({icon:'',label,url});
   save('info_links',links);
   closeModal('modal-add-link');
   document.getElementById('link-label').value='';
@@ -6124,7 +6133,7 @@ function saveContractor() {
   closeModal('modal-new-contractor');
   ['con-name','con-company','con-phone','con-email','con-roc','con-notes'].forEach(i=>document.getElementById(i).value='');
   renderContractors();
-  toast('🔧 Contractor added!');
+  toast('Contractor added!');
 }
 
 function renderContractors() {
@@ -6143,7 +6152,7 @@ function renderContractors() {
       <td>${c.phone ? `<a href="tel:${c.phone}" class="phone-link">${c.phone}</a>` : '—'}</td>
       <td>${c.roc||'—'}</td>
       <td style="max-width:150px;color:var(--text-muted);font-size:0.78rem;">${c.notes||''}</td>
-      <td><button class="btn btn-sm btn-outline" onclick="openEditContractor('${c.id}')" style="padding:2px 10px;font-size:0.75rem;">✏️ Edit</button></td>
+      <td><button class="btn btn-sm btn-outline" onclick="openEditContractor('${c.id}')" style="padding:2px 10px;font-size:0.75rem;">Edit</button></td>
     </tr>`).join('') || '<tr><td colspan="8" style="color:var(--text-muted);">No contractors found.</td></tr>';
 }
 
@@ -6183,7 +6192,7 @@ function saveEditContractor() {
   save('contractors', contractors);
   closeModal('modal-edit-contractor');
   renderContractors();
-  toast('✅ Contractor updated!');
+  toast('✓ Contractor updated!');
 }
 
 function deleteContractorFromEdit() {
@@ -6209,7 +6218,7 @@ async function saveContact() {
   const dup = crmFindDuplicate(address, fresh);   // new contact → no self to exclude
   if (dup) {
     const camps = getCampaignsCompleted(dup);
-    const msg = `⚠️ This property is already in the CRM:\n\n` +
+    const msg = `⚠ This property is already in the CRM:\n\n` +
       `  • ${dup.name || '(no name)'}\n` +
       `  • Status: ${crmStatusOf(dup)}\n` +
       `  • ${camps} campaign${camps===1?'':'s'} run\n\n` +
@@ -6236,7 +6245,7 @@ async function saveContact() {
   closeModal('modal-new-contact');
   ['crm-name','crm-phone','crm-email','crm-address','crm-mailing-address','crm-mailing-city','crm-mailing-state','crm-mailing-zip','crm-notes'].forEach(i=>document.getElementById(i).value='');
   renderCRM();
-  toast('📞 Contact added!');
+  toast('Contact added!');
 }
 
 // ── Bulk Add (D4D): paste → AI parse → preview → confirm ──────────────────────
@@ -6309,7 +6318,7 @@ function updateBulkWarnings() {
   const dups = leads.filter(l => l._dup && !l._override).length;
   const missing = leads.filter(l => !String(l.mailing_address||'').trim()).length;
   const parts = [];
-  if (dups > 0) parts.push(`⚠️ ${dups} duplicate${dups===1?'':'s'} found — skipped unless you choose “Add anyway”.`);
+  if (dups > 0) parts.push(`⚠ ${dups} duplicate${dups===1?'':'s'} found — skipped unless you choose “Add anyway”.`);
   if (missing > 0) parts.push(`⚠ ${missing} missing a mailing address (amber row).`);
   const warnEl = document.getElementById('bulk-d4d-warn');
   if (parts.length) { warnEl.innerHTML = parts.join('<br>'); warnEl.style.display = 'block'; }
@@ -6347,7 +6356,7 @@ function renderBulkD4DPreview() {
     const blocked = isDup && !l._override;
     const lowData = !String(l.mailing_address||'').trim();
     // Red = duplicate (blocked); amber = missing mailing; else transparent.
-    const border = blocked ? '#e74c3c' : (lowData ? '#e0a800' : 'transparent');
+    const border = blocked ? '#b3402f' : (lowData ? '#c9a84c' : 'transparent');
     const rowStyle = `border-left:3px solid ${border};${blocked?'opacity:0.75;':''}`;
     const cell = 'padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:top;';
 
@@ -6355,11 +6364,11 @@ function renderBulkD4DPreview() {
     if (isDup) {
       const d = l._dup;
       const on = !!l._override;
-      statusCell = `<div style="font-size:0.62rem;color:#e74c3c;line-height:1.3;font-weight:600;">⚠️ In CRM</div>
+      statusCell = `<div style="font-size:0.62rem;color:#b3402f;line-height:1.3;font-weight:600;">⚠ In CRM</div>
         <div style="font-size:0.6rem;color:var(--text-muted);line-height:1.3;">${_d4dEsc(d.status)}${d.campaigns?`, ${d.campaigns} camp`:''}</div>
-        <button onclick="bulkToggleOverride(${i})" style="margin-top:4px;font-size:0.6rem;padding:2px 7px;border-radius:6px;cursor:pointer;border:1px solid ${on?'#2ecc71':'var(--border)'};background:${on?'rgba(46,204,113,0.15)':'transparent'};color:${on?'#2ecc71':'var(--text-muted)'};white-space:nowrap;">${on?'✓ Add anyway':'Skip'}</button>`;
+        <button onclick="bulkToggleOverride(${i})" style="margin-top:4px;font-size:0.6rem;padding:2px 7px;border-radius:6px;cursor:pointer;border:1px solid ${on?'#2f7d5b':'var(--border)'};background:${on?'rgba(47,125,91,0.15)':'transparent'};color:${on?'#2f7d5b':'var(--text-muted)'};white-space:nowrap;">${on?'✓ Add anyway':'Skip'}</button>`;
     } else {
-      statusCell = '<span style="color:#2ecc71;font-size:0.64rem;">✓ New</span>';
+      statusCell = '<span style="color:#2f7d5b;font-size:0.64rem;">✓ New</span>';
     }
 
     html += `<tr data-i="${i}" style="${rowStyle}">
@@ -6377,7 +6386,7 @@ function renderBulkD4DPreview() {
       </td>
       <td style="${cell};max-width:130px;">${tagChips}</td>
       <td style="${cell};max-width:200px;"><span title="${notesFull}" style="color:var(--text-muted);font-size:0.72rem;">${notesTrunc}</span></td>
-      <td style="${cell};text-align:center;"><button onclick="bulkD4DRemove(${i})" title="Remove this lead" style="background:transparent;border:none;color:#e74c3c;cursor:pointer;font-size:1rem;line-height:1;">✕</button></td>
+      <td style="${cell};text-align:center;"><button onclick="bulkD4DRemove(${i})" title="Remove this lead" style="background:transparent;border:none;color:#b3402f;cursor:pointer;font-size:1rem;line-height:1;">✕</button></td>
     </tr>`;
   });
   html += '</tbody>';
@@ -6394,7 +6403,7 @@ function bulkD4DEditMailing(i, field, value, el) {
   const tr = el.closest('tr');
   if (tr) {
     const blocked = l._dup && !l._override;
-    tr.style.borderLeft = '3px solid ' + (blocked ? '#e74c3c' : (value.trim() ? 'transparent' : '#e0a800'));
+    tr.style.borderLeft = '3px solid ' + (blocked ? '#b3402f' : (value.trim() ? 'transparent' : '#c9a84c'));
   }
   updateBulkWarnings();
 }
@@ -6459,7 +6468,7 @@ async function confirmBulkD4D() {
     _cache['nc_crm_contacts'] = merged;   // keep write-through cache in sync
     closeBulkD4D();
     renderCRM();
-    toast(`✅ Added ${toAdd.length} lead${toAdd.length===1?'':'s'}${skipped?` · skipped ${skipped} duplicate${skipped===1?'':'s'}`:''}`);
+    toast(`✓ Added ${toAdd.length} lead${toAdd.length===1?'':'s'}${skipped?` · skipped ${skipped} duplicate${skipped===1?'':'s'}`:''}`);
   } catch (e) {
     btn.disabled = false; btn.textContent = 'Confirm & Add to CRM';
     const errEl = document.getElementById('bulk-d4d-error');
@@ -6651,7 +6660,7 @@ async function openGreetingBackfill() {
 
   const contacts = load('crm_contacts', []);
   const missing = contacts.filter(c => c && c.name && !String(c.greeting_name||'').trim());
-  if (!missing.length) { status.textContent = 'All contacts already have a greeting name. ✅'; return; }
+  if (!missing.length) { status.textContent = 'All contacts already have a greeting name. ✓'; return; }
 
   status.textContent = `Generating greetings for ${missing.length} contact${missing.length===1?'':'s'}…`;
   try {
@@ -6703,7 +6712,7 @@ async function confirmGreetingBackfill() {
     });
     closeModal('modal-greeting-backfill');
     renderCRM();
-    toast(`✨ Saved ${items.length} greeting name${items.length===1?'':'s'}`);
+    toast(`Saved ${items.length} greeting name${items.length===1?'':'s'}`);
   } catch (e) {
     btn.disabled = false; btn.textContent = 'Confirm & Save';
     const err = document.getElementById('greeting-backfill-error');
@@ -6750,13 +6759,13 @@ function formatCrmName(name) {
 }
 
 function getCrmTypeBg(type) {
-  const map = { seller:'rgba(46,204,113,0.15)', buyer:'rgba(52,152,219,0.15)',
-    partner:'rgba(155,89,182,0.15)', lead:'rgba(201,168,76,0.12)' };
+  const map = { seller:'rgba(47,125,91,0.15)', buyer:'rgba(74,111,165,0.15)',
+    partner:'rgba(125,91,166,0.15)', lead:'rgba(201,168,76,0.12)' };
   return map[(type||'').toLowerCase()] || map.lead;
 }
 
 function getCrmTypeColor(type) {
-  const map = { seller:'#2ecc71', buyer:'#3498db', partner:'#9b59b6', lead:'#c9a84c' };
+  const map = { seller:'#2f7d5b', buyer:'#4a6fa5', partner:'#7d5ba6', lead:'#c9a84c' };
   return map[(type||'').toLowerCase()] || map.lead;
 }
 
@@ -6768,7 +6777,7 @@ function crmCompactCard(c) {
     onmouseover="this.style.borderColor='var(--gold)';this.style.boxShadow='0 4px 16px rgba(201,168,76,0.15)'"
     onmouseout="this.style.borderColor='var(--border)';this.style.boxShadow='none'">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;
+      <div style="font-family:'Barlow', sans-serif;font-size:0.95rem;font-weight:700;
         color:var(--text);letter-spacing:0.02em;line-height:1.2;flex:1;margin-right:8px;">
         ${escHtml(formatCrmName(c.name))}
       </div>
@@ -6781,13 +6790,13 @@ function crmCompactCard(c) {
       </span>
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-      📍 ${escHtml(c.address||'No address')}
+      ${escHtml(c.address||'No address')}
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:5px;">
-      📞 ${escHtml(c.phone||'—')}
+      ${escHtml(c.phone||'—')}
     </div>
     <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-      ✉️ ${escHtml(c.email||'—')}
+      ${escHtml(c.email||'—')}
     </div>
     ${crmCampaignCardLine(c)}
   </div>`;
@@ -6827,7 +6836,7 @@ function renderCRM() {
   const grid = document.getElementById('crm-grid');
   if(!grid) return;
   if(!contacts.length) {
-    const emptyMsg = crmFilter==='due' ? 'Nothing due right now — every lead is up to date. 🎉'
+    const emptyMsg = crmFilter==='due' ? 'Nothing due right now — every lead is up to date.'
       : crmFilter==='archived' ? 'No archived contacts.'
       : 'No contacts yet. Add your first!';
     grid.innerHTML=`<div style="color:var(--text-muted);">${emptyMsg}</div>`; return;
@@ -6863,7 +6872,7 @@ window.openCrmContactModal = function(contactId) {
 
   document.getElementById('crm-modal-phone').textContent = c.phone||'—';
   document.getElementById('crm-modal-email').textContent = c.email||'—';
-  document.getElementById('crm-modal-source').textContent = c.source==='conversion_lab' ? '🤖 Conversion Lab' : (c.source==='d4d' ? '🚗 D4D (bulk)' : c.source||'Manual');
+  document.getElementById('crm-modal-source').textContent = c.source==='conversion_lab' ? 'Conversion Lab' : (c.source==='d4d' ? 'D4D (bulk)' : c.source||'Manual');
   document.getElementById('crm-modal-added').textContent = c.added ? new Date(c.added).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
 
   // Owner mailing address (letters/envelopes) — only shown when present.
@@ -6919,16 +6928,16 @@ window.openCrmContactModal = function(contactId) {
       // Letters stored on contact — show immediately
       let html = '';
       if(c.novacor_letter) {
-        html += `<button onclick="crmViewLetter('novacor')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">📄 Novacor Letter</button>`;
+        html += `<button onclick="crmViewLetter('novacor')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">Novacor Letter</button>`;
       }
       if(c.amy_letter) {
-        html += `<button onclick="crmViewLetter('amy')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">📄 Amy Letter</button>`;
+        html += `<button onclick="crmViewLetter('amy')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">Amy Letter</button>`;
       }
-      html += `<button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">🔄 Regenerate</button>`;
+      html += `<button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">Regenerate</button>`;
       lettersContainer.innerHTML = html;
 
     } else {
-      lettersContainer.innerHTML = `<button onclick="crmRegenerateLetters()" style="padding:8px 18px;background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">✍️ Generate New Letter</button>`;
+      lettersContainer.innerHTML = `<button onclick="crmRegenerateLetters()" style="padding:8px 18px;background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Generate New Letter</button>`;
     }
   }
 
@@ -7095,7 +7104,7 @@ window.crmRegenerateLetters = async function() {
   if(!c) return;
 
   const lettersContainer = document.getElementById('crm-modal-letters');
-  lettersContainer.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">🤖 Generating letters with AI...</span>';
+  lettersContainer.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">Generating letters with AI...</span>';
 
   const address = c.address || '';
   const ownerName = c.name || 'Property Owner';
@@ -7136,15 +7145,15 @@ window.crmRegenerateLetters = async function() {
     }
 
     lettersContainer.innerHTML = `
-      <button onclick="crmViewLetter('novacor')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">📄 Novacor Letter</button>
-      <button onclick="crmViewLetter('amy')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">📄 Amy Letter</button>
-      <button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">🔄 Regenerate</button>
-      <span style="font-size:0.72rem;color:#2ecc71;margin-left:8px;">✅ Saved!</span>`;
-    toast('✅ Both letters generated and saved!');
+      <button onclick="crmViewLetter('novacor')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">Novacor Letter</button>
+      <button onclick="crmViewLetter('amy')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">Amy Letter</button>
+      <button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">Regenerate</button>
+      <span style="font-size:0.72rem;color:#2f7d5b;margin-left:8px;">✓ Saved!</span>`;
+    toast('✓ Both letters generated and saved!');
 
   } catch(e) {
-    lettersContainer.innerHTML = `<span style="font-size:0.78rem;color:#e74c3c;">Error generating letter. Try again.</span>
-      <button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;margin-left:8px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;">🔄 Try Again</button>`;
+    lettersContainer.innerHTML = `<span style="font-size:0.78rem;color:#b3402f;">Error generating letter. Try again.</span>
+      <button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;margin-left:8px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;">Try Again</button>`;
   }
 };
 
@@ -7208,7 +7217,7 @@ window.setCrmContactType = function(newType) {
 function applyCrmStatusButtons(status) {
   const archived = status === 'Archived';
   const btns = [
-    ['active',   !archived, '#2ecc71', 'rgba(46,204,113,0.15)'],
+    ['active',   !archived, '#2f7d5b', 'rgba(47,125,91,0.15)'],
     ['archived', archived,  '#95a5a6', 'rgba(149,165,166,0.2)'],
   ];
   btns.forEach(([k, on, col, bg]) => {
@@ -7225,7 +7234,7 @@ window.setCrmContactStatus = async function(newStatus) {
   await crmPersistContacts(arr => { const c = arr.find(x => x.id === id); if (c) c.status = newStatus; });
   applyCrmStatusButtons(newStatus);
   renderCRM();
-  toast(newStatus === 'Archived' ? '📦 Contact archived' : 'Contact set to Active');
+  toast(newStatus === 'Archived' ? 'Contact archived' : 'Contact set to Active');
 };
 
 window.saveCrmContactNotes = function() {
@@ -7295,7 +7304,7 @@ function saveSign() {
   ['sign-location','sign-install','sign-remove','sign-deal','sign-notes'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('sign-calls').value='0';
   renderSigns();
-  toast('🪧 Sign added!');
+  toast('Sign added!');
 }
 
 function renderSigns() {
@@ -7314,7 +7323,7 @@ function renderSigns() {
   const alertEl = document.getElementById('sign-alerts');
   alertEl.innerHTML = alerts.map(s=>{
     const diff = Math.ceil((new Date(s.remove+'T00:00:00')-today)/(1000*60*60*24));
-    return `<div class="deadline-alert"><span class="alert-icon">⚠️</span><strong>${s.location}</strong> — Remove by ${s.remove} (${diff===0?'TODAY':diff+' day'+( diff===1?'':'s')+' left'})</div>`;
+    return `<div class="deadline-alert"><span class="alert-icon">⚠</span><strong>${s.location}</strong> — Remove by ${s.remove} (${diff===0?'TODAY':diff+' day'+( diff===1?'':'s')+' left'})</div>`;
   }).join('');
 
   // Stats
@@ -7761,14 +7770,14 @@ window.qeCalcWholesale = function() {
   qe$('qws-res-buyprofit').textContent=qefmt(buyProfit);
   qe$('qws-res-buyroi').textContent=qefmtPct(buyRoi);
   const viable=buyProfit>0&&fee>=5000&&buyRoi>=0.25;
-  qe$('qws-res-viable').textContent=viable?'✅ YES':'❌ NO';
+  qe$('qws-res-viable').textContent=viable?'✓ YES':'✕ NO';
   if(spread!==null){qe$('qws-res-spread').textContent=qefmt(spread);qeSetBadge('qws-badge-spread',spread>=0?'Seller below MAO':'Seller above MAO',spread>=0,spread<0);}
   const pb=buyProfit/arv;
   qeSetBadge('qws-badge-buyprofit',pb>=0.2?'✓ 20%+ margin':'Below 20%',pb>=0.2,pb<0.1);
   qeSetBadge('qws-badge-buyroi',buyRoi>=0.25?'✓ 25%+ ROI':'Below 25%',buyRoi>=0.25,buyRoi<0.1);
   qeSetBadge('qws-badge-offer',offer<=maoActual?'At or below MAO':'Above MAO',offer<=maoActual,offer>maoActual);
   // Checklist
-  function qeChk(id,pass){const el=qe$(id);if(!el)return;el.textContent=pass?'✓':'✗';el.style.background=pass?'var(--success)':'var(--danger)';el.style.color='var(--navy)';}
+  function qeChk(id,pass){const el=qe$(id);if(!el)return;el.textContent=pass?'✓':'✕';el.style.background=pass?'var(--success)':'var(--danger)';el.style.color='var(--navy)';}
   qeChk('qws-chk-profit',pb>=0.2);qeChk('qws-chk-fee',fee>=5000);qeChk('qws-chk-roi',buyRoi>=0.25);
   qeWholesaleResults={mao:maoActual,offer,fee,buyCost,buyProfit,buyRoi,viable,spread};
   qeBuildScorecard();
@@ -7798,7 +7807,7 @@ function qeBuildScorecard() {
   if(qeFlipResults){const fs=qeFlipScore();cols.push({title:'Flip Analysis',rows:[['Deal Score',fs!=null?fs+' / 100':'—',fs==null?'':fs>=80?'good':fs>=50?'warn':'bad'],['Profit',qefmt(qeFlipResults.profit),qeFlipResults.profit>=0?'good':qeFlipResults.profit<0?'bad':''],['Profit Margin',qefmtPct(qeFlipResults.margin),qeFlipResults.margin>=QT.margin/100?'good':qeFlipResults.margin<0?'bad':'warn'],['ROI',qefmtPct(qeFlipResults.roi),qeFlipResults.roi>=QT.roi/100?'good':qeFlipResults.roi<0?'bad':'warn'],['Total Investment',qefmt(qeFlipResults.totalInvest),''],['Max Purchase',qefmt(qeFlipResults.maxPP),'']],score:qeFlipResults.margin>=QT.margin/100&&qeFlipResults.roi>=QT.roi/100?2:1,dealScore:fs});}
   if(qeRentalResults){cols.push({title:'Rental Analysis',rows:[['Cash Flow/mo',qefmt(qeRentalResults.cashflow),qeRentalResults.cashflow>=QT.cashflow?'good':qeRentalResults.cashflow<0?'bad':'warn'],['DSCR',qeRentalResults.dscr>0?qeRentalResults.dscr.toFixed(2):'—',qeRentalResults.dscr>=QT.dscr_r?'good':qeRentalResults.dscr>0&&qeRentalResults.dscr<QT.dscr_r?'warn':''],['Cap Rate',qefmtPct(qeRentalResults.capRate),''],['Gross Yield',qefmtPct(qeRentalResults.yield_),''],['Mortgage/mo',qefmt(qeRentalResults.mPmt),'']],score:qeRentalResults.cashflow>=QT.cashflow&&qeRentalResults.dscr>=QT.dscr_r?2:1});}
   if(qeBrrrrResults){cols.push({title:'BRRRR Method',rows:[['Cash Flow/mo',qefmt(qeBrrrrResults.cashflow),qeBrrrrResults.cashflow>=QT.cashflow?'good':qeBrrrrResults.cashflow<0?'bad':'warn'],['DSCR',qeBrrrrResults.dscr>0?qeBrrrrResults.dscr.toFixed(2):'—',qeBrrrrResults.dscr>=QT.dscr_b?'good':qeBrrrrResults.dscr>0&&qeBrrrrResults.dscr<QT.dscr_b?'warn':''],['BRRRR Profit',qefmt(qeBrrrrResults.bProfit),qeBrrrrResults.bProfit>=0?'good':'bad'],['Cap Rate',qefmtPct(qeBrrrrResults.capRate),''],['Mortgage/mo',qefmt(qeBrrrrResults.mPmt),'']],score:qeBrrrrResults.cashflow>=QT.cashflow&&qeBrrrrResults.dscr>=QT.dscr_b?2:1});}
-  if(qeWholesaleResults){cols.push({title:'Wholesale',rows:[['MAO',qefmt(qeWholesaleResults.mao),'good'],['Your Offer',qefmt(qeWholesaleResults.offer),qeWholesaleResults.offer<=qeWholesaleResults.mao?'good':'bad'],['Assignment Fee',qefmt(qeWholesaleResults.fee),qeWholesaleResults.fee>=5000?'good':'warn'],['Buyer Profit',qefmt(qeWholesaleResults.buyProfit),qeWholesaleResults.buyProfit>0?'good':'bad'],['Buyer ROI',qefmtPct(qeWholesaleResults.buyRoi),qeWholesaleResults.buyRoi>=0.25?'good':qeWholesaleResults.buyRoi>0?'warn':'bad'],['Deal Viable?',qeWholesaleResults.viable?'✅ YES':'❌ NO',qeWholesaleResults.viable?'good':'bad']],score:qeWholesaleResults.viable?2:1});}
+  if(qeWholesaleResults){cols.push({title:'Wholesale',rows:[['MAO',qefmt(qeWholesaleResults.mao),'good'],['Your Offer',qefmt(qeWholesaleResults.offer),qeWholesaleResults.offer<=qeWholesaleResults.mao?'good':'bad'],['Assignment Fee',qefmt(qeWholesaleResults.fee),qeWholesaleResults.fee>=5000?'good':'warn'],['Buyer Profit',qefmt(qeWholesaleResults.buyProfit),qeWholesaleResults.buyProfit>0?'good':'bad'],['Buyer ROI',qefmtPct(qeWholesaleResults.buyRoi),qeWholesaleResults.buyRoi>=0.25?'good':qeWholesaleResults.buyRoi>0?'warn':'bad'],['Deal Viable?',qeWholesaleResults.viable?'✓ YES':'✕ NO',qeWholesaleResults.viable?'good':'bad']],score:qeWholesaleResults.viable?2:1});}
   const dScore=qeFlipScore();
   const best=cols.reduce((a,b)=>b.score>a.score?b:a,cols[0]||{score:0});
   qe$('qe-sc-cols').innerHTML=cols.map(col=>`
@@ -7955,8 +7964,8 @@ window.qeRenderDealList = function() {
     <div class="qe-deal-item">
       <div><div class="qe-deal-name">${d.name}</div><div class="qe-deal-date">${d.date}</div></div>
       <div class="qe-deal-btns">
-        <button class="qe-deal-btn" onclick="qeLoadDeal('${d.name.replace(/'/g,"\\'")}')">📂 Load</button>
-        <button class="qe-deal-btn del" onclick="qeDeleteDeal('${d.name.replace(/'/g,"\\'")}')">🗑</button>
+        <button class="qe-deal-btn" onclick="qeLoadDeal('${d.name.replace(/'/g,"\\'")}')">Load</button>
+        <button class="qe-deal-btn del" onclick="qeDeleteDeal('${d.name.replace(/'/g,"\\'")}')">✕</button>
       </div>
     </div>`).join('')+'</div>';
 };
@@ -7984,7 +7993,7 @@ window.qeLoadFromFile = function(input) {
       qeApplyState(state);
       if(qe$('qe-save-name')&&payload.name)qe$('qe-save-name').value=payload.name;
       qeToast('✓ Loaded from file: '+(payload.name||file.name));
-    }catch(err){qeToast('✗ Could not read file — ensure it is a valid JSON deal file');}
+    }catch(err){qeToast('✕ Could not read file — ensure it is a valid JSON deal file');}
     input.value='';
   };
   reader.readAsText(file);
@@ -8055,8 +8064,8 @@ function renderInventory() {
 
   if (filtered.length === 0) {
     const msg = items.length === 0
-      ? `<div class="inv-empty"><div class="inv-empty-icon">📦</div><div style="font-size:1.05rem;color:var(--white);margin-bottom:8px;">No inventory yet.</div><div style="margin-bottom:18px;">Add your first item to get started.</div><button class="btn btn-gold" onclick="openInventoryModal()">+ Add Item</button></div>`
-      : `<div class="inv-empty"><div class="inv-empty-icon">🔍</div><div style="font-size:1.05rem;color:var(--white);">No items match your filters.</div></div>`;
+      ? `<div class="inv-empty"><div style="font-size:1.05rem;color:var(--white);margin-bottom:8px;">No inventory yet.</div><div style="margin-bottom:18px;">Add your first item to get started.</div><button class="btn btn-gold" onclick="openInventoryModal()">+ Add Item</button></div>`
+      : `<div class="inv-empty"><div style="font-size:1.05rem;color:var(--white);">No items match your filters.</div></div>`;
     tbody.innerHTML = `<tr><td colspan="8">${msg}</td></tr>`;
     return;
   }
@@ -8082,7 +8091,7 @@ function renderInventory() {
       <td>${notes}</td>
       <td style="color:var(--text-muted);font-size:0.8rem;">${created}</td>
       <td style="white-space:nowrap;">
-        <button class="btn btn-sm btn-outline" onclick="openInventoryModal('${it.id}')" style="padding:2px 10px;font-size:0.75rem;margin-right:4px;">✏️ Edit</button>
+        <button class="btn btn-sm btn-outline" onclick="openInventoryModal('${it.id}')" style="padding:2px 10px;font-size:0.75rem;margin-right:4px;">Edit</button>
       </td>
     </tr>`;
   }).join('');
@@ -8155,10 +8164,10 @@ function saveInventoryItem() {
   const cat  = document.getElementById('inv-category')?.value || '';
   const loc  = document.getElementById('inv-location')?.value || '';
 
-  if (!qty || qty < 1)  { toast('⚠️ Quantity is required (must be ≥ 1).'); return; }
-  if (!item)            { toast('⚠️ Item name is required.'); return; }
-  if (!cat)             { toast('⚠️ Please select a category.'); return; }
-  if (!loc)             { toast('⚠️ Please select a location.'); return; }
+  if (!qty || qty < 1)  { toast('⚠ Quantity is required (must be ≥ 1).'); return; }
+  if (!item)            { toast('⚠ Item name is required.'); return; }
+  if (!cat)             { toast('⚠ Please select a category.'); return; }
+  if (!loc)             { toast('⚠ Please select a location.'); return; }
 
   const unit    = document.getElementById('inv-unit')?.value || '';
   const notes   = (document.getElementById('inv-notes')?.value || '').trim();
@@ -8174,7 +8183,7 @@ function saveInventoryItem() {
       items[idx] = { ...items[idx], quantity: qty, unit, item, category: cat,
         location: loc, notes, sourceDealId: dealId };
     }
-    toast('✅ Item updated.');
+    toast('✓ Item updated.');
   } else {
     // New item
     const newItem = {
@@ -8184,7 +8193,7 @@ function saveInventoryItem() {
       createdAt: new Date().toISOString()
     };
     items.unshift(newItem);
-    toast('✅ Item added to inventory.');
+    toast('✓ Item added to inventory.');
   }
 
   save('inventory', items);
@@ -8200,7 +8209,7 @@ function deleteInventoryItem() {
   save('inventory', items);
   closeModal('modal-inventory');
   renderInventory();
-  toast('🗑 Item deleted.');
+  toast('Item deleted.');
 }
 
 </script>
@@ -8287,7 +8296,7 @@ function deleteInventoryItem() {
   </div>
   <div id="cal-detail-body" style="margin-bottom:22px;"></div>
   <div style="display:flex;gap:10px;">
-    <button class="btn btn-ghost" style="color:#e05252;border-color:rgba(224,82,82,0.3);" onclick="deleteCalendarEventFromDetail()">Delete Event</button>
+    <button class="btn btn-ghost" style="color:#b3402f;border-color:rgba(179,64,47,0.3);" onclick="deleteCalendarEventFromDetail()">Delete Event</button>
     <button class="btn btn-ghost" onclick="closeModal('modal-calendar-detail')">Close</button>
   </div>
 </div>
@@ -8329,7 +8338,7 @@ function deleteInventoryItem() {
       <div id="nb-txn-existing-receipt"></div>
       <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
         <input type="file" id="nb-txn-receipt-file" accept="image/*,.pdf" style="display:none;" onchange="nbHandleReceiptUpload(this)">
-        <button type="button" onclick="$('nb-txn-receipt-file').click()" style="padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;">📎 Attach Receipt</button>
+        <button type="button" onclick="$('nb-txn-receipt-file').click()" style="padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;">Attach Receipt</button>
         <span id="nb-txn-receipt-name" style="font-size:0.72rem;color:var(--text-muted);"></span>
       </div>
     </div>
@@ -8342,7 +8351,7 @@ function deleteInventoryItem() {
 
 <div class="nb-modal-overlay" id="nb-batch-assign-modal">
   <div class="nb-modal" style="max-width:420px;">
-    <div class="nb-modal-title">🏠 Assign Property to Transactions</div>
+    <div class="nb-modal-title">Assign Property to Transactions</div>
     <label class="nb-label">Property / Deal</label>
     <select id="nb-batch-deal" class="nb-select" style="margin-bottom:14px;"></select>
     <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text);cursor:pointer;margin-bottom:18px;">
@@ -8467,7 +8476,7 @@ function deleteInventoryItem() {
 
 <div class="nb-modal-overlay" id="nb-draw-modal">
   <div class="nb-modal">
-    <div class="nb-modal-title">💸 Log an Owner's Draw</div>
+    <div class="nb-modal-title">Log an Owner's Draw</div>
     <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">An owner's draw is money transferred from the business to your personal account. It is NOT an expense — it reduces your equity.</div>
     <label class="nb-label">Date</label>
     <input type="date" id="nb-draw-date" class="nb-input">
@@ -8574,7 +8583,7 @@ function deleteInventoryItem() {
       $('nb-stat-expenses').querySelector('.nb-stat-value').textContent = fmt(sum.totalExpenses);
       const profitEl = $('nb-stat-profit').querySelector('.nb-stat-value');
       profitEl.textContent = fmt(sum.netProfit);
-      profitEl.style.color = sum.netProfit >= 0 ? '#2ecc71' : '#e74c3c';
+      profitEl.style.color = sum.netProfit >= 0 ? '#2f7d5b' : '#b3402f';
       $('nb-stat-tax').querySelector('.nb-stat-value').textContent = fmt(sum.estimatedTaxOwed);
       $('nb-stat-mileage').querySelector('.nb-stat-value').textContent = fmt(sum.mileageDeduction);
       $('nb-stat-taxpaid').querySelector('.nb-stat-value').textContent = fmt(sum.taxPaid);
@@ -8596,7 +8605,7 @@ function deleteInventoryItem() {
             <div style="font-size:0.82rem;font-weight:600;color:var(--text);">${t.vendor||t.category}</div>
             <div style="font-size:0.7rem;color:var(--text-muted);">${fmtDate(t.date)} · ${t.category}</div>
           </div>
-          <div style="font-weight:700;font-size:0.88rem;color:${t.type==='income'?'#2ecc71':'#e74c3c'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</div>
+          <div style="font-weight:700;font-size:0.88rem;color:${t.type==='income'?'#2f7d5b':'#b3402f'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</div>
         </div>`).join('') : '<div style="color:var(--text-muted);font-size:0.8rem;padding:12px 0;">No transactions yet</div>';
     } catch(e) { console.error('NB dashboard error:', e); }
   };
@@ -8606,12 +8615,12 @@ function deleteInventoryItem() {
     const r = await fetch('/api/nb/accounts').then(r=>r.json());
     _nbAccounts = r;
     const list = $('nb-accounts-list');
-    const icons = {checking:'🏦',savings:'💰',credit_card:'💳',cash:'💵'};
+    
     list.innerHTML = r.length ? r.map(a=>`
       <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:18px 20px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
           <div>
-            <div style="font-size:1rem;font-weight:700;color:var(--text);">${icons[a.type]||'🏦'} ${a.name}</div>
+            <div style="font-size:1rem;font-weight:700;color:var(--text);">${a.name}</div>
             <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${a.institution}${a.last4?' ····'+a.last4:''}</div>
           </div>
           <button onclick="nbDeleteAccount('${a.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:0.8rem;">✕</button>
@@ -8695,7 +8704,7 @@ function deleteInventoryItem() {
     nbCloseModal('nb-batch-assign-modal');
     nbLoadTransactions();
     nbLoadDashboard();
-    alert(`✅ Updated ${updated} transaction${updated!==1?'s':''} → ${dealName.split(',')[0]}`);
+    alert(`✓ Updated ${updated} transaction${updated!==1?'s':''} → ${dealName.split(',')[0]}`);
   };
 
   // Update preview when dropdown or checkbox changes
@@ -8767,7 +8776,7 @@ function deleteInventoryItem() {
   window.nbToggleTxnView = function() {
     _nbTxnCategoryView = !_nbTxnCategoryView;
     const btn = $('nb-txn-view-toggle');
-    if(btn) btn.textContent = _nbTxnCategoryView ? '☰ List View' : '📊 Category View';
+    if(btn) btn.textContent = _nbTxnCategoryView ? 'List View' : 'Category View';
     nbLoadTransactions();
   };
 
@@ -8806,7 +8815,7 @@ function deleteInventoryItem() {
                 </div>
                 <div style="color:var(--text-muted);white-space:nowrap;">${t.date||''}</div>
                 <div style="color:var(--danger);font-weight:600;white-space:nowrap;">${fmtC(t.amount)}</div>
-                <button onclick="nbEditTxn(${JSON.stringify(t).replace(/"/g,'&quot;')})" style="padding:3px 10px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.7rem;cursor:pointer;">✏️</button>
+                <button onclick="nbEditTxn(${JSON.stringify(t).replace(/"/g,'&quot;')})" style="padding:3px 10px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.7rem;cursor:pointer;">Edit</button>
               </div>
             `).join('')}
             <div style="padding:10px 16px;display:flex;justify-content:flex-end;background:rgba(212,175,55,0.04);">
@@ -8855,11 +8864,11 @@ function deleteInventoryItem() {
         <td class="nb-td"><span style="font-size:0.72rem;background:rgba(255,255,255,0.06);padding:2px 7px;border-radius:10px;">${escHtml(t.category)}</span></td>
         <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${t.deal_id?escHtml(dealMap[t.deal_id]||'—'):'—'}</td>
         <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${escHtml(acctMap[t.account_id]||'—')}</td>
-        <td class="nb-td"><span style="font-size:0.7rem;color:${t.type==='income'?'#2ecc71':'#e74c3c'};">${t.type}</span></td>
-        <td class="nb-td" style="text-align:right;font-weight:700;color:${t.type==='income'?'#2ecc71':'#e74c3c'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td>
+        <td class="nb-td"><span style="font-size:0.7rem;color:${t.type==='income'?'#2f7d5b':'#b3402f'};">${t.type}</span></td>
+        <td class="nb-td" style="text-align:right;font-weight:700;color:${t.type==='income'?'#2f7d5b':'#b3402f'};">${t.type==='income'?'+':'−'}${fmt(t.amount)}</td>
         <td class="nb-td" style="text-align:right;">
           <button onclick="nbEditTxn(${JSON.stringify(t).replace(/"/g,'&quot;')})" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;">Edit</button>
-          <button onclick="nbDeleteTxn('${t.id}')" style="background:transparent;border:1px solid rgba(231,76,60,0.3);color:#e74c3c;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;margin-left:4px;">Del</button>
+          <button onclick="nbDeleteTxn('${t.id}')" style="background:transparent;border:1px solid rgba(179,64,47,0.3);color:#b3402f;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;margin-left:4px;">Del</button>
         </td>
       </tr>`).join(''):'<tr><td colspan="8" class="nb-td" style="text-align:center;color:var(--text-muted);padding:24px;">No transactions found</td></tr>';
   };
@@ -8892,7 +8901,7 @@ function deleteInventoryItem() {
       const existing=$('nb-txn-existing-receipt');
       if(existing){
         existing.innerHTML=t.receipt_url
-          ?`<div style="margin-top:6px;"><a href="${t.receipt_url}" target="_blank" style="color:var(--gold);font-size:0.78rem;">📎 View current receipt</a></div>`
+          ?`<div style="margin-top:6px;"><a href="${t.receipt_url}" target="_blank" style="color:var(--gold);font-size:0.78rem;">View current receipt</a></div>`
           :'<div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">No receipt attached yet</div>';
       }
     }
@@ -8937,25 +8946,25 @@ function deleteInventoryItem() {
       const totalDraws=dealTxns.filter(nbIsDraw).reduce((s,t)=>s+t.amount,0);
       const totalIncome=dealTxns.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
       const netProfit=d.sale_price?(d.sale_price-d.purchase_price-totalExpenses):null;
-      const statusColor={active:'#2ecc71',closed:'#95a5a6',wholesale:'#3498db'}[d.status]||'#95a5a6';
+      const statusColor={active:'#2f7d5b',closed:'#95a5a6',wholesale:'#4a6fa5'}[d.status]||'#95a5a6';
       return `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
           <div>
-            <div style="font-size:0.95rem;font-weight:700;color:var(--text);">🏠 ${escHtml(d.address)}</div>
+            <div style="font-size:0.95rem;font-weight:700;color:var(--text);">${escHtml(d.address)}</div>
             <div style="margin-top:4px;"><span style="font-size:0.68rem;background:${statusColor}22;color:${statusColor};padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.06em;">${d.status}</span></div>
           </div>
           <div style="display:flex;gap:4px;">
-            <button onclick="nbEditDeal('${d.id}')" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;padding:3px 10px;font-size:0.7rem;">✏️ Edit</button>
+            <button onclick="nbEditDeal('${d.id}')" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;padding:3px 10px;font-size:0.7rem;">Edit</button>
             <button onclick="nbDeleteDeal('${d.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;">✕</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;font-size:0.78rem;">
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Purchase Price</div><div style="color:var(--text);font-weight:600;">${fmt(d.purchase_price)}</div></div>
-          <div><div style="color:var(--text-muted);margin-bottom:2px;">Total Expenses</div><div style="color:#e74c3c;font-weight:600;">${fmt(totalExpenses)}</div></div>
+          <div><div style="color:var(--text-muted);margin-bottom:2px;">Total Expenses</div><div style="color:#b3402f;font-weight:600;">${fmt(totalExpenses)}</div></div>
           ${totalDraws?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Owner's Draws (not an expense)</div><div style="color:var(--text);font-weight:600;">${fmt(totalDraws)}</div></div>`:''}
           <div><div style="color:var(--text-muted);margin-bottom:2px;">Total Invested</div><div style="color:var(--text);font-weight:600;">${fmt(d.purchase_price+totalExpenses)}</div></div>
-          ${d.sale_price?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Sale Price</div><div style="color:#2ecc71;font-weight:600;">${fmt(d.sale_price)}</div></div>`:''}
-          ${netProfit!=null?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Net Profit</div><div style="color:${netProfit>=0?'#2ecc71':'#e74c3c'};font-weight:700;">${fmt(netProfit)}</div></div>`:''}
+          ${d.sale_price?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Sale Price</div><div style="color:#2f7d5b;font-weight:600;">${fmt(d.sale_price)}</div></div>`:''}
+          ${netProfit!=null?`<div><div style="color:var(--text-muted);margin-bottom:2px;">Net Profit</div><div style="color:${netProfit>=0?'#2f7d5b':'#b3402f'};font-weight:700;">${fmt(netProfit)}</div></div>`:''}
         </div>
         <div style="margin-top:12px;font-size:0.72rem;color:var(--text-muted);">${dealTxns.length} transaction${dealTxns.length!==1?'s':''} logged</div>
       </div>`;
@@ -9023,7 +9032,7 @@ function deleteInventoryItem() {
         <td class="nb-td" style="font-size:0.75rem;color:var(--text-muted);">${r.deal_id?(dealMap[r.deal_id]||'—'):'—'}</td>
         <td class="nb-td" style="text-align:right;font-weight:600;">${r.miles.toFixed(1)}</td>
         <td class="nb-td" style="text-align:right;color:var(--gold);font-weight:600;">${fmt(r.miles*r.rate)}</td>
-        <td class="nb-td"><button onclick="nbDeleteMileage('${r.id}')" style="background:transparent;border:1px solid rgba(231,76,60,0.3);color:#e74c3c;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;">Del</button></td>
+        <td class="nb-td"><button onclick="nbDeleteMileage('${r.id}')" style="background:transparent;border:1px solid rgba(179,64,47,0.3);color:#b3402f;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;">Del</button></td>
       </tr>`).join(''):'<tr><td colspan="8" class="nb-td" style="text-align:center;color:var(--text-muted);padding:20px;">No trips logged yet</td></tr>';
   };
 
@@ -9072,13 +9081,13 @@ function deleteInventoryItem() {
       return `<div style="background:var(--card-bg);border:1px solid ${needs1099?'rgba(212,175,55,0.5)':'var(--border)'};border-radius:8px;padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
           <div>
-            <div style="font-weight:700;font-size:0.88rem;color:var(--text);">👷 ${escHtml(v.name)}</div>
+            <div style="font-weight:700;font-size:0.88rem;color:var(--text);">${escHtml(v.name)}</div>
             ${v.company?`<div style="font-size:0.72rem;color:var(--text-muted);">${escHtml(v.company)}</div>`:''}
           </div>
           <button onclick="nbDeleteVendor('${v.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;">✕</button>
         </div>
-        ${needs1099?`<div style="font-size:0.7rem;background:rgba(212,175,55,0.12);color:var(--gold);padding:4px 10px;border-radius:4px;margin-bottom:8px;">⚠️ 1099-NEC Required — ${fmt(paid)} paid YTD</div>`:''}
-        <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.8;">${v.phone?`📞 ${escHtml(v.phone)}<br>`:''}${v.email?`✉️ ${escHtml(v.email)}<br>`:''}${v.ein_ssn?`EIN/SSN: ${escHtml(v.ein_ssn)}`:''}
+        ${needs1099?`<div style="font-size:0.7rem;background:rgba(212,175,55,0.12);color:var(--gold);padding:4px 10px;border-radius:4px;margin-bottom:8px;">⚠ 1099-NEC Required — ${fmt(paid)} paid YTD</div>`:''}
+        <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.8;">${v.phone?`${escHtml(v.phone)}<br>`:''}${v.email?`${escHtml(v.email)}<br>`:''}${v.ein_ssn?`EIN/SSN: ${escHtml(v.ein_ssn)}`:''}
         <br>Total paid: <strong style="color:var(--text);">${fmt(paid)}</strong></div>
       </div>`;
     }).join(''):'<div style="color:var(--text-muted);font-size:0.82rem;">No vendors yet</div>';
@@ -9128,8 +9137,8 @@ function deleteInventoryItem() {
       return `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:18px;">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">${q.label}</div>
         <div style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:4px;">${fmt(estQ)} est.</div>
-        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Due: <span style="color:${due?'#e74c3c':'var(--text)'};">${q.due} ${dueYear}</span></div>
-        <div style="font-size:0.78rem;">Paid: <strong style="color:${paid>=estQ?'#2ecc71':'#e74c3c'};">${fmt(paid)}</strong></div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Due: <span style="color:${due?'#b3402f':'var(--text)'};">${q.due} ${dueYear}</span></div>
+        <div style="font-size:0.78rem;">Paid: <strong style="color:${paid>=estQ?'#2f7d5b':'#b3402f'};">${fmt(paid)}</strong></div>
       </div>`;
     }).join('');
     const yearPayments=payments.filter(p=>p.year===year);
@@ -9139,7 +9148,7 @@ function deleteInventoryItem() {
           <div style="font-size:0.82rem;font-weight:600;color:var(--text);">${p.quarter} ${p.year} — ${fmt(p.amount)}</div>
           <div style="font-size:0.7rem;color:var(--text-muted);">${fmtDate(p.payment_date)}${p.confirmation?' · Conf: '+p.confirmation:''}</div>
         </div>
-        <button onclick="nbDeleteTaxPayment('${p.id}')" style="background:transparent;border:1px solid rgba(231,76,60,0.3);color:#e74c3c;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;">Del</button>
+        <button onclick="nbDeleteTaxPayment('${p.id}')" style="background:transparent;border:1px solid rgba(179,64,47,0.3);color:#b3402f;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:0.7rem;">Del</button>
       </div>`).join(''):'<div style="color:var(--text-muted);font-size:0.8rem;padding:12px 0;">No IRS payments logged yet for '+year+'</div>';
   };
 
@@ -9180,7 +9189,7 @@ function deleteInventoryItem() {
     await fetch('/api/nb/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:$('nb-draw-date').value,account_id:$('nb-draw-account').value,vendor:'Owner Draw',category:"Owner's Draw",amount,type:'expense',description:$('nb-draw-notes').value,tax_deductible:0})});
     nbCloseModal('nb-draw-modal');
     nbLoadDashboard();
-    alert('✅ Draw logged successfully!');
+    alert('✓ Draw logged successfully!');
   };
 
   // ── Reports ──────────────────────────────────────────────────
@@ -9244,9 +9253,9 @@ function deleteInventoryItem() {
       const a = document.createElement('a');
       a.href = url; a.download = `novabooks_cpa_packet_${year}.csv`; a.click();
       URL.revokeObjectURL(url);
-      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">✅ <strong>CPA Packet — ${year}</strong> downloaded successfully!</div>`;
+      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(47,125,91,0.1);border:1px solid rgba(47,125,91,0.3);border-radius:6px;font-size:0.82rem;color:#2f7d5b;">✓ <strong>CPA Packet — ${year}</strong> downloaded successfully!</div>`;
     } catch (e) {
-      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(224,82,82,0.1);border:1px solid rgba(224,82,82,0.3);border-radius:6px;font-size:0.82rem;color:#e05252;">❌ CPA packet failed: ${e.message}</div>`;
+      $('nb-report-output').innerHTML = `<div style="padding:14px 18px;background:rgba(179,64,47,0.1);border:1px solid rgba(179,64,47,0.3);border-radius:6px;font-size:0.82rem;color:#b3402f;">✕ CPA packet failed: ${e.message}</div>`;
     }
   };
 
@@ -9302,29 +9311,29 @@ function deleteInventoryItem() {
     const a=document.createElement('a');
     a.href=url;a.download=`novabooks_${type}_${year}.csv`;a.click();
     URL.revokeObjectURL(url);
-    $('nb-report-output').innerHTML=`<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">✅ <strong>${title}</strong> downloaded successfully!</div>`;
+    $('nb-report-output').innerHTML=`<div style="padding:14px 18px;background:rgba(47,125,91,0.1);border:1px solid rgba(47,125,91,0.3);border-radius:6px;font-size:0.82rem;color:#2f7d5b;">✓ <strong>${title}</strong> downloaded successfully!</div>`;
   };
 
   // ── Sync Now ─────────────────────────────────────────────────
   window.nbSyncNow = async function() {
     const btn=$('nb-sync-btn');
-    btn.textContent='⏳ Syncing...';btn.disabled=true;
+    btn.textContent='Syncing...';btn.disabled=true;
     try {
       const r=await fetch('/api/nb/sync',{method:'POST'}).then(r=>r.json());
       $('nb-sync-status').textContent=`Last sync: ${new Date().toLocaleString('en-US',{timeZone:'America/Phoenix'})} MST — ${r.imported} imported, ${r.skipped} skipped`;
-      $('nb-sync-status').style.color=r.imported>0?'#2ecc71':'var(--text-muted)';
+      $('nb-sync-status').style.color=r.imported>0?'#2f7d5b':'var(--text-muted)';
       nbLoadSyncLog();
       if(r.imported>0){nbLoadDashboard();}
-      alert(`✅ Sync complete! ${r.imported} new transactions imported.`);
+      alert(`✓ Sync complete! ${r.imported} new transactions imported.`);
     } catch(e){alert('Sync error: '+e.message);}
-    btn.textContent='⚡ Sync Now';btn.disabled=false;
+    btn.textContent='Sync Now';btn.disabled=false;
   };
 
   window.nbSendWeeklyReport = async function() {
     if(!confirm('Send weekly NovaBooks report to novacor.icaz@gmail.com now?')) return;
     try {
       await fetch('/api/nb/send-weekly-report',{method:'POST'});
-      alert('✅ Weekly report sent to novacor.icaz@gmail.com!');
+      alert('✓ Weekly report sent to novacor.icaz@gmail.com!');
     } catch(e){alert('Error: '+e.message);}
   };
 
@@ -9361,7 +9370,7 @@ function deleteInventoryItem() {
     const year=$('nb-report-year').value;
     if(!startDate||!endDate){alert('Please select a date range or use a preset.');return;}
 
-    $('nb-report-output').innerHTML='<div style="color:var(--text-muted);padding:16px 0;font-size:0.82rem;">⏳ Building report...</div>';
+    $('nb-report-output').innerHTML='<div style="color:var(--text-muted);padding:16px 0;font-size:0.82rem;">Building report...</div>';
 
     const includes={
       pl:$('rpt-pl').checked, income:$('rpt-income').checked,
@@ -9430,7 +9439,7 @@ function deleteInventoryItem() {
       const a=document.createElement('a');
       a.href=url;a.download=`novabooks_report_${startDate}_${endDate}.csv`;a.click();
       URL.revokeObjectURL(url);
-      $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">✅ CSV downloaded successfully!</div>';
+      $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(47,125,91,0.1);border:1px solid rgba(47,125,91,0.3);border-radius:6px;font-size:0.82rem;color:#2f7d5b;">✓ CSV downloaded successfully!</div>';
       return;
     }
 
@@ -9448,10 +9457,10 @@ function deleteInventoryItem() {
         <td style="${tdStyle}">${escHtml(d.address)}</td>
         <td style="${tdStyle}text-transform:capitalize;">${d.status}</td>
         <td style="${tdStyle}text-align:right;">${fmt(d.purchase_price)}</td>
-        <td style="${tdStyle}text-align:right;color:#e74c3c;">${fmt(dExp)}</td>
+        <td style="${tdStyle}text-align:right;color:#b3402f;">${fmt(dExp)}</td>
         <td style="${tdStyle}text-align:right;">${fmt(d.purchase_price+dExp)}</td>
-        <td style="${tdStyle}text-align:right;color:#27ae60;">${d.sale_price?fmt(d.sale_price):'—'}</td>
-        <td style="${tdStyle}text-align:right;font-weight:700;color:${profit!=null?(profit>=0?'#27ae60':'#e74c3c'):'#666'};">${profit!=null?fmt(profit):'Active'}</td>
+        <td style="${tdStyle}text-align:right;color:#2f7d5b;">${d.sale_price?fmt(d.sale_price):'—'}</td>
+        <td style="${tdStyle}text-align:right;font-weight:700;color:${profit!=null?(profit>=0?'#2f7d5b':'#b3402f'):'#666'};">${profit!=null?fmt(profit):'Active'}</td>
       </tr>`;}).join('');
 
     const mileageRows=mileage.map(r=>`<tr>
@@ -9460,7 +9469,7 @@ function deleteInventoryItem() {
       <td style="${tdStyle}">${r.to_location}</td>
       <td style="${tdStyle}">${r.purpose}</td>
       <td style="${tdStyle}text-align:right;">${r.miles.toFixed(1)}</td>
-      <td style="${tdStyle}text-align:right;color:#3498db;">${fmt(r.miles*r.rate)}</td>
+      <td style="${tdStyle}text-align:right;color:#4a6fa5;">${fmt(r.miles*r.rate)}</td>
     </tr>`).join('');
 
     const qTaxPaid=taxPayments.filter(p=>p.year==year).reduce((s,p)=>s+p.amount,0);
@@ -9606,12 +9615,12 @@ function deleteInventoryItem() {
       win.document.close();
       win.focus();
       setTimeout(()=>win.print(),500);
-      $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">✅ Report opened in new window — use Print to save as PDF or print!</div>';
+      $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(47,125,91,0.1);border:1px solid rgba(47,125,91,0.3);border-radius:6px;font-size:0.82rem;color:#2f7d5b;">✓ Report opened in new window — use Print to save as PDF or print!</div>';
     } else if(outputType==='email'){
       try{
         await fetch('/api/google/gmail/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:'novacor.icaz@gmail.com',subject:`NovaBooks Report - Novacor LLC | ${periodLabel}`,body:reportHTML})});
         alert('Report emailed to novacor.icaz@gmail.com!');
-        $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.3);border-radius:6px;font-size:0.82rem;color:#2ecc71;">Report emailed to novacor.icaz@gmail.com!</div>';
+        $('nb-report-output').innerHTML='<div style="padding:14px 18px;background:rgba(47,125,91,0.1);border:1px solid rgba(47,125,91,0.3);border-radius:6px;font-size:0.82rem;color:#2f7d5b;">Report emailed to novacor.icaz@gmail.com!</div>';
       }catch(e){alert('Email error: '+e.message);}
     }
   };
@@ -9691,15 +9700,15 @@ function deleteInventoryItem() {
 
     // Build preview modal HTML
     const rows = previewItems.map(p=>`
-      <tr style="background:${p.isDupe?'rgba(231,76,60,0.08)':p.needsReview?'rgba(212,175,55,0.08)':'transparent'}">
+      <tr style="background:${p.isDupe?'rgba(179,64,47,0.08)':p.needsReview?'rgba(212,175,55,0.08)':'transparent'}">
         <td style="padding:8px 10px;"><input type="checkbox" id="imp-chk-${p.i}" ${p.isDupe?'':'checked'} style="accent-color:var(--gold);"></td>
         <td style="padding:8px 10px;font-size:0.78rem;color:var(--text);">${p.exp.desc||p.exp.description||p.exp.category||'Expense'}</td>
         <td style="padding:8px 10px;font-size:0.78rem;color:var(--text);">${p.date}</td>
         <td style="padding:8px 10px;font-size:0.78rem;font-weight:600;color:var(--text);">${p.amount.toFixed(2)}</td>
-        <td style="padding:8px 10px;font-size:0.72rem;color:${p.needsReview?'#e74c3c':'var(--text-muted)'};">${p.cat||'—'}</td>
+        <td style="padding:8px 10px;font-size:0.72rem;color:${p.needsReview?'#b3402f':'var(--text-muted)'};">${p.cat||'—'}</td>
         <td style="padding:8px 10px;font-size:0.7rem;">
-          ${p.isDupe ? '<span style="color:#e74c3c;">\u26a0\ufe0f Possible duplicate</span>' : ''}
-          ${p.needsReview ? '<span style="color:#e74c3c;font-size:0.7rem;">\u26a0\ufe0f No IRS Category \u2014 set in deal first</span>' : '<span style="color:#2ecc71;font-size:0.7rem;">\u2713</span>'}
+          ${p.isDupe ? '<span style="color:#b3402f;">\u26a0\ufe0f Possible duplicate</span>' : ''}
+          ${p.needsReview ? '<span style="color:#b3402f;font-size:0.7rem;">\u26a0\ufe0f No IRS Category \u2014 set in deal first</span>' : '<span style="color:#2f7d5b;font-size:0.7rem;">\u2713</span>'}
         </td>
       </tr>`).join('');
 
@@ -9713,7 +9722,7 @@ function deleteInventoryItem() {
     }
     const itemsJson = JSON.stringify(previewItems).replace(/\\/g,'\\\\').replace(/`/g,'\\`');
     previewModal.innerHTML = `
-      <div style="background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px;width:90%;max-width:780px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.7);">
+      <div style="background:#0a1628;border:1px solid var(--border);border-radius:12px;padding:28px;width:90%;max-width:780px;max-height:80vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,0.5);">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Import Preview \u2014 ${deal.address}</div>
         <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:20px;">Review expenses below. Uncheck any duplicates before importing.</div>
         <table style="width:100%;border-collapse:collapse;">
@@ -9846,7 +9855,7 @@ function deleteInventoryItem() {
       imported++;
     }
 
-    alert(`Import complete!\n✅ ${imported} imported\n⏭ ${skipped} skipped (duplicates)`);
+    alert(`Import complete!\n✓ ${imported} imported\n${skipped} skipped (duplicates)`);
     nbLoadDeals();
     nbLoadDashboard();
   };
@@ -9871,7 +9880,7 @@ function deleteInventoryItem() {
       el.innerHTML = Object.entries(grouped).sort((a,b)=>b[0].localeCompare(a[0])).map(([date, items])=>`
         <div style="margin-bottom:14px;">
           <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">
-            📅 ${new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+            ${new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             ${items.map(b=>{
@@ -9882,32 +9891,32 @@ function deleteInventoryItem() {
                   <div style="font-size:0.78rem;color:var(--text);font-weight:600;">${name}</div>
                   <div style="font-size:0.68rem;color:var(--text-muted);">${sizeKB} KB</div>
                 </div>
-                <button onclick="nbRestoreBackup('${b.key}','${name}')" style="padding:4px 10px;background:transparent;border:1px solid rgba(231,76,60,0.4);border-radius:4px;color:#e74c3c;font-size:0.68rem;cursor:pointer;white-space:nowrap;">⚠️ Restore</button>
+                <button onclick="nbRestoreBackup('${b.key}','${name}')" style="padding:4px 10px;background:transparent;border:1px solid rgba(179,64,47,0.4);border-radius:4px;color:#b3402f;font-size:0.68rem;cursor:pointer;white-space:nowrap;">⚠ Restore</button>
               </div>`;
             }).join('')}
           </div>
         </div>`).join('');
     } catch(e) {
       const el = document.getElementById('nb-backup-list');
-      if(el) el.innerHTML = '<div style="color:#e74c3c;">Error loading backups: '+e.message+'</div>';
+      if(el) el.innerHTML = '<div style="color:#b3402f;">Error loading backups: '+e.message+'</div>';
     }
   };
 
   window.nbRunManualBackup = async function() {
     const btn = document.querySelector('[onclick="nbRunManualBackup()"]');
-    if(btn) { btn.textContent='⏳ Backing up...'; btn.disabled=true; }
+    if(btn) { btn.textContent='Backing up...'; btn.disabled=true; }
     try {
       await fetch('/api/nb/sync', {method:'POST'});
-      alert('✅ Backup complete! All data saved.');
+      alert('✓ Backup complete! All data saved.');
       nbLoadBackups();
     } catch(e) {
       alert('Backup error: '+e.message);
     }
-    if(btn) { btn.textContent='💾 Backup Now'; btn.disabled=false; }
+    if(btn) { btn.textContent='Backup Now'; btn.disabled=false; }
   };
 
   window.nbRestoreBackup = async function(backupKey, name) {
-    if(!confirm(`⚠️ RESTORE WARNING\n\nThis will overwrite your current "${name}" data with the backup from ${backupKey.slice(-10)}.\n\nThis cannot be undone. Are you absolutely sure?`)) return;
+    if(!confirm(`⚠ RESTORE WARNING\n\nThis will overwrite your current "${name}" data with the backup from ${backupKey.slice(-10)}.\n\nThis cannot be undone. Are you absolutely sure?`)) return;
     if(!confirm(`Second confirmation — restore "${name}" from backup?\n\nClick OK to proceed.`)) return;
     try {
       const r = await fetch('/api/nb/restore', {
@@ -9917,7 +9926,7 @@ function deleteInventoryItem() {
       });
       const data = await r.json();
       if(data.ok) {
-        alert(`✅ Restored successfully!\n\n${data.restored} has been restored from ${data.from}\n\nRefresh the page to see your restored data.`);
+        alert(`✓ Restored successfully!\n\n${data.restored} has been restored from ${data.from}\n\nRefresh the page to see your restored data.`);
       } else {
         alert('Restore failed: ' + (data.error||'Unknown error'));
       }
@@ -9994,7 +10003,7 @@ async function deleteDealPhoto() {
 
   document.getElementById('deal-detail-hero').innerHTML = '<span>No photo uploaded</span>';
   updateDealPhotoActions(false);
-  toast('🗑️ Photo deleted');
+  toast('Photo deleted');
 }
 
 var _cropperInstance = null;
@@ -10051,7 +10060,7 @@ async function saveDealCrop() {
   hero.innerHTML = `<img src="${dataUrl}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
   updateDealPhotoActions(true);
   closeCropModal();
-  toast('📸 Photo saved!');
+  toast('Photo saved!');
 }
 
 </script>
@@ -10060,7 +10069,7 @@ async function saveDealCrop() {
 <div class="modal-overlay hidden" id="modal-photo-crop" style="z-index:9999;">
   <div class="modal" style="max-width:820px;width:96vw;">
     <div class="modal-header">
-      <div class="modal-title">✂️ Crop Photo (16:9)</div>
+      <div class="modal-title">Crop Photo (16:9)</div>
       <button class="modal-close" onclick="closeCropModal()">✕</button>
     </div>
     <div style="background:#000;padding:8px;max-height:58vh;overflow:hidden;display:flex;align-items:center;justify-content:center;">
