@@ -120,15 +120,6 @@ body {
 }
 .page { display: none; }
 .page.active { display: block; }
-#page-conversionlab.active {
-  display: flex;
-  position: fixed;
-  top: 64px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 100;
-}
 
 /* ── COMMON COMPONENTS ── */
 .page-header {
@@ -1113,7 +1104,6 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="switchPage('dashboard')">Dashboard</button>
     <button class="nav-tab" onclick="switchPage('qualefi')">Qual-Efi</button>
-    <button class="nav-tab" onclick="switchPage('conversionlab')">Conversion-Lab</button>
     <button class="nav-tab" onclick="switchPage('closed')">Closed</button>
     <button class="nav-tab" onclick="switchPage('novabooks')">Novabooks</button>
     <button class="nav-tab" onclick="switchPage('information')">Information</button>
@@ -1521,7 +1511,6 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
       <div class="quick-link-btn" onclick="switchPage('information')"><span class="quick-link-icon">🏛️</span> Novacor Info</div>
       <div class="quick-link-btn" onclick="switchPage('novabooks')"><span class="quick-link-icon">📒</span> Novabooks</div>
       <div class="quick-link-btn" onclick="switchPage('qualefi')"><span class="quick-link-icon">📊</span> Qual-Efi</div>
-      <div class="quick-link-btn" onclick="switchPage('conversionlab')"><span class="quick-link-icon">⚗️</span> Conversion-Lab</div>
       <div class="quick-link-btn" onclick="switchPage('closed')"><span class="quick-link-icon">🏆</span> Closed Deals</div>
       <div class="quick-link-btn" onclick="openModal('modal-quote-editor')"><span class="quick-link-icon">💬</span> Edit Quote</div>
     </div>
@@ -3571,11 +3560,6 @@ function switchPage(id) {
   if(id==='signs') renderSigns();
   if(id==='financials') renderFinancials();
   if(id==='inventory') renderInventory();
-  if(id==='conversionlab') {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-  }
   if(id==='information') renderInformation();
 }
 
@@ -6473,36 +6457,6 @@ window.openCrmContactModal = function(contactId) {
       html += `<button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">🔄 Regenerate</button>`;
       lettersContainer.innerHTML = html;
 
-    } else if(c.source === 'conversion_lab') {
-      lettersContainer.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">⏳ Loading letters...</span>';
-      const CLAB_URL = 'https://novacor-conversion-lab.onrender.com';
-      const fetchUrl = c.leadId
-        ? `${CLAB_URL}/api/leads/${c.leadId}`
-        : `${CLAB_URL}/api/leads?limit=200`;
-      fetch(fetchUrl)
-        .then(r=>r.json())
-        .then(data=>{
-          const lead = data.id ? data : data.leads?.find(l=>{
-            const crmStreet = (c.address||'').split(',')[0].toLowerCase().trim();
-            return (l.address||'').toLowerCase().trim() === crmStreet;
-          });
-          window._crmModalLead = lead;
-          let html = '';
-          if(lead?.novacor_letter) {
-            html += `<button onclick="crmViewLetter('novacor')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;">📄 Novacor Letter</button>`;
-          }
-          if(lead?.amy_letter) {
-            html += `<button onclick="crmViewLetter('amy')" style="padding:7px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">📄 Amy Letter</button>`;
-          }
-          html += `<button onclick="crmRegenerateLetters()" style="padding:7px 14px;background:transparent;border:1px solid rgba(201,168,76,0.4);border-radius:4px;color:var(--text-muted);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;margin-left:8px;">🔄 Regenerate</button>`;
-          if(!lead?.novacor_letter && !lead?.amy_letter) {
-            html = `<button onclick="crmRegenerateLetters()" style="padding:8px 18px;background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">✍️ Generate New Letter</button>`;
-          }
-          lettersContainer.innerHTML = html;
-        })
-        .catch(()=>{
-          lettersContainer.innerHTML = `<button onclick="crmRegenerateLetters()" style="padding:8px 18px;background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">✍️ Generate New Letter</button>`;
-        });
     } else {
       lettersContainer.innerHTML = `<button onclick="crmRegenerateLetters()" style="padding:8px 18px;background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">✍️ Generate New Letter</button>`;
     }
@@ -7928,14 +7882,6 @@ function deleteInventoryItem() {
     <button class="btn btn-ghost" onclick="closeModal('modal-calendar-detail')">Close</button>
   </div>
 </div>
-</div>
-
-<div id="page-conversionlab" class="page" style="height:calc(100vh - 64px);flex-direction:column;">
-  <iframe
-    src="https://novacor-conversion-lab.onrender.com"
-    style="flex:1;width:100%;height:100%;border:none;"
-    loading="lazy"
-  ></iframe>
 </div>
 
 <!-- Novabooks Modals -->

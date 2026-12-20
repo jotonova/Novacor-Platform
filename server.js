@@ -201,19 +201,8 @@ app.get('/auth/logout', (req, res) => {
 
 // ── CRM lead import — server-to-server, authenticated via X-Platform-Secret ───
 // Placed before requireAuth so it doesn't need a browser cookie.
-// CORS headers allow the Conversion-Lab origin for both preflight and POST.
-const CRM_ALLOWED_ORIGIN = 'https://novacor-conversion-lab.onrender.com';
-
-function setCrmCors(res) {
-  res.setHeader('Access-Control-Allow-Origin', CRM_ALLOWED_ORIGIN);
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Platform-Secret');
-}
-
-app.options('/api/crm/contacts', (req, res) => {
-  setCrmCors(res);
-  res.sendStatus(204);
-});
+// Same-origin only (Batch 7): the Conversion-Lab CORS allowance was removed
+// when CL was stripped; no cross-origin caller remains.
 
 app.post('/api/generate-letter', requireAuth, async (req, res) => {
   try {
@@ -278,7 +267,6 @@ From: Justin Casanova, local real estate investor, Kingman AZ, Novacor LLC.
 });
 
 app.post('/api/crm/contacts', async (req, res) => {
-  setCrmCors(res);
 
   const secret = process.env.PLATFORM_API_SECRET;
   if (!secret) {
@@ -2356,22 +2344,6 @@ async function nyxNbSummary(year) {
   };
 }
 
-// Proxy a CL ext path — returns null if unreachable or CLAB_API_KEY not set
-async function nyxCallClab(path) {
-  const key = process.env.CLAB_API_KEY;
-  if (!key) return null;
-  try {
-    const r = await fetch(`https://novacor-conversion-lab.onrender.com/api/ext${path}`, {
-      headers: { 'x-api-key': key },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) return null;
-    return await r.json();
-  } catch {
-    return null;
-  }
-}
-
 // Shared rollup used by /weekly-summary and /daily-summary
 async function nyxBuildSummary(days) {
   const now = new Date();
@@ -2401,18 +2373,8 @@ async function nyxBuildSummary(days) {
     .sort((a, b) => b[1] - a[1]).slice(0, 5)
     .reduce((o, [k, v]) => { o[k] = v; return o; }, {});
 
-  // Leads from CL
-  const clabLeads = await nyxCallClab('/leads');
-  let leadsSummary;
-  if (!clabLeads) {
-    leadsSummary = { available: false };
-  } else {
-    const newThisWindow = clabLeads.filter(l => l.added && l.added >= windowStartStr).length;
-    const topScored = [...clabLeads]
-      .sort((a, b) => (b.ai_score || 0) - (a.ai_score || 0)).slice(0, 5)
-      .map(l => ({ id: l.id, address: l.address, ai_score: l.ai_score, status: l.status }));
-    leadsSummary = { available: true, totalLeads: clabLeads.length, newThisWindow, topScored };
-  }
+  // Leads summary retired with Conversion-Lab (Batch 7) — key kept for shape compatibility.
+  const leadsSummary = { available: false };
 
   // Tasks
   const taskR = await db.execute({ sql: "SELECT * FROM tasks WHERE status='pending'", args: [] });
@@ -2478,11 +2440,6 @@ app.get('/api/ext/nyx/manifest', requireNyxKey, (req, res) => {
       { path: '/api/ext/nyx/weekly-summary',    auth: true,  description: 'Aggregated weekly rollup; ?days=7 (default 7)' },
       { path: '/api/ext/nyx/daily-summary',     auth: true,  description: 'Aggregated daily rollup (days=1 variant)' },
       { path: '/api/ext/nyx/where-am-i-behind', auth: true,  description: 'Overdue tasks, stale leads, expense backlog, deals pending action' },
-      { path: '/api/ext/nyx/clab/leads',        auth: true,  description: 'Conversion-Lab leads (proxied)' },
-      { path: '/api/ext/nyx/clab/skiptrace',    auth: true,  description: 'Conversion-Lab skip-traced leads (proxied)' },
-      { path: '/api/ext/nyx/clab/letters',      auth: true,  description: 'Conversion-Lab letter campaigns (proxied)' },
-      { path: '/api/ext/nyx/clab/fello',        auth: true,  description: 'Conversion-Lab Fello-synced leads (proxied)' },
-      { path: '/api/ext/nyx/clab/harvests',     auth: true,  description: 'Conversion-Lab harvest runs (proxied)' },
     ],
   });
 });
@@ -2666,16 +2623,8 @@ app.get('/api/ext/nyx/where-am-i-behind', requireNyxKey, async (req, res) => {
       }
     }
 
-    // Stale leads from CL (Active status, added before window)
-    const clabLeads = await nyxCallClab('/leads');
-    let staleLeads;
-    if (!clabLeads) {
-      staleLeads = { available: false };
-    } else {
-      staleLeads = clabLeads
-        .filter(l => l.status === 'Active' && (!l.added || l.added < windowStartStr))
-        .map(l => ({ id: l.id, address: l.address, ai_score: l.ai_score, added: l.added }));
-    }
+    // Stale-lead check retired with Conversion-Lab (Batch 7) — key kept for shape compatibility.
+    const staleLeads = { available: false };
 
     // Expense backlog — deal expenses with no matching NB transaction (amount ±$0.02, same date)
     const activeDeals = await nyxKvLoad('nc_active_deals', []);
@@ -2725,27 +2674,7 @@ app.get('/api/ext/nyx/where-am-i-behind', requireNyxKey, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// ── Task 11: Conversion-Lab proxy ─────────────────────────────────────────────
-// Pro-Vision calls CL server-to-server using CLAB_API_KEY. Nyx never touches CL directly.
-// CL ext routes: /leads /skiptrace /letters /fello /harvests (confirmed from ext.js)
-
-for (const [slug, clabPath] of [
-  ['leads',     '/leads'],
-  ['skiptrace', '/skiptrace'],
-  ['letters',   '/letters'],
-  ['fello',     '/fello'],
-  ['harvests',  '/harvests'],
-]) {
-  app.get(`/api/ext/nyx/clab/${slug}`, requireNyxKey, async (req, res) => {
-    try {
-      const data = await nyxCallClab(clabPath);
-      if (data === null) return res.status(502).json({ error: 'Conversion-Lab unavailable or CLAB_API_KEY not configured' });
-      res.json(data);
-    } catch (e) { res.status(500).json({ error: e.message }); }
-  });
-}
-
-// ── Weekly Turso backup ───────────────────────────────────────────────────────
+// ── Weekly Turso backup ────────────────────────────────────────
 
 const BACKUP_FOLDER_NAME  = 'Novacor Backups';
 const BACKUP_RETAIN_WEEKS = 8;
