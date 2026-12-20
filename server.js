@@ -472,6 +472,15 @@ function storeVersion(str) {
 //     deal is adopted, never duplicated or re-amounted
 // Deals that were already closed before this bridge existed are NOT touched
 // unless they later transition or are already linked (no silent backfill).
+//
+// Watch List guard (Batch 14): a pipeline deal carries everInvested, which
+// turns true ONLY when the deal enters the Invested status or is created
+// in a non-Watching status, and is never unset. A Watch List property that
+// is archived because someone else bought it keeps everInvested === false
+// forever and is NEVER mirrored here — it was never our deal. A missing
+// flag means a legacy deal that predates the flag; those are treated as
+// everInvested (the pre-Batch-14 behavior), so the guard is exactly:
+// skip when everInvested === false.
 const BRIDGE_CLOSED_STATUSES = new Set(['closed', 'archived']);
 function nbNormAddr(a) { return String(a || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 
@@ -480,6 +489,8 @@ async function bridgeClosedDeals(oldArr, newArr) {
   for (const d of (Array.isArray(newArr) ? newArr : [])) {
     if (!d || !d.id) continue;
     if (!BRIDGE_CLOSED_STATUSES.has(String(d.status || '').toLowerCase())) continue;
+    if (d.everInvested === false) continue; // Watch List guard (Batch 14) — see header note
+
     const old = oldById.get(d.id);
     const transitioned = !old || !BRIDGE_CLOSED_STATUSES.has(String(old.status || '').toLowerCase());
 

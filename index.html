@@ -180,6 +180,7 @@ body {
 .badge-active { background: rgba(58,143,214,0.15); color: #4a6fa5; border: 1px solid rgba(58,143,214,0.3); }
 .badge-pending { background: rgba(201,168,76,0.15); color: #c9a84c; border: 1px solid rgba(201,168,76,0.3); }
 .badge-closed { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+.badge-watching { background: rgba(74,111,165,0.15); color: #7e9cc4; border: 1px solid rgba(74,111,165,0.35); }
 .badge-deployed { background: rgba(47,125,91,0.15); color: #2f7d5b; border: 1px solid rgba(47,125,91,0.3); }
 .badge-not-deployed { background: rgba(184,196,212,0.1); color: var(--silver); border: 1px solid rgba(184,196,212,0.2); }
 
@@ -1509,6 +1510,18 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <button class="btn btn-gold" onclick="openModal('modal-new-deal')">+ New Deal</button>
       </div>
       <div class="deal-cards-grid" id="active-deals-grid"></div>
+
+      <!-- Watch List (Batch 14): properties being watched, not yet deals.
+           Watching → Invested moves a card up into the Investment Panel;
+           Watching → Archived retires it to the Closed section. -->
+      <div class="investment-panel-header" style="margin-top:30px;">
+        <div>
+          <div class="section-label">Watch List</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Properties being watched — not yet deals</div>
+        </div>
+        <button class="btn btn-gold" onclick="openNewDealWatch()">+ Add to Watch List</button>
+      </div>
+      <div class="deal-cards-grid" id="watch-list-grid"></div>
     </div>
 
     <div class="dashboard-right">
@@ -2613,7 +2626,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="form-group"><label>Property Address</label><input type="text" id="nd-address" placeholder="4455 Roosevelt Ave, Kingman AZ"></div>
   <div class="form-row form-row-2">
     <div class="form-group"><label>Status</label>
-      <select id="nd-status"><option>Pending</option><option>Invested</option><option>Closed</option><option>Archived</option></select>
+      <select id="nd-status"><option>Pending</option><option>Invested</option><option>Watching</option><option>Closed</option><option>Archived</option></select>
     </div>
     <div class="form-group"><label>COE Date</label><input type="date" id="nd-coe"></div>
   </div>
@@ -2646,6 +2659,16 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   </div>
   <div class="form-group"><label>List Date</label><input type="date" id="nd-list"></div>
   <div class="form-group"><label>IEF / Deal File Link</label><input type="text" id="nd-ief" placeholder="https://1drive.com/..."></div>
+  <div class="section-label" style="margin-top:4px;">Watch Details (optional)</div>
+  <div class="form-row form-row-2">
+    <div class="form-group"><label>Listing URL</label><input type="text" id="nd-listing" placeholder="https://www.zillow.com/..."></div>
+    <div class="form-group"><label>Source</label><input type="text" id="nd-source" placeholder="MLS, Zillow, drive-by..."></div>
+  </div>
+  <div class="form-row form-row-3">
+    <div class="form-group"><label>Beds</label><input type="number" id="nd-beds" min="0" step="any" placeholder="3"></div>
+    <div class="form-group"><label>Baths</label><input type="number" id="nd-baths" min="0" step="any" placeholder="2"></div>
+    <div class="form-group"><label>Sq Ft</label><input type="number" id="nd-sqft" min="0" step="any" placeholder="1200"></div>
+  </div>
   <div class="form-group"><label>Notes</label><textarea id="nd-notes" rows="3" placeholder="Initial thoughts, deal source, red flags..."></textarea></div>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-gold" onclick="saveDeal()">Add Deal</button>
@@ -3586,7 +3609,9 @@ function renderDashboard() {
   // pipeline's own tally; the YTD money boxes below come from Novabooks.
   const closedWithSales = allDeals.filter(d => {
     const s = (d.status || '').toLowerCase();
-    return (s === 'archived' || s === 'closed') && (parseFloat(d.soldPrice ?? d.sale) || 0) > 0;
+    // everInvested === false marks a Watch List property that was archived
+    // because someone else bought it — its numbers are not our profit.
+    return (s === 'archived' || s === 'closed') && d.everInvested !== false && (parseFloat(d.soldPrice ?? d.sale) || 0) > 0;
   });
   const totalProfit = closedWithSales.reduce((s, d) => {
     const sale = parseFloat(d.soldPrice ?? d.sale) || 0;
@@ -3653,6 +3678,9 @@ function renderDashboard() {
   `;
   loadDealCardPhotos(deals);
 
+  // Watch List panel (Batch 14)
+  renderWatchList(allDeals);
+
   // Renovation Pace strip (Batch 9): every dashboard deal that has a
   // schedule or a reno start date, with the same bar the deal cards show.
   const strip = document.getElementById('reno-pace-strip');
@@ -3671,6 +3699,57 @@ function renderDashboard() {
 
   renderYearlyGoals();
 }
+
+// ── Watch List (Batch 14) ────────────────────────────────────────────────
+// Properties Justin or Marlowe are watching. A watch entry is an ordinary
+// deal record with status 'Watching' in the same store: price is the ASKING
+// price, and it carries listingUrl / beds / baths / sqft / source /
+// dateAdded. It renders only here — never in the Investment Panel, the
+// pace strip, the dashboard counts, or the Yearly Goals — until its status
+// moves to Invested, when it becomes a normal pipeline deal.
+function isWatchingDeal(d) {
+  return (d.status || '').toLowerCase() === 'watching';
+}
+
+function renderWatchList(allDeals) {
+  const grid = document.getElementById('watch-list-grid');
+  if (!grid) return;
+  const watch = (Array.isArray(allDeals) ? allDeals : []).filter(isWatchingDeal);
+  if (!watch.length) {
+    grid.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;grid-column:1/-1;">No properties on the watch list yet.</div>';
+    return;
+  }
+  grid.innerHTML = watch.map(d => `
+    <div class="deal-card" onclick="openDealDetail('${d.id}')">
+      <div class="deal-card-img">
+        ${d.photo
+          ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
+          : d.photoKey
+            ? `<img data-deal-photo="${d.id}" src="" alt="${escHtml(d.address)}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
+            : '<span>No Photo</span>'}
+      </div>
+      <div class="deal-card-body">
+        <div class="deal-card-address">${escHtml(d.address)}</div>
+        <div class="deal-card-meta">
+          <span class="badge badge-watching">● Watching</span>
+          ${d.dtype ? `<span style="font-size:0.72rem;color:var(--text-muted);">${escHtml(d.dtype)}</span>` : ''}
+        </div>
+        <div style="font-size:0.78rem;color:var(--text);margin-top:6px;">Asking: $${fmtNum(d.price ?? d.purchase)}</div>
+        ${(parseFloat(d.arv) || 0) > 0 ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">ARV: $${fmtNum(d.arv)}</div>` : ''}
+        ${d.dateAdded ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Watching since ${d.dateAdded}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  loadDealCardPhotos(watch);
+}
+
+// Opens the New Deal form with the status preset to Watching.
+function openNewDealWatch() {
+  const sel = document.getElementById('nd-status');
+  if (sel) sel.value = 'Watching';
+  openModal('modal-new-deal');
+}
+window.openNewDealWatch = openNewDealWatch;
 
 async function loadDealCardPhotos(deals) {
   for(const d of deals) {
@@ -4130,7 +4209,7 @@ function escHtml(s) {
 function statusClass(s) {
   if(!s) return 'pending';
   const m = {
-    Pending:'pending', Invested:'invested', Closed:'closed', Archived:'closed',
+    Pending:'pending', Invested:'invested', Closed:'closed', Archived:'closed', Watching:'watching',
     // legacy values
     Active:'pending', 'Under Contract':'pending', closed:'closed', active:'pending',
   };
@@ -4139,14 +4218,16 @@ function statusClass(s) {
 // Normalize stored status to canonical capitalized form
 function normalizeStatus(s) {
   if(!s) return 'Pending';
-  const m = {'pending':'Pending','invested':'Invested','closed':'Closed','archived':'Archived',
+  const m = {'pending':'Pending','invested':'Invested','closed':'Closed','archived':'Archived','watching':'Watching',
               'active':'Pending','under contract':'Pending'};
   return m[s.toLowerCase()] || s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() || 'Pending';
 }
-// Returns true if a deal's status belongs on the dashboard (not Archived)
+// Returns true if a deal's status belongs on the dashboard Investment Panel
+// (not Archived, and not Watching — watch properties get their own panel,
+// Batch 14, and must not count as active deals or enter the pace strip)
 function isDashboardDeal(d) {
   const s = (d.status || '').toLowerCase();
-  return s !== 'archived';
+  return s !== 'archived' && s !== 'watching';
 }
 // Returns true if a deal's status belongs on the Closed page
 function isArchivedDeal(d) {
@@ -4184,13 +4265,30 @@ function saveDeal() {
     renoEndDate: document.getElementById('nd-renoend').value,
     listDate: document.getElementById('nd-list').value,
     ief: document.getElementById('nd-ief').value,
+    listingUrl: document.getElementById('nd-listing').value.trim(),
+    source: document.getElementById('nd-source').value.trim(),
+    beds: document.getElementById('nd-beds').value,
+    baths: document.getElementById('nd-baths').value,
+    sqft: document.getElementById('nd-sqft').value,
     notes: document.getElementById('nd-notes').value,
     photo: '',
     photoKey: photoData ? ('deal_photo_' + dealId) : '',
     expenses: [], images: [], sow: [], files: []
   };
   if(!deal.address) { toast('Please enter a property address.'); return; }
-  deal.schedule = buildDealSchedule(deal);
+  // Watch List bookkeeping (Batch 14): a deal created as Watching is not a
+  // project yet — no renovation schedule, and it is stamped everInvested =
+  // false so the Novabooks bridge can never book it if it is later archived
+  // unwatched (someone else bought it). Deals created in any other status
+  // are real deals: everInvested = true from birth.
+  if (isWatchingDeal(deal)) {
+    deal.everInvested = false;
+    deal.dateAdded = new Date().toISOString().slice(0, 10);
+    deal.schedule = { tasks: [] };
+  } else {
+    deal.everInvested = true;
+    deal.schedule = buildDealSchedule(deal);
+  }
   // Save photo separately to keep active_deals lean
   if(photoData) save('deal_photo_' + dealId, photoData);
   const deals = load('active_deals', []);
@@ -4203,7 +4301,7 @@ function saveDeal() {
 }
 
 function clearNewDealForm() {
-  ['nd-address','nd-coe','nd-price','nd-arv','nd-rehab','nd-soldprice','nd-ief','nd-notes','nd-contract','nd-close','nd-renostart','nd-renoend','nd-list'].forEach(id => {
+  ['nd-address','nd-coe','nd-price','nd-arv','nd-rehab','nd-soldprice','nd-ief','nd-notes','nd-contract','nd-close','nd-renostart','nd-renoend','nd-list','nd-listing','nd-source','nd-beds','nd-baths','nd-sqft'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('nd-photo-preview').style.display='none';
@@ -4277,6 +4375,11 @@ async function renderYearlyGoals() {
     byKey.set(key, cur);
   };
   pipeline.forEach(d => {
+    // Watching deals (Batch 14) never count here: their price is an asking
+    // price, not a purchase, and any dates on the record are watch notes,
+    // not acquisitions. If one is bought, its status leaves Watching and
+    // it counts from then on, like any other deal.
+    if ((d.status || '').toLowerCase() === 'watching') return;
     const py = ygYearOf(d.coe) || ygYearOf(d.closeDate) || ygYearOf(d.contractDate);
     const sy = ygYearOf(d.closedDate) || ygYearOf(d.soldYear);
     put('p:' + d.id, { purchaseYears: new Set(py ? [py] : []), saleYears: new Set(sy ? [sy] : []) });
@@ -4291,7 +4394,7 @@ async function renderYearlyGoals() {
     if (rec.purchaseYears.has(year)) acquired++;
     if (rec.purchaseYears.has(year) || rec.saleYears.has(year)) investments++;
   });
-  const held = pipeline.filter(d => { const s = (d.status || '').toLowerCase(); return s !== 'closed' && s !== 'archived'; }).length;
+  const held = pipeline.filter(d => { const s = (d.status || '').toLowerCase(); return s !== 'closed' && s !== 'archived' && s !== 'watching'; }).length;
 
   const actual = { investments, acquired, held, expenditures, income, gross, net };
   const money = k => '$' + Math.round(actual[k]).toLocaleString('en-US');
@@ -4813,12 +4916,18 @@ function openDealDetail(id) {
   const displayRehab = qeVals ? qeVals.rehab : d.rehab;
   const displayPurchase = d.price ?? d.purchase;
   const displaySold = d.soldPrice ?? d.sale;
+  // Watch Details group (Batch 14): shown for Watching deals, and for any
+  // deal that carries watch data (e.g. one that was watched before it was
+  // bought — the history stays visible after it moves to Invested).
+  const showWatchDetails = normalizeStatus(d.status) === 'Watching'
+    || !!(d.listingUrl || d.source || d.dateAdded || (d.beds !== '' && d.beds != null) || (d.baths !== '' && d.baths != null) || (d.sqft !== '' && d.sqft != null));
 
   document.getElementById('deal-detail-fields').innerHTML = `
     <div class="deal-field"><div class="deal-field-label">Status</div><div class="deal-field-value">
       <select id="deal-status-select" onchange="changeDealStatus(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:6px;font-size:0.85rem;cursor:pointer;">
         <option value="Pending"${(normalizeStatus(d.status)==='Pending')?' selected':''}>Pending</option>
         <option value="Invested"${(normalizeStatus(d.status)==='Invested')?' selected':''}>Invested</option>
+        <option value="Watching"${(normalizeStatus(d.status)==='Watching')?' selected':''}>Watching</option>
         <option value="Closed"${(normalizeStatus(d.status)==='Closed')?' selected':''}>Closed</option>
         <option value="Archived"${(normalizeStatus(d.status)==='Archived')?' selected':''}>Archived</option>
       </select>
@@ -4842,6 +4951,32 @@ function openDealDetail(id) {
     </div></div>
     <div class="deal-field"><div class="deal-field-label">Sale Date</div><div class="deal-field-value">${d.sold||d.closedDate||'—'}</div></div>
     ${d.ief ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">IEF Link</div><div class="deal-field-value"><a href="${escHtml(d.ief)}" target="_blank" style="color:var(--blue-bright);">${escHtml(d.ief)}</a></div></div>` : ''}
+    ${showWatchDetails ? `
+    <div class="deal-field" style="grid-column:span 2;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:2px;">
+      <div class="deal-field-label" style="margin:0;">Watch Details</div>
+      <button onclick="editWatchDetails()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
+    </div>
+    ${d.listingUrl ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">Listing Link</div><div class="deal-field-value"><a href="${escHtml(d.listingUrl)}" target="_blank" rel="noopener" style="color:var(--blue-bright);">${escHtml(d.listingUrl)}</a></div></div>` : ''}
+    ${(d.beds !== '' && d.beds != null) ? `<div class="deal-field"><div class="deal-field-label">Beds</div><div class="deal-field-value">${escHtml(String(d.beds))}</div></div>` : ''}
+    ${(d.baths !== '' && d.baths != null) ? `<div class="deal-field"><div class="deal-field-label">Baths</div><div class="deal-field-value">${escHtml(String(d.baths))}</div></div>` : ''}
+    ${(d.sqft !== '' && d.sqft != null) ? `<div class="deal-field"><div class="deal-field-label">Sq Ft</div><div class="deal-field-value">${escHtml(String(d.sqft))}</div></div>` : ''}
+    ${d.source ? `<div class="deal-field"><div class="deal-field-label">Source</div><div class="deal-field-value">${escHtml(d.source)}</div></div>` : ''}
+    ${d.dateAdded ? `<div class="deal-field"><div class="deal-field-label">Date Added</div><div class="deal-field-value">${escHtml(d.dateAdded)}</div></div>` : ''}
+    <div class="deal-field" id="deal-watch-editor" style="grid-column:span 2;display:none;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input id="wd-listing" type="text" placeholder="Listing URL" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="wd-source" type="text" placeholder="Source" style="flex:1;min-width:110px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+          <input id="wd-beds" type="number" min="0" step="any" placeholder="Beds" style="width:80px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+          <input id="wd-baths" type="number" min="0" step="any" placeholder="Baths" style="width:80px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+          <input id="wd-sqft" type="number" min="0" step="any" placeholder="Sq Ft" style="width:90px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="saveWatchDetails()" style="background:var(--gold);border:none;border-radius:4px;color:var(--navy);font-size:0.68rem;padding:4px 12px;cursor:pointer;font-weight:700;">Save</button>
+          <button onclick="cancelWatchDetails()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:4px 10px;cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+    </div>` : ''}
   `;
 
   // Reset sub-tabs
@@ -4898,6 +5033,39 @@ function savePurchasePrice() {
 }
 window.editPurchasePrice = editPurchasePrice;
 window.savePurchasePrice = savePurchasePrice;
+
+// ── Watch Details editor (Batch 14) — same inline-editor pattern as the
+// purchase price editor above.
+function editWatchDetails() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  document.getElementById('wd-listing').value = d.listingUrl || '';
+  document.getElementById('wd-source').value = d.source || '';
+  document.getElementById('wd-beds').value = (d.beds !== '' && d.beds != null) ? d.beds : '';
+  document.getElementById('wd-baths').value = (d.baths !== '' && d.baths != null) ? d.baths : '';
+  document.getElementById('wd-sqft').value = (d.sqft !== '' && d.sqft != null) ? d.sqft : '';
+  document.getElementById('deal-watch-editor').style.display = '';
+}
+function cancelWatchDetails() {
+  document.getElementById('deal-watch-editor').style.display = 'none';
+}
+function saveWatchDetails() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  d.listingUrl = document.getElementById('wd-listing').value.trim();
+  d.source = document.getElementById('wd-source').value.trim();
+  d.beds = document.getElementById('wd-beds').value;
+  d.baths = document.getElementById('wd-baths').value;
+  d.sqft = document.getElementById('wd-sqft').value;
+  save('active_deals', deals);
+  openDealDetail(currentDealId);
+  renderDashboard();
+}
+window.editWatchDetails = editWatchDetails;
+window.cancelWatchDetails = cancelWatchDetails;
+window.saveWatchDetails = saveWatchDetails;
 window.cancelPurchasePrice = cancelPurchasePrice;
 
 function editSoldPrice() {
@@ -4931,6 +5099,29 @@ async function changeDealStatus(newStatus) {
   }
   const d = deals.find(x => x.id === currentDealId);
   if (!d) return;
+  const prevStatus = (d.status || '').toLowerCase();
+  // Watch List transitions (Batch 14). everInvested is the Novabooks bridge
+  // guard: it turns true ONLY when a deal enters Invested (here) or is
+  // created in a non-Watching status (saveDeal), and it is never unset.
+  // Entering Watching stamps dateAdded and — unless the deal is already a
+  // recorded investment (flag true, or it is arriving from Invested /
+  // Closed / Archived, where its history is established) — stamps
+  // everInvested = false, so archiving an unwatched property later can
+  // never mirror it into the books.
+  if (newStatus === 'Watching') {
+    if (!d.dateAdded) d.dateAdded = new Date().toISOString().slice(0, 10);
+    if (d.everInvested !== true && prevStatus !== 'invested' && prevStatus !== 'closed' && prevStatus !== 'archived') {
+      d.everInvested = false;
+    }
+  }
+  if (newStatus === 'Invested') {
+    d.everInvested = true;
+    // Becoming a project: instantiate the renovation schedule from the
+    // template if the deal has no tasks yet (a Watching deal deliberately
+    // starts with an empty schedule — Batch 14 schedule guard).
+    const hasTasks = d.schedule && Array.isArray(d.schedule.tasks) && d.schedule.tasks.length > 0;
+    if (!hasTasks) d.schedule = buildDealSchedule(d);
+  }
   d.status = newStatus;
   // If closing or archiving, stamp closedDate if not already set
   if ((newStatus === 'Archived' || newStatus === 'Closed') && !d.closedDate) {
@@ -5881,6 +6072,7 @@ function openClosedDetail(id) {
         <select id="closed-status-select" onchange="changeArchivedDealStatus(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:6px;font-size:0.85rem;cursor:pointer;">
           <option value="Pending"${normalizeStatus(d.status)==='Pending'?' selected':''}>Pending</option>
           <option value="Invested"${normalizeStatus(d.status)==='Invested'?' selected':''}>Invested</option>
+          <option value="Watching"${normalizeStatus(d.status)==='Watching'?' selected':''}>Watching</option>
           <option value="Closed"${normalizeStatus(d.status)==='Closed'?' selected':''}>Closed</option>
           <option value="Archived"${normalizeStatus(d.status)==='Archived'?' selected':''}>Archived</option>
         </select>
