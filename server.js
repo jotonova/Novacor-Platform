@@ -2777,7 +2777,37 @@ async function runWeeklyBackup(req) {
   const BACKUP_TABLES = ['nb_accounts', 'nb_transactions', 'nb_mileage',
     'nb_vendors', 'nb_tax_payments', 'nb_deals', 'tasks'];
   const jsonSafe = (k, v) => (typeof v === 'bigint' ? Number(v) : v);
-  const result = await db.execute('SELECT key, value FROM kv ORDER BY key');
+  // Page the kv export in bounded chunks keyed on the primary key. A single
+  // whole-table SELECT pulls every receipt/deal-photo blob into one Hrana
+  // response and exhausts its memory — the Dec 21, 2026 weekly run failed
+  // exactly that way (mem_hrana_response) before writing a single line.
+  // backup_* keys (in-table snapshots of data already in this export) and
+  // platform_session_salt (a server secret) are excluded, mirroring the
+  // bulk-load filter in /api/store. Receipts/photos stay in the backup;
+  // they just arrive in pieces.
+  const KV_PAGE_SIZE = 50;
+  const KV_EXCLUDED = ['backup_*', 'platform_session_salt'];
+  const kvLines = [];
+  let kvCount = 0;
+  let lastKey = null;
+  for (;;) {
+    const page = lastKey === null
+      ? await db.execute({
+          sql: "SELECT key, value FROM kv WHERE key NOT LIKE 'backup_%' AND key != 'platform_session_salt' ORDER BY key LIMIT ?",
+          args: [KV_PAGE_SIZE],
+        })
+      : await db.execute({
+          sql: "SELECT key, value FROM kv WHERE key > ? AND key NOT LIKE 'backup_%' AND key != 'platform_session_salt' ORDER BY key LIMIT ?",
+          args: [lastKey, KV_PAGE_SIZE],
+        });
+    if (!page.rows.length) break;
+    for (const r of page.rows) {
+      kvLines.push(JSON.stringify({ key: r.key, value: r.value }, jsonSafe));
+      kvCount++;
+    }
+    lastKey = page.rows[page.rows.length - 1].key;
+    if (page.rows.length < KV_PAGE_SIZE) break;
+  }
   const tableRows = {};
   const tableCounts = {};
   for (const table of BACKUP_TABLES) {
@@ -2796,17 +2826,16 @@ async function runWeeklyBackup(req) {
       format: 'novacor-backup-ndjson',
       version: 2,
       exportedAt: new Date().toISOString(),
-      kvRows: result.rows.length,
+      kvRows: kvCount,
+      kvExcluded: KV_EXCLUDED,
       tableCounts,
-      note: 'Line 1 manifest; then {key,value} kv lines; then {table,row} SQL lines.',
+      note: 'Line 1 manifest; then {key,value} kv lines; then {table,row} SQL lines. kv exported in keyset pages of 50; backup_* snapshots and platform_session_salt excluded.',
     },
   };
-  const lines = [JSON.stringify(manifest, jsonSafe)];
-  for (const r of result.rows) lines.push(JSON.stringify({ key: r.key, value: r.value }, jsonSafe));
+  const lines = [JSON.stringify(manifest, jsonSafe), ...kvLines];
   for (const table of BACKUP_TABLES) {
     for (const row of tableRows[table]) lines.push(JSON.stringify({ table, row }, jsonSafe));
   }
-  const rows = lines.join('\n');
   const now = new Date();
   // Arizona MST = UTC-7 always
   const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);
@@ -2818,7 +2847,9 @@ async function runWeeklyBackup(req) {
   const { Readable } = await import('stream');
   const uploaded = await drive.files.create({
     requestBody: { name: fileName, parents: [folderId] },
-    media: { mimeType: 'application/x-ndjson', body: Readable.from([rows]) },
+    // Stream the NDJSON line by line instead of one joined string; the
+    // chunk boundaries reproduce lines.join('\n') byte-for-byte.
+    media: { mimeType: 'application/x-ndjson', body: Readable.from(lines.map((l, i) => (i === 0 ? l : '\n' + l))) },
     fields: 'id,name,size',
   });
   const fileId = uploaded.data.id;
@@ -2844,7 +2875,6 @@ async function runWeeklyBackup(req) {
   }
 
   // 4. Send summary email
-  const kvCount = result.rows.length;
   const tableSummary = Object.entries(tableCounts)
     .map(([t, c]) => `${t}: ${c}`).join(', ');
   const subject = `Novacor Weekly Backup — ${stamp}`;
