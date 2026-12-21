@@ -20,20 +20,24 @@
   --blue-bright: #4a6fa5;
   --blue-glow: #7e9cc4;
   --white: #f8f9fb;
-  --text-muted: #8fa3bf;
+  --text-muted: #75839a;
   --success: #2f7d5b;
   --warning: #c9a84c;
   --danger: #b3402f;
-  --border: rgba(201,168,76,0.15);
-  --border-hover: rgba(201,168,76,0.4);
-  --card-bg: rgba(21,42,78,0.6);
-  --input-bg: rgba(13,31,60,0.8);
+  --border: rgba(101,88,64,0.22);
+  --border-hover: rgba(201,168,76,0.55);
+  --card-bg: #ffffff;
+  --input-bg: #fbf9f4;
+  --canvas: #f4f0e8;
+  --ink: #1b2a44;
+  --ink-soft: #3d4a61;
+  --ink-muted: #71685c;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--canvas);
+  color: var(--ink);
   font-family: 'Barlow', sans-serif;
   font-weight: 400;
   line-height: 1.6;
@@ -43,7 +47,7 @@ body {
 
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-track { background: var(--canvas); }
 ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
 
@@ -51,6 +55,7 @@ body {
 #top-nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
   height: 64px;
+  color: var(--white);
   background: rgba(8,16,32,0.97);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
@@ -138,7 +143,7 @@ body {
 }
 .page-title em { font-style: normal; color: var(--gold); }
 .page-quote {
-  font-size: 0.82rem; color: var(--text-muted); font-style: italic;
+  font-size: 0.82rem; color: var(--ink-muted); font-style: italic;
   margin-top: 8px; max-width: 600px;
 }
 
@@ -180,14 +185,15 @@ body {
 .badge-active { background: rgba(58,143,214,0.15); color: #4a6fa5; border: 1px solid rgba(58,143,214,0.3); }
 .badge-pending { background: rgba(201,168,76,0.15); color: #c9a84c; border: 1px solid rgba(201,168,76,0.3); }
 .badge-closed { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
-.badge-watching { background: rgba(74,111,165,0.15); color: #7e9cc4; border: 1px solid rgba(74,111,165,0.35); }
+.badge-watching { background: rgba(74,111,165,0.15); color: #4a6fa5; border: 1px solid rgba(74,111,165,0.35); }
+.badge-archived { background: rgba(117,131,154,0.14); color: #5d6b82; border: 1px solid rgba(117,131,154,0.35); }
 .badge-deployed { background: rgba(47,125,91,0.15); color: #2f7d5b; border: 1px solid rgba(47,125,91,0.3); }
 .badge-not-deployed { background: rgba(184,196,212,0.1); color: var(--silver); border: 1px solid rgba(184,196,212,0.2); }
 
 input, select, textarea {
   background: var(--input-bg);
   border: 1px solid var(--border);
-  color: var(--white);
+  color: var(--ink);
   font-family: 'Barlow', sans-serif;
   font-size: 0.88rem;
   border-radius: 4px;
@@ -197,7 +203,7 @@ input, select, textarea {
   outline: none;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-select option { background: var(--navy-mid); }
+select option { background: var(--navy-mid); color: var(--white); }
 label {
   font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--text-muted); font-weight: 500; display: block; margin-bottom: 4px;
@@ -222,24 +228,24 @@ label {
 }
 .stat-box-label {
   font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--text-muted); margin-top: 4px;
+  color: var(--ink-muted); margin-top: 4px;
 }
 
 /* TABLE */
 .data-table { width: 100%; border-collapse: collapse; }
 .data-table th {
   font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
-  color: var(--text-muted); font-weight: 600;
+  color: var(--ink-muted); font-weight: 600;
   padding: 10px 14px; border-bottom: 1px solid var(--border);
   text-align: left;
 }
 .data-table td {
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(201,168,76,0.06);
+  border-bottom: 1px solid rgba(101,88,64,0.08);
   font-size: 0.88rem;
   vertical-align: middle;
 }
-.data-table tr:hover td { background: rgba(201,168,76,0.03); }
+.data-table tr:hover td { background: rgba(201,168,76,0.06); }
 
 /* MODAL */
 .modal-overlay {
@@ -252,6 +258,7 @@ label {
 .hidden { display: none !important; }
 .modal {
   background: var(--navy-mid);
+  color: var(--white);
   border: 1px solid var(--border);
   border-radius: 10px;
   width: 100%; max-width: 680px;
@@ -293,7 +300,8 @@ label {
 }
 .dashboard-hero {
   padding: 36px 32px 28px;
-  background: linear-gradient(135deg, rgba(21,42,78,0.8) 0%, rgba(13,31,60,0.4) 100%);
+  color: var(--white);
+  background: linear-gradient(135deg, #152a4e 0%, #0d1f3c 100%);
   border-bottom: 1px solid var(--border);
   position: relative; overflow: hidden;
 }
@@ -326,7 +334,7 @@ label {
   border: 1px solid var(--border);
   border-radius: 6px; padding: 10px 14px;
   display: flex; align-items: center; gap: 8px;
-  font-size: 0.8rem; color: var(--silver);
+  font-size: 0.8rem; color: var(--ink);
   cursor: pointer; transition: all 0.2s;
   text-decoration: none;
 }
@@ -388,10 +396,10 @@ label {
   font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--gold); margin-bottom: 8px;
 }
-.mvg-card p { font-size: 0.82rem; color: var(--silver); line-height: 1.6; }
+.mvg-card p { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; }
 .goals-list { list-style: none; }
 .goals-list li {
-  font-size: 0.82rem; color: var(--silver); padding: 5px 0;
+  font-size: 0.82rem; color: var(--ink-soft); padding: 5px 0;
   border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 6px;
 }
 .goals-list li:last-child { border: none; }
@@ -434,7 +442,7 @@ label {
 .google-signin-btn {
   display: inline-flex; align-items: center;
   background: var(--card-bg); border: 1px solid var(--border);
-  color: var(--silver); border-radius: 4px;
+  color: var(--ink-muted); border-radius: 4px;
   padding: 8px 16px; font-size: 0.78rem; font-family: 'Barlow', sans-serif;
   letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
   cursor: pointer; text-decoration: none; transition: all 0.2s;
@@ -446,13 +454,13 @@ label {
   padding: 8px 10px; border-radius: 5px;
   transition: background 0.15s; cursor: default;
 }
-.google-widget-item:hover { background: rgba(255,255,255,0.04); }
+.google-widget-item:hover { background: rgba(27,42,68,0.04); }
 .google-widget-item-top {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
   margin-bottom: 2px;
 }
 .google-widget-item-subject {
-  font-size: 0.82rem; color: var(--white); font-weight: 500;
+  font-size: 0.82rem; color: var(--ink); font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
 }
 .google-widget-item-time {
@@ -463,7 +471,7 @@ label {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .google-widget-item-snippet {
-  font-size: 0.72rem; color: rgba(143,163,191,0.6);
+  font-size: 0.72rem; color: var(--ink-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;
 }
 .google-widget-item-date {
@@ -726,7 +734,7 @@ label {
 /* ─────────────────────────────────────────
    CLOSED PROPERTIES
 ───────────────────────────────────────── */
-#page-closed { padding: 0 32px 40px; }
+#page-closed, #page-archived { padding: 0 32px 40px; }
 .closed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 20px; }
 .closed-card {
   background: var(--card-bg); border: 1px solid var(--border);
@@ -745,7 +753,7 @@ label {
 .closed-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .closed-stat { background: rgba(201,168,76,0.07); border-radius: 4px; padding: 8px 10px; }
 .closed-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: var(--gold); }
-.closed-stat-lbl { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.closed-stat-lbl { font-size: 0.62rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* Property Detail Modal */
 .property-detail-gallery {
@@ -1089,6 +1097,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <button class="nav-tab active" onclick="switchPage('dashboard')">Dashboard</button>
     <button class="nav-tab" onclick="switchPage('qualefi')">Qual-Efi</button>
     <button class="nav-tab" onclick="switchPage('closed')">Closed</button>
+    <button class="nav-tab" onclick="switchPage('archived')">Archived</button>
     <button class="nav-tab" onclick="switchPage('novabooks')">Novabooks</button>
     <button class="nav-tab" onclick="switchPage('information')">Information</button>
     <button class="nav-tab" onclick="switchPage('contractors')">Contractors</button>
@@ -1513,7 +1522,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
 
       <!-- Watch List (Batch 14): properties being watched, not yet deals.
            Watching → Invested moves a card up into the Investment Panel;
-           Watching → Archived retires it to the Closed section. -->
+           Watching → Archived retires it to the Archived section (Batch 15). -->
       <div class="investment-panel-header" style="margin-top:30px;">
         <div>
           <div class="section-label">Watch List</div>
@@ -2144,6 +2153,20 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
     <button class="btn btn-gold" onclick="openModal('modal-new-closed')">+ Add Closed Deal</button>
   </div>
   <div class="closed-grid" id="closed-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ARCHIVED PROPERTIES (Batch 15) — Watch List properties archived
+     without ever being invested in (everInvested === false). Real
+     investments retire to Closed; these never touched the books.
+══════════════════════════════════════ -->
+<div id="page-archived" class="page">
+  <div class="page-header">
+    <div class="page-eyebrow">Portfolio</div>
+    <div class="page-title">Archived <em>Properties</em></div>
+    <div class="page-quote">"Watched, weighed, and passed — the record of what we didn't buy."</div>
+  </div>
+  <div class="closed-grid" id="archived-grid"></div>
 </div>
 
 <!-- ══════════════════════════════════════
@@ -3566,6 +3589,7 @@ function switchPage(id) {
   // Re-render on tab switch
   if(id==='dashboard') renderDashboard();
   if(id==='closed') renderClosed();
+  if(id==='archived') renderArchived();
 
   if(id==='contractors') renderContractors();
   if(id==='crm') renderCRM();
@@ -3599,8 +3623,12 @@ function renderDashboard() {
   const allDeals = load('active_deals', []);
   // Dashboard shows Pending / Invested / Closed — not Archived
   const deals = allDeals.filter(isDashboardDeal);
-  // Closed and Archived deals live in the same store; count them for the stats panel
-  const archivedDeals = allDeals.filter(isArchivedDeal);
+  // Closed and Archived deals live in the same store; count them for the
+  // stats panel. Batch 15: the Closed Deals count covers invested deals
+  // only — a Watch List property archived without ever being invested in
+  // (everInvested === false) lives on the Archived page, not in this
+  // count. Legacy deals with no flag count as invested, as before.
+  const archivedDeals = allDeals.filter(d => isArchivedDeal(d) && d.everInvested !== false);
 
   const currentYear = new Date().getFullYear();
 
@@ -3736,6 +3764,7 @@ function renderWatchList(allDeals) {
         </div>
         <div style="font-size:0.78rem;color:var(--text);margin-top:6px;">Asking: $${fmtNum(d.price ?? d.purchase)}</div>
         ${(parseFloat(d.arv) || 0) > 0 ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">ARV: $${fmtNum(d.arv)}</div>` : ''}
+        ${(parseFloat(d.rehab) || 0) > 0 ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Est. Rehab: $${fmtNum(d.rehab)}</div>` : ''}
         ${d.dateAdded ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Watching since ${d.dateAdded}</div>` : ''}
       </div>
     </div>
@@ -4956,6 +4985,12 @@ function openDealDetail(id) {
       <div class="deal-field-label" style="margin:0;">Watch Details</div>
       <button onclick="editWatchDetails()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
     </div>
+    <div class="deal-field" style="grid-column:span 2;">
+      ${d.listingUrl
+        ? `<a href="${escHtml(d.listingUrl)}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600;font-size:0.92rem;text-decoration:none;">View Listing ↗</a>`
+        : `<a href="https://www.google.com/search?q=${encodeURIComponent(d.address + (d.city ? ', ' + d.city : ''))}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600;font-size:0.92rem;text-decoration:none;">Search This Property ↗</a>`}
+    </div>
+    <div class="deal-field"><div class="deal-field-label">Rehab Estimate</div><div class="deal-field-value">${(parseFloat(d.rehab) || 0) > 0 ? '$' + fmtDollar(d.rehab) : '—'}</div><div style="font-size:0.68rem;color:var(--text-muted);margin-top:2px;">Marlowe estimate from listing photos — edit freely.</div></div>
     ${d.listingUrl ? `<div class="deal-field" style="grid-column:span 2;"><div class="deal-field-label">Listing Link</div><div class="deal-field-value"><a href="${escHtml(d.listingUrl)}" target="_blank" rel="noopener" style="color:var(--blue-bright);">${escHtml(d.listingUrl)}</a></div></div>` : ''}
     ${(d.beds !== '' && d.beds != null) ? `<div class="deal-field"><div class="deal-field-label">Beds</div><div class="deal-field-value">${escHtml(String(d.beds))}</div></div>` : ''}
     ${(d.baths !== '' && d.baths != null) ? `<div class="deal-field"><div class="deal-field-label">Baths</div><div class="deal-field-value">${escHtml(String(d.baths))}</div></div>` : ''}
@@ -4970,6 +5005,7 @@ function openDealDetail(id) {
           <input id="wd-beds" type="number" min="0" step="any" placeholder="Beds" style="width:80px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
           <input id="wd-baths" type="number" min="0" step="any" placeholder="Baths" style="width:80px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
           <input id="wd-sqft" type="number" min="0" step="any" placeholder="Sq Ft" style="width:90px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+          <input id="wd-rehab" type="number" min="0" step="any" placeholder="Rehab Est. ($)" style="width:130px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
         </div>
         <div style="display:flex;gap:6px;">
           <button onclick="saveWatchDetails()" style="background:var(--gold);border:none;border-radius:4px;color:var(--navy);font-size:0.68rem;padding:4px 12px;cursor:pointer;font-weight:700;">Save</button>
@@ -5045,6 +5081,7 @@ function editWatchDetails() {
   document.getElementById('wd-beds').value = (d.beds !== '' && d.beds != null) ? d.beds : '';
   document.getElementById('wd-baths').value = (d.baths !== '' && d.baths != null) ? d.baths : '';
   document.getElementById('wd-sqft').value = (d.sqft !== '' && d.sqft != null) ? d.sqft : '';
+  document.getElementById('wd-rehab').value = (parseFloat(d.rehab) || 0) > 0 ? d.rehab : '';
   document.getElementById('deal-watch-editor').style.display = '';
 }
 function cancelWatchDetails() {
@@ -5059,6 +5096,9 @@ function saveWatchDetails() {
   d.beds = document.getElementById('wd-beds').value;
   d.baths = document.getElementById('wd-baths').value;
   d.sqft = document.getElementById('wd-sqft').value;
+  // Rehab Estimate (Batch 15) writes the deal's existing rehab field, so
+  // the estimate carries over untouched if the deal moves to Invested.
+  d.rehab = parseFloat(document.getElementById('wd-rehab').value) || 0;
   save('active_deals', deals);
   openDealDetail(currentDealId);
   renderDashboard();
@@ -6019,9 +6059,20 @@ function saveClosedDeal() {
 }
 
 let currentClosedId = null;
+// Returns true for a deal that retired to the Archived page (Batch 15):
+// a closed/archived status on a property that was never invested in
+// (Watch List origin, everInvested === false). Invested deals — including
+// legacy deals with no flag — stay on the Closed page.
+function isWatchArchivedDeal(d) {
+  return isArchivedDeal(d) && d.everInvested === false;
+}
+
 function renderClosed() {
+  // Keep the Archived page fresh wherever Closed is refreshed (status
+  // changes and deletes route through here).
+  renderArchived();
   const allDeals = load('active_deals', []);
-  const closed = allDeals.filter(isArchivedDeal);
+  const closed = allDeals.filter(d => isArchivedDeal(d) && !isWatchArchivedDeal(d));
   const grid = document.getElementById('closed-grid');
   if(!grid) return;
   if(!closed.length) { grid.innerHTML='<div style="color:var(--text-muted);">No closed deals yet. Add your first!</div>'; return; }
@@ -6052,6 +6103,42 @@ function renderClosed() {
     </div>`;
   }).join('');
   loadDealCardPhotos(closed);
+}
+
+// ── Archived page (Batch 15) ─────────────────────────────────────────────
+// Mirrors the Closed page's structure and card rendering, but lists ONLY
+// watch-origin archives (everInvested === false): properties that were
+// watched and passed on, never invested in, never in the books. Stats are
+// watch facts (asking / ARV / estimate), not purchase/sale numbers.
+// Cards open the full deal modal, same as Closed cards (Batch 13).
+function renderArchived() {
+  const allDeals = load('active_deals', []);
+  const archived = allDeals.filter(isWatchArchivedDeal);
+  const grid = document.getElementById('archived-grid');
+  if(!grid) return;
+  if(!archived.length) { grid.innerHTML='<div style="color:var(--text-muted);">No archived properties yet. Watch List properties you archive land here.</div>'; return; }
+  grid.innerHTML = archived.map(d=>{
+    return `<div class="closed-card" onclick="openDealDetail('${d.id}')">
+      <div class="closed-card-img">
+        ${d.photo
+          ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
+          : d.photoKey
+            ? `<img data-deal-photo="${d.id}" src="" alt="${escHtml(d.address)}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
+            : '<span>No Photo</span>'}
+      </div>
+      <div class="closed-card-body">
+        <div class="closed-card-address">${escHtml(d.address)}${d.city?', '+escHtml(d.city):''}</div>
+        <div style="margin-bottom:10px;"><span class="badge badge-archived">● Archived</span>&nbsp;<span style="font-size:0.72rem;color:var(--text-muted);">${escHtml(d.dtype||'')}</span></div>
+        <div class="closed-card-stats">
+          <div class="closed-stat"><div class="closed-stat-val">$${fmtNum(d.price ?? d.purchase)}</div><div class="closed-stat-lbl">Asking</div></div>
+          <div class="closed-stat"><div class="closed-stat-val">${(parseFloat(d.arv)||0) > 0 ? '$'+fmtNum(d.arv) : '—'}</div><div class="closed-stat-lbl">ARV</div></div>
+          <div class="closed-stat"><div class="closed-stat-val">${(parseFloat(d.rehab)||0) > 0 ? '$'+fmtNum(d.rehab) : '—'}</div><div class="closed-stat-lbl">Est. Rehab</div></div>
+          <div class="closed-stat"><div class="closed-stat-val" style="font-size:0.85rem;">${d.dateAdded ? escHtml(d.dateAdded) : '—'}</div><div class="closed-stat-lbl">Date Added</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  loadDealCardPhotos(archived);
 }
 
 function openClosedDetail(id) {
