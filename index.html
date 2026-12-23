@@ -186,6 +186,8 @@ body {
 .badge-pending { background: rgba(201,168,76,0.15); color: #c9a84c; border: 1px solid rgba(201,168,76,0.3); }
 .badge-closed { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
 .badge-watching { background: rgba(74,111,165,0.15); color: #4a6fa5; border: 1px solid rgba(74,111,165,0.35); }
+.badge-acquired { background: rgba(183,121,60,0.15); color: #b7793c; border: 1px solid rgba(183,121,60,0.35); }
+.badge-held { background: rgba(125,91,166,0.14); color: #7d5ba6; border: 1px solid rgba(125,91,166,0.35); }
 .badge-archived { background: rgba(117,131,154,0.14); color: #5d6b82; border: 1px solid rgba(117,131,154,0.35); }
 .badge-deployed { background: rgba(47,125,91,0.15); color: #2f7d5b; border: 1px solid rgba(47,125,91,0.3); }
 .badge-not-deployed { background: rgba(184,196,212,0.1); color: var(--silver); border: 1px solid rgba(184,196,212,0.2); }
@@ -1531,6 +1533,18 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
         <button class="btn btn-gold" onclick="openNewDealWatch()">+ Add to Watch List</button>
       </div>
       <div class="deal-cards-grid" id="watch-list-grid"></div>
+
+      <!-- Long-term Holds (Batch 17): properties acquired through a deal
+           (Acquired) and properties held long-term (Held — BRRRRs refi'd
+           and rented, land banked for later). Owned assets, but not flip
+           projects: they render only in this panel. -->
+      <div class="investment-panel-header" style="margin-top:30px;">
+        <div>
+          <div class="section-label">Long-term Holds</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Acquired through deals &amp; held long-term — owned, not being flipped</div>
+        </div>
+      </div>
+      <div class="deal-cards-grid" id="holds-list-grid"></div>
     </div>
 
     <div class="dashboard-right">
@@ -2649,7 +2663,7 @@ th.sort-desc::after { content: ' ▼'; font-size: 0.6em; }
   <div class="form-group"><label>Property Address</label><input type="text" id="nd-address" placeholder="4455 Roosevelt Ave, Kingman AZ"></div>
   <div class="form-row form-row-2">
     <div class="form-group"><label>Status</label>
-      <select id="nd-status"><option>Pending</option><option>Invested</option><option>Watching</option><option>Closed</option><option>Archived</option></select>
+      <select id="nd-status"><option>Pending</option><option>Invested</option><option>Acquired</option><option>Held</option><option>Watching</option><option>Closed</option><option>Archived</option></select>
     </div>
     <div class="form-group"><label>COE Date</label><input type="date" id="nd-coe"></div>
   </div>
@@ -3621,6 +3635,10 @@ function renderDashboard() {
   document.getElementById('dashboard-quote').textContent = q;
 
   const allDeals = load('active_deals', []);
+  // Jan 1 rollover (Batch 17): an Acquired property still held when a new
+  // calendar year begins becomes Held. Runs before any filtering so the
+  // dashboard, panels and Yearly Goals all see the post-rollover state.
+  rolloverAcquiredToHeld(allDeals);
   // Dashboard shows Pending / Invested / Closed — not Archived
   const deals = allDeals.filter(isDashboardDeal);
   // Closed and Archived deals live in the same store; count them for the
@@ -3709,6 +3727,9 @@ function renderDashboard() {
   // Watch List panel (Batch 14)
   renderWatchList(allDeals);
 
+  // Long-term Holds panel (Batch 17)
+  renderLongTermHolds(allDeals);
+
   // Renovation Pace strip (Batch 9): every dashboard deal that has a
   // schedule or a reno start date, with the same bar the deal cards show.
   const strip = document.getElementById('reno-pace-strip');
@@ -3770,6 +3791,93 @@ function renderWatchList(allDeals) {
     </div>
   `).join('');
   loadDealCardPhotos(watch);
+}
+
+// ── Long-term Holds (Batch 17) ───────────────────────────────────────────
+// The Acquired / Held lifecycle. ACQUIRED: a property that came into the
+// portfolio through a deal rather than a purchase (e.g. the Horn north lot,
+// retained when the south half sold) and has not been worked as a project
+// yet. HELD: a property being kept long-term — a BRRRR once it is
+// refinanced and rented, or an Acquired property still held when the
+// calendar year rolls over. Both are owned assets (everInvested = true,
+// so they bridge to Novabooks when eventually sold) but they are NOT flip
+// projects: no schedule template, no pace, no Investment Panel — they
+// render only in the Long-term Holds panel below. Lifecycle dates live on
+// the deal: acquiredDate (stamped on entering Acquired) and heldLog (one
+// entry appended on every entry into Held); the Yearly Goals Acquired /
+// Held counts are computed from those dates.
+function isAcquiredDeal(d) {
+  return (d.status || '').toLowerCase() === 'acquired';
+}
+function isHeldDeal(d) {
+  return (d.status || '').toLowerCase() === 'held';
+}
+function isLongTermHold(d) {
+  return isAcquiredDeal(d) || isHeldDeal(d);
+}
+// Latest heldLog entry — the "Held since" date shown on cards and in the
+// deal modal. '' when the deal has never entered Held.
+function heldSinceOf(d) {
+  const log = (d && Array.isArray(d.heldLog)) ? d.heldLog : [];
+  return log.length ? log[log.length - 1] : '';
+}
+
+function renderLongTermHolds(allDeals) {
+  const grid = document.getElementById('holds-list-grid');
+  if (!grid) return;
+  const holds = (Array.isArray(allDeals) ? allDeals : []).filter(isLongTermHold);
+  if (!holds.length) {
+    grid.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;grid-column:1/-1;">No long-term holds yet.</div>';
+    return;
+  }
+  grid.innerHTML = holds.map(d => `
+    <div class="deal-card" onclick="openDealDetail('${d.id}')">
+      <div class="deal-card-img">
+        ${d.photo
+          ? `<img src="${d.photo}" alt="${escHtml(d.address)}">`
+          : d.photoKey
+            ? `<img data-deal-photo="${d.id}" src="" alt="${escHtml(d.address)}" style="display:none;"><span id="dp-placeholder-${d.id}">Loading...</span>`
+            : '<span>No Photo</span>'}
+      </div>
+      <div class="deal-card-body">
+        <div class="deal-card-address">${escHtml(d.address)}</div>
+        <div class="deal-card-meta">
+          <span class="badge badge-${statusClass(d.status)}">● ${normalizeStatus(d.status)}</span>
+          ${d.dtype ? `<span style="font-size:0.72rem;color:var(--text-muted);">${escHtml(d.dtype)}</span>` : ''}
+        </div>
+        <div style="font-size:0.78rem;color:var(--text);margin-top:6px;">Basis: $${fmtNum(d.price ?? d.purchase)}</div>
+        ${isAcquiredDeal(d) && d.acquiredDate ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Acquired ${escHtml(d.acquiredDate)}</div>` : ''}
+        ${isHeldDeal(d) && heldSinceOf(d) ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Held since ${escHtml(heldSinceOf(d))}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  loadDealCardPhotos(holds);
+}
+
+// Jan 1 rollover (Batch 17): an Acquired property still held when a new
+// calendar year begins becomes Held, with Jan 1 of the current year
+// appended to heldLog. Called from renderDashboard (which init() runs on
+// load) before any filtering, and persists through the normal save path.
+// Idempotent: after the transition the status is Held, so it cannot fire
+// twice; the heldLog includes() guard also keeps a duplicate Jan 1 entry
+// out if the status is ever flipped back by hand. `today` is injectable
+// for tests; production calls use the real date.
+function rolloverAcquiredToHeld(allDeals, today) {
+  const now = today ? new Date(today) : new Date();
+  const curYear = now.getFullYear();
+  const jan1 = curYear + '-01-01';
+  let changed = false;
+  (Array.isArray(allDeals) ? allDeals : []).forEach(d => {
+    if (!isAcquiredDeal(d)) return;
+    const ay = ygYearOf(d.acquiredDate);
+    if (!ay || parseInt(ay, 10) >= curYear) return;
+    d.status = 'Held';
+    if (!Array.isArray(d.heldLog)) d.heldLog = [];
+    if (!d.heldLog.includes(jan1)) d.heldLog.push(jan1);
+    changed = true;
+  });
+  if (changed) save('active_deals', allDeals);
+  return changed;
 }
 
 // Opens the New Deal form with the status preset to Watching.
@@ -4239,6 +4347,7 @@ function statusClass(s) {
   if(!s) return 'pending';
   const m = {
     Pending:'pending', Invested:'invested', Closed:'closed', Archived:'closed', Watching:'watching',
+    Acquired:'acquired', Held:'held',
     // legacy values
     Active:'pending', 'Under Contract':'pending', closed:'closed', active:'pending',
   };
@@ -4248,15 +4357,17 @@ function statusClass(s) {
 function normalizeStatus(s) {
   if(!s) return 'Pending';
   const m = {'pending':'Pending','invested':'Invested','closed':'Closed','archived':'Archived','watching':'Watching',
+              'acquired':'Acquired','held':'Held',
               'active':'Pending','under contract':'Pending'};
   return m[s.toLowerCase()] || s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() || 'Pending';
 }
 // Returns true if a deal's status belongs on the dashboard Investment Panel
 // (not Archived, and not Watching — watch properties get their own panel,
-// Batch 14, and must not count as active deals or enter the pace strip)
+// Batch 14, and must not count as active deals or enter the pace strip;
+// Acquired / Held long-term holds get their own panel too, Batch 17)
 function isDashboardDeal(d) {
   const s = (d.status || '').toLowerCase();
-  return s !== 'archived' && s !== 'watching';
+  return s !== 'archived' && s !== 'watching' && s !== 'acquired' && s !== 'held';
 }
 // Returns true if a deal's status belongs on the Closed page
 function isArchivedDeal(d) {
@@ -4314,6 +4425,16 @@ function saveDeal() {
     deal.everInvested = false;
     deal.dateAdded = new Date().toISOString().slice(0, 10);
     deal.schedule = { tasks: [] };
+  } else if (isLongTermHold(deal)) {
+    // Long-term holds (Batch 17): owned assets, so everInvested = true
+    // from birth (they bridge to Novabooks when eventually sold) — but
+    // not renovation projects, so no schedule template. Stamp the
+    // lifecycle dates the Yearly Goals count from.
+    deal.everInvested = true;
+    deal.schedule = { tasks: [] };
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (isAcquiredDeal(deal) && !deal.acquiredDate) deal.acquiredDate = todayIso;
+    if (isHeldDeal(deal)) deal.heldLog = [todayIso];
   } else {
     deal.everInvested = true;
     deal.schedule = buildDealSchedule(deal);
@@ -4418,12 +4539,26 @@ async function renderYearlyGoals() {
     const py = ygYearOf(nd.purchase_date), sy = ygYearOf(nd.sale_date);
     put(key, { purchaseYears: new Set(py ? [py] : []), saleYears: new Set(sy ? [sy] : []) });
   });
-  let investments = 0, acquired = 0;
+  let investments = 0;
   byKey.forEach(rec => {
-    if (rec.purchaseYears.has(year)) acquired++;
     if (rec.purchaseYears.has(year) || rec.saleYears.has(year)) investments++;
   });
-  const held = pipeline.filter(d => { const s = (d.status || '').toLowerCase(); return s !== 'closed' && s !== 'archived' && s !== 'watching'; }).length;
+  // Acquired / Held (Batch 17) are lifecycle counts read straight off the
+  // pipeline deals' own lifecycle dates — not purchase dates, and not
+  // Novabooks:
+  //   Acquired(Y) = deals whose acquiredDate falls in Y — properties that
+  //     came in through a deal that year (retained or split off, not
+  //     bought outright; e.g. the Horn north lot in 2026).
+  //   Held(Y) = deals with at least one heldLog entry in Y — properties
+  //     that ENTERED the Held status that year: a BRRRR refinanced and
+  //     rented, or an Acquired property rolled over on Jan 1. A deal
+  //     counts once per year no matter how many entries it has in it.
+  let acquired = 0, held = 0;
+  pipeline.forEach(d => {
+    if (ygYearOf(d.acquiredDate) === year) acquired++;
+    const log = Array.isArray(d.heldLog) ? d.heldLog : [];
+    if (log.some(dt => ygYearOf(dt) === year)) held++;
+  });
 
   const actual = { investments, acquired, held, expenditures, income, gross, net };
   const money = k => '$' + Math.round(actual[k]).toLocaleString('en-US');
@@ -4455,7 +4590,8 @@ async function renderYearlyGoals() {
     + 'How these are counted — Income &amp; Expenditures: Novabooks totals for ' + year + ' (owner’s draws excluded). '
     + 'Gross = Income − Expenditures. Net = Gross less a 25% tax reserve (Justin’s planning convention). '
     + 'Investments: distinct deals with a purchase or sale dated in ' + year + ' (pipeline + Novabooks, deduped). '
-    + 'Acquired: purchases closed in ' + year + '. Held: deals currently active in the pipeline (today, not year-bound).'
+    + 'Acquired: properties that came in through a deal in ' + year + ' (retained or split off, not bought outright). '
+    + 'Held: properties that entered long-term hold in ' + year + ' — a BRRRR refinanced and rented, or an acquired property still held when the year rolled over.'
     + (year === '2026' ? ' 2026 targets shown are Justin’s official 2026 actuals, kept for reference.' : '')
     + (sum ? '' : ' ⚠ Novabooks summary unavailable — money bars show $0.')
     + '</div>';
@@ -4600,6 +4736,9 @@ function buildDealSchedule(deal) {
 function dealPace(d) {
   if (!d) return null;
   const st = (d.status || '').toLowerCase();
+  // Long-term holds (Batch 17) are owned assets, not renovation projects —
+  // no pace on their cards, in the strip, or on the schedule tab.
+  if (st === 'acquired' || st === 'held') return null;
   const tasks = (d.schedule && Array.isArray(d.schedule.tasks)) ? d.schedule.tasks : [];
   const total = tasks.length;
   const done = tasks.filter(t => t.done).length;
@@ -4950,12 +5089,19 @@ function openDealDetail(id) {
   // bought — the history stays visible after it moves to Invested).
   const showWatchDetails = normalizeStatus(d.status) === 'Watching'
     || !!(d.listingUrl || d.source || d.dateAdded || (d.beds !== '' && d.beds != null) || (d.baths !== '' && d.baths != null) || (d.sqft !== '' && d.sqft != null));
+  // Ownership group (Batch 17): shown for Acquired / Held deals, and for
+  // any deal carrying lifecycle dates (e.g. one that was acquired through
+  // a deal before it became a project — the history stays visible).
+  const showOwnership = normalizeStatus(d.status) === 'Acquired' || normalizeStatus(d.status) === 'Held'
+    || !!d.acquiredDate || (Array.isArray(d.heldLog) && d.heldLog.length > 0);
 
   document.getElementById('deal-detail-fields').innerHTML = `
     <div class="deal-field"><div class="deal-field-label">Status</div><div class="deal-field-value">
       <select id="deal-status-select" onchange="changeDealStatus(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:6px;font-size:0.85rem;cursor:pointer;">
         <option value="Pending"${(normalizeStatus(d.status)==='Pending')?' selected':''}>Pending</option>
         <option value="Invested"${(normalizeStatus(d.status)==='Invested')?' selected':''}>Invested</option>
+        <option value="Acquired"${(normalizeStatus(d.status)==='Acquired')?' selected':''}>Acquired</option>
+        <option value="Held"${(normalizeStatus(d.status)==='Held')?' selected':''}>Held</option>
         <option value="Watching"${(normalizeStatus(d.status)==='Watching')?' selected':''}>Watching</option>
         <option value="Closed"${(normalizeStatus(d.status)==='Closed')?' selected':''}>Closed</option>
         <option value="Archived"${(normalizeStatus(d.status)==='Archived')?' selected':''}>Archived</option>
@@ -5010,6 +5156,25 @@ function openDealDetail(id) {
         <div style="display:flex;gap:6px;">
           <button onclick="saveWatchDetails()" style="background:var(--gold);border:none;border-radius:4px;color:var(--navy);font-size:0.68rem;padding:4px 12px;cursor:pointer;font-weight:700;">Save</button>
           <button onclick="cancelWatchDetails()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:4px 10px;cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+    </div>` : ''}
+    ${showOwnership ? `
+    <div class="deal-field" style="grid-column:span 2;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:2px;">
+      <div class="deal-field-label" style="margin:0;">Ownership</div>
+      <button onclick="editOwnership()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:2px 8px;cursor:pointer;letter-spacing:0.06em;">Edit</button>
+    </div>
+    ${d.acquiredDate ? `<div class="deal-field"><div class="deal-field-label">Acquired Date</div><div class="deal-field-value">${escHtml(d.acquiredDate)}</div></div>` : ''}
+    ${heldSinceOf(d) ? `<div class="deal-field"><div class="deal-field-label">Held Since</div><div class="deal-field-value">${escHtml(heldSinceOf(d))}</div></div>` : ''}
+    <div class="deal-field" id="deal-ownership-editor" style="grid-column:span 2;display:none;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input id="ow-acquired" type="date" style="width:170px;background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-size:0.82rem;">
+          <span style="font-size:0.72rem;color:var(--text-muted);">Acquired date — the date this property came in through a deal. “Held since” is stamped automatically each time the deal enters Held.</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="saveOwnership()" style="background:var(--gold);border:none;border-radius:4px;color:var(--navy);font-size:0.68rem;padding:4px 12px;cursor:pointer;font-weight:700;">Save</button>
+          <button onclick="cancelOwnership()" style="background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:0.68rem;padding:4px 10px;cursor:pointer;">Cancel</button>
         </div>
       </div>
     </div>` : ''}
@@ -5108,6 +5273,33 @@ window.cancelWatchDetails = cancelWatchDetails;
 window.saveWatchDetails = saveWatchDetails;
 window.cancelPurchasePrice = cancelPurchasePrice;
 
+// ── Ownership editor (Batch 17) — same inline-editor pattern as the Watch
+// Details editor above. Only the Acquired Date is hand-editable; "Held
+// since" is read-only because heldLog is stamped by status transitions
+// and the Jan 1 rollover.
+function editOwnership() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  document.getElementById('ow-acquired').value = d.acquiredDate || '';
+  document.getElementById('deal-ownership-editor').style.display = '';
+}
+function cancelOwnership() {
+  document.getElementById('deal-ownership-editor').style.display = 'none';
+}
+function saveOwnership() {
+  var deals = load('active_deals', []);
+  var d = deals.find(function(x){return x.id===currentDealId;});
+  if(!d) return;
+  d.acquiredDate = document.getElementById('ow-acquired').value || '';
+  save('active_deals', deals);
+  openDealDetail(currentDealId);
+  renderDashboard();
+}
+window.editOwnership = editOwnership;
+window.cancelOwnership = cancelOwnership;
+window.saveOwnership = saveOwnership;
+
 function editSoldPrice() {
   var deals = load('active_deals', []);
   var d = deals.find(function(x){return x.id===currentDealId;});
@@ -5150,7 +5342,7 @@ async function changeDealStatus(newStatus) {
   // never mirror it into the books.
   if (newStatus === 'Watching') {
     if (!d.dateAdded) d.dateAdded = new Date().toISOString().slice(0, 10);
-    if (d.everInvested !== true && prevStatus !== 'invested' && prevStatus !== 'closed' && prevStatus !== 'archived') {
+    if (d.everInvested !== true && prevStatus !== 'invested' && prevStatus !== 'closed' && prevStatus !== 'archived' && prevStatus !== 'acquired' && prevStatus !== 'held') {
       d.everInvested = false;
     }
   }
@@ -5158,9 +5350,27 @@ async function changeDealStatus(newStatus) {
     d.everInvested = true;
     // Becoming a project: instantiate the renovation schedule from the
     // template if the deal has no tasks yet (a Watching deal deliberately
-    // starts with an empty schedule — Batch 14 schedule guard).
+    // starts with an empty schedule — Batch 14 schedule guard; Acquired /
+    // Held deals likewise, Batch 17).
     const hasTasks = d.schedule && Array.isArray(d.schedule.tasks) && d.schedule.tasks.length > 0;
     if (!hasTasks) d.schedule = buildDealSchedule(d);
+  }
+  // Acquired / Held lifecycle (Batch 17). Both statuses are owned assets,
+  // so everInvested turns true — a Watching property acquired through a
+  // deal becomes a real investment from here on — and it is never unset.
+  // Neither status is a renovation project: no schedule template is
+  // instantiated while a deal sits in either (an existing schedule is
+  // left untouched, never clobbered). Entering Acquired stamps
+  // acquiredDate unless one is already on record; entering Held appends
+  // today to heldLog. The Yearly Goals counts read these dates.
+  if (newStatus === 'Acquired') {
+    d.everInvested = true;
+    if (!d.acquiredDate) d.acquiredDate = new Date().toISOString().slice(0, 10);
+  }
+  if (newStatus === 'Held') {
+    d.everInvested = true;
+    if (!Array.isArray(d.heldLog)) d.heldLog = [];
+    d.heldLog.push(new Date().toISOString().slice(0, 10));
   }
   d.status = newStatus;
   // If closing or archiving, stamp closedDate if not already set
@@ -6159,6 +6369,8 @@ function openClosedDetail(id) {
         <select id="closed-status-select" onchange="changeArchivedDealStatus(this.value)" style="background:var(--card-bg);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:6px;font-size:0.85rem;cursor:pointer;">
           <option value="Pending"${normalizeStatus(d.status)==='Pending'?' selected':''}>Pending</option>
           <option value="Invested"${normalizeStatus(d.status)==='Invested'?' selected':''}>Invested</option>
+          <option value="Acquired"${normalizeStatus(d.status)==='Acquired'?' selected':''}>Acquired</option>
+          <option value="Held"${normalizeStatus(d.status)==='Held'?' selected':''}>Held</option>
           <option value="Watching"${normalizeStatus(d.status)==='Watching'?' selected':''}>Watching</option>
           <option value="Closed"${normalizeStatus(d.status)==='Closed'?' selected':''}>Closed</option>
           <option value="Archived"${normalizeStatus(d.status)==='Archived'?' selected':''}>Archived</option>
